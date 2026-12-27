@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Support;
+namespace App\Support\Content;
 
 use App\Models\Event;
 use App\Rules\SafeLink;
-use App\Services\SiteSettings;
+use App\Services\Settings\SiteSettings;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 

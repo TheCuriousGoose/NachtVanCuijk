@@ -3,10 +3,10 @@
 @php
     $home = $page === 'home';
     $image = $block->image();
-    $title = \App\Support\EditionText::plain($block->title, $event);
+    $title = \App\Support\Content\EditionText::plain($block->title, $event);
     $closed = $event && ! $event->signups_open && $block->button_url === '/inschrijven';
     $days = $data['daysLeft'];
-    $editor = \App\Support\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
 @endphp
 <div{{ $editor->block($block) }} @class(['public-hero', 'public-hero--page' => ! $home, 'public-hero--plain' => $image === null, 'public-hero--overlay' => $image !== null])>
     <x-editor.image :editor="$editor" name="image" :image="$image" class="public-hero__image" loading="eager" fetchpriority="high"

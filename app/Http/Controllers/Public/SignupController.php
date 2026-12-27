@@ -8,7 +8,7 @@ use App\Http\Requests\Public\StoreSignupRequest;
 use App\Models\Classroom;
 use App\Models\Event;
 use App\Models\Signup;
-use App\Services\EventPage;
+use App\Services\Content\EventPage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;

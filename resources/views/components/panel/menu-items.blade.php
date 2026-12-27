@@ -3,7 +3,7 @@
 <x-panel.table stack :label="$label" empty="Nog geen links." :headers="['Tekst', 'Gaat naar', 'Status', 'Acties']">
     @foreach ($items as $item)
         @php
-            $problem = \App\Support\MenuLink::problem($item->link);
+            $problem = \App\Support\Settings\MenuLink::problem($item->link);
             $name = $item->label;
         @endphp
         <tr class="panel-table__row">
@@ -11,7 +11,7 @@
             <td class="panel-table__cell" data-label="Gaat naar">
                 {{-- One wrapper: on phones the cell is a row of its label and this. --}}
                 <div class="menu-editor__target">
-                    {{ \App\Support\MenuLink::describe($item->link) }}
+                    {{ \App\Support\Settings\MenuLink::describe($item->link) }}
                     @if ($item->link === 'page:home')
                         <span class="menu-editor__note">Alleen te zien op telefoons.</span>
                     @endif

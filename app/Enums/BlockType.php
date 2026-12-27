@@ -117,7 +117,7 @@ enum BlockType: string
     /**
      * A fixed block holds the working part of a page, such as a form: the page where it is allowed has
      * exactly one, always visible. It can be moved and its texts changed. Read through
-     * App\Support\FixedBlocks.
+     * App\Support\Content\FixedBlocks.
      */
     public function isFixed(): bool
     {

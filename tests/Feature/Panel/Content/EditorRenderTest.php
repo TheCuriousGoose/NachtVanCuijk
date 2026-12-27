@@ -7,8 +7,8 @@ use App\Enums\BlockType;
 use App\Models\Classroom;
 use App\Models\EventBlock;
 use App\Models\Sponsor;
-use App\Services\PageBlocks;
-use App\Services\SiteSettings;
+use App\Services\Content\PageBlocks;
+use App\Services\Settings\SiteSettings;
 use DOMDocument;
 use DOMXPath;
 

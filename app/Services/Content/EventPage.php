@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Content;
 
 use App\Enums\BlockPage;
 use App\Enums\BlockType;
@@ -9,7 +9,7 @@ use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\Sponsor;
 use App\Models\TimelineItem;
-use App\Support\DefaultBlocks;
+use App\Support\Content\DefaultBlocks;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;

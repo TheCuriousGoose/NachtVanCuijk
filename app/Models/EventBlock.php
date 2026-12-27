@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Enums\BlockPage;
 use App\Enums\BlockType;
 use App\Enums\ImageFocus;
-use App\Support\PageImage;
+use App\Support\Images\PageImage;
 use Database\Factories\EventBlockFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * One block of a page of an edition. Changes of position go through App\Services\PageBlocks,
+ * One block of a page of an edition. Changes of position go through App\Services\Content\PageBlocks,
  * which keeps the positions of a page 1, 2, 3 and so on.
  */
 #[Fillable([

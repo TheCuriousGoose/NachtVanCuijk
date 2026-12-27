@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Panel\Editions;
 use App\Enums\BlockPage;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

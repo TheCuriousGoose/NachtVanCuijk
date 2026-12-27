@@ -1,5 +1,5 @@
 {{-- Why a mail may never arrive. Renders nothing when all is well. --}}
-@unless (\App\Services\MailSettings::delivers())
+@unless (\App\Services\Mail\MailSettings::delivers())
     <x-alert type="warning">
         E-mail wordt niet echt verstuurd: de mailer staat op "{{ config('mail.default') }}". Stel in <code>.env</code> een SMTP-server in (zie docs/mail.md).
     </x-alert>

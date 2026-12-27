@@ -3,7 +3,7 @@
      images: the header is a dark band, so the alt text of the white logo stays visible.
      The slot holds table rows: x-mail.card and x-mail.summary. --}}
 @props(['title'])
-@inject('site', 'App\Services\SiteSettings')
+@inject('site', 'App\Services\Settings\SiteSettings')
 <!doctype html>
 <html lang="nl">
 <head>

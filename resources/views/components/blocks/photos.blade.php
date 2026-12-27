@@ -1,11 +1,11 @@
 {{-- The first photo is wide and fades into the page, the others follow in pairs. Two photos are simply a pair. --}}
 @props(['block', 'event', 'data' => [], 'page' => 'home', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
     // Items whose photo is missing are left out; the editor offers a place to put one.
-    $photos = $block->items->map(fn ($item) => ['item' => $item, 'image' => $item->image(), 'caption' => \App\Support\EditionText::plain($item->title, $event)])
+    $photos = $block->items->map(fn ($item) => ['item' => $item, 'image' => $item->image(), 'caption' => \App\Support\Content\EditionText::plain($item->title, $event)])
         ->filter(fn (array $photo) => $editor->on || $photo['image'] !== null)->values();
-    $title = \App\Support\EditionText::plain($block->title, $event);
+    $title = \App\Support\Content\EditionText::plain($block->title, $event);
     $lead = $photos->count() === 2 ? null : $photos->first();
     $rest = $lead === null ? $photos : $photos->skip(1);
 @endphp

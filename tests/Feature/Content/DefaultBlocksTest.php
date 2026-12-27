@@ -7,8 +7,8 @@ use App\Enums\BlockType;
 use App\Models\Event;
 use App\Models\EventBlock;
 use App\Rules\SafeLink;
-use App\Support\DefaultBlocks;
-use App\Support\EditionText;
+use App\Support\Content\DefaultBlocks;
+use App\Support\Content\EditionText;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class DefaultBlocksTest extends ContentTestCase

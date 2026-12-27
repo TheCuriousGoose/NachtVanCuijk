@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Support;
+namespace App\Support\Settings;
 
 use App\Enums\SitePage;
 use App\Rules\SafeLink;
+use App\Support\Content\EditionText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 

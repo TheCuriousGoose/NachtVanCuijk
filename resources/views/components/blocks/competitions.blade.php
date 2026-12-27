@@ -1,7 +1,7 @@
 {{-- The games of the edition; they are chosen in the panel, not in the block. --}}
 @props(['block', 'event', 'data', 'page' => 'home', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
 @endphp
 @if ($data['games']->isNotEmpty())
     <section{{ $editor->block($block) }} class="public-section public-games">

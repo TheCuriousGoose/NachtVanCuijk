@@ -12,11 +12,11 @@ use App\Http\Requests\Panel\Content\EditorBlocksRequest;
 use App\Http\Requests\Panel\Content\EditorPhotoRequest;
 use App\Http\Requests\Panel\Content\EditorRevisionRequest;
 use App\Models\Event;
-use App\Services\DraftBlocks;
-use App\Services\ImageUploads;
-use App\Services\PageDrafts;
-use App\Support\EditionText;
-use App\Support\FixedBlocks;
+use App\Services\Content\DraftBlocks;
+use App\Services\Content\PageDrafts;
+use App\Services\Images\ImageUploads;
+use App\Support\Content\EditionText;
+use App\Support\Content\FixedBlocks;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 

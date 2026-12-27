@@ -1,7 +1,7 @@
 @php
     use App\Enums\BlockPage;
     use App\Enums\BlockType;
-    use App\Support\EditionText;
+    use App\Support\Content\EditionText;
 
     // One line that tells blocks of the same kind apart.
     $summary = function ($block) use ($event): string {
@@ -41,7 +41,7 @@
             @php
                 $image = $block->image() ?? $block->items->first(fn ($item) => filled($item->image_path))?->image();
                 $isHero = $block->type === BlockType::Hero;
-                $isFixed = app(\App\Support\FixedBlocks::class)->isFixed($block->type);
+                $isFixed = app(\App\Support\Content\FixedBlocks::class)->isFixed($block->type);
                 $name = $block->type->label().': '.$summary($block);
                 $firstMovable = $loop->first || $blocks[$loop->index - 1]->type === BlockType::Hero;
             @endphp

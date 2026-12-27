@@ -1,11 +1,11 @@
 {{-- Words beside a photo. A very wide image is taken to be a logo and stands above the title instead. --}}
 @props(['block', 'event', 'data' => [], 'page' => 'home', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
     $image = $block->image();
     $logo = $image !== null && $image->width > 2.5 * $image->height;
     $photo = $logo ? null : $image;
-    $title = \App\Support\EditionText::plain($block->title, $event);
+    $title = \App\Support\Content\EditionText::plain($block->title, $event);
 @endphp
 @if ($editor->on || filled($title) || filled($block->body) || $image !== null)
     <section{{ $editor->block($block) }} @class(['public-story', 'public-story--plain' => $photo === null, 'public-story--reverse' => $reverse && $photo !== null])>

@@ -1,6 +1,6 @@
 @props(['page', 'event', 'blocks', 'data', 'preview' => false, 'title' => null])
 @php
-    $layout = \App\Support\BlockLayout::of($blocks);
+    $layout = \App\Support\Content\BlockLayout::of($blocks);
 @endphp
 <x-layouts.public :title="$title" :event="$event" :preview="$preview" :overlay="$layout['overlay']">
     @if (! $layout['headed'])

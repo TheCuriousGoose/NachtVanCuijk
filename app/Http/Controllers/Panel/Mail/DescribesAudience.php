@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Panel\Mail;
 
 use App\Enums\MailingAudience;
 use App\Models\Mailing;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 
 /** Who a mailing goes to, in a sentence. */
 trait DescribesAudience

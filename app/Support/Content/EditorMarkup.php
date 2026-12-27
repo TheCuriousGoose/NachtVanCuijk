@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Support\Content;
 
 use App\Models\Event;
 use App\Models\EventBlock;

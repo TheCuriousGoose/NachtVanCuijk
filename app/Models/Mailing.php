@@ -6,7 +6,7 @@ use App\Enums\MailingAudience;
 use App\Enums\MailingRecipientStatus;
 use App\Enums\MailingStatus;
 use App\Jobs\SendMailing;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Carbon\CarbonInterface;
 use Database\Factories\MailingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

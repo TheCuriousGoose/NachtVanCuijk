@@ -1,4 +1,4 @@
-@inject('site', 'App\Services\SiteSettings')
+@inject('site', 'App\Services\Settings\SiteSettings')
 <x-mail.text>
 Dit is een testmail van de website van de {!! $site->organisationName() !!}.
 

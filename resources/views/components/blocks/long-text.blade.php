@@ -1,8 +1,8 @@
 {{-- A long text with subheadings and lists, such as the terms. --}}
 @props(['block', 'event', 'data' => [], 'page' => 'terms', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\EditorMarkup::from($data, $event);
-    $title = \App\Support\EditionText::plain($block->title, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
+    $title = \App\Support\Content\EditionText::plain($block->title, $event);
 @endphp
 @if ($editor->on || filled($title) || filled($block->body))
     <section{{ $editor->block($block) }} @class(['public-section', 'public-section--page' => $heading === 'h1'])>

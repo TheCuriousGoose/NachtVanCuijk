@@ -4,7 +4,7 @@ namespace Tests\Feature\Content;
 
 use App\Models\Event;
 use App\Rules\SafeLink;
-use App\Support\EditionText;
+use App\Support\Content\EditionText;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class EditionTextTest extends ContentTestCase

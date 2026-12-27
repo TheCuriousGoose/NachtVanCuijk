@@ -10,7 +10,7 @@
 ])
 @php
     // The capital V is how the titles have always been written; a chosen name is used as typed.
-    $siteName = app(\App\Services\SiteSettings::class)->chosen('organisation_name') ?? 'Nacht Van Cuijk';
+    $siteName = app(\App\Services\Settings\SiteSettings::class)->chosen('organisation_name') ?? 'Nacht Van Cuijk';
     $pageTitle = filled($title) ? $title.' - '.$siteName : $siteName;
     $canonical = url()->current();
     $shareImage = asset('images/logo.png');

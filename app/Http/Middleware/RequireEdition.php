@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;

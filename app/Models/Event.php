@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Services\CurrentEdition;
-use App\Services\SiteSettings;
+use App\Services\Editions\CurrentEdition;
+use App\Services\Settings\SiteSettings;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

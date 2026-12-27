@@ -1,14 +1,14 @@
 {{-- Free places per classroom. Only counts, never names. Nothing while closed or when every room is full. --}}
 @props(['block', 'event', 'data', 'page' => 'home', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
     $rooms = $data['classrooms']->map(fn ($room) => [
         'number' => $room->number,
         'capacity' => $room->capacity,
         'free' => max(0, $room->capacity - $room->signups_count),
     ]);
     $free = $rooms->sum('free');
-    $title = \App\Support\EditionText::plain($block->title, $event);
+    $title = \App\Support\Content\EditionText::plain($block->title, $event);
 @endphp
 @if ($free > 0)
     <section{{ $editor->block($block) }} class="public-section public-rooms">

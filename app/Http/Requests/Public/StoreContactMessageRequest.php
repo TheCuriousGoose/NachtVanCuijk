@@ -5,7 +5,7 @@ namespace App\Http\Requests\Public;
 use App\Enums\BlockPage;
 use App\Enums\BlockType;
 use App\Rules\Recaptcha;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreContactMessageRequest extends FormRequest

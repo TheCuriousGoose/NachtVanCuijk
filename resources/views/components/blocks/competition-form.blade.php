@@ -1,12 +1,12 @@
 {{-- Signing up for games. Only the title, the introduction and the text on the button are written in the panel. --}}
 @props(['block', 'event', 'data' => [], 'page' => 'competitions', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
     $preview = $data['preview'] ?? false;
     // In the preview and the editor nothing can be sent: the form has no address.
     $inert = $editor->on || $preview;
     $games = $data['games'] ?? collect();
-    $title = \App\Support\EditionText::plain($block->title, $event);
+    $title = \App\Support\Content\EditionText::plain($block->title, $event);
 @endphp
 <section{{ $editor->block($block) }} class="public-section public-section--page">
     <div class="public-section__inner">

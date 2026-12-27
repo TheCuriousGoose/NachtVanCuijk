@@ -3,8 +3,8 @@
 namespace Tests\Feature\Content;
 
 use App\Enums\ImageFocus;
-use App\Services\ImageUploads;
-use App\Support\PageImage;
+use App\Services\Images\ImageUploads;
+use App\Support\Images\PageImage;
 use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;

@@ -1,4 +1,4 @@
-@inject('site', 'App\Services\SiteSettings')
+@inject('site', 'App\Services\Settings\SiteSettings')
 <x-mail.layout :title="$site->organisationName().' - Inschrijving'">
     <x-mail.summary :event="$eventName" :time="$time" :end-time="$endTime" :location="$location" :address="$address" :day="$day" :month="$month" :name="$name" :place="$classroom ?? 'Bezoeker'" />
     <x-mail.card>

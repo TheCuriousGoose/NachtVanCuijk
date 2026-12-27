@@ -7,8 +7,8 @@ use App\Enums\BlockType;
 use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\EventBlockItem;
-use App\Services\ImageUploads;
-use App\Services\PageBlocks;
+use App\Services\Content\PageBlocks;
+use App\Services\Images\ImageUploads;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Panel\System;
 
 use App\Models\Setting;
-use App\Services\SiteSettings;
+use App\Services\Settings\SiteSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Panel\PanelTestCase;
 

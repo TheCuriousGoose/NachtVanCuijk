@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Support\Content;
 
 use App\Enums\BlockType;
 use App\Models\EventBlock;

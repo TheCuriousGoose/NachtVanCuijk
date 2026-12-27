@@ -4,7 +4,7 @@ namespace App\Mail;
 
 use App\Mail\Concerns\UsesSiteSettings;
 use App\Models\ContactMessage;
-use App\Services\SiteSettings;
+use App\Services\Settings\SiteSettings;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;

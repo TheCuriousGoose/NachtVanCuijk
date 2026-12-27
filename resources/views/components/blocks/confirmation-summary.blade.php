@@ -1,10 +1,10 @@
 {{-- What someone sees right after signing up. The preview and the editor show an example, never a visitor. --}}
 @props(['block', 'event', 'data' => [], 'page' => 'confirmation', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
     $preview = $data['preview'] ?? false;
     $ticket = $editor->on || $preview ? ['name' => 'Sam Voorbeeld', 'classroom' => '1.19C'] : ($data['ticket'] ?? null);
-    $title = \App\Support\EditionText::plain($block->title, $event);
+    $title = \App\Support\Content\EditionText::plain($block->title, $event);
 @endphp
 <section{{ $editor->block($block) }} class="public-section public-section--page">
     <div class="public-section__inner public-section__inner--narrow confirmation">

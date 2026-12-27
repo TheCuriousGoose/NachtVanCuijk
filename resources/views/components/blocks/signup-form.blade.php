@@ -1,13 +1,13 @@
 {{-- The signup form. Only the title, an introduction and the text on the button are written in the panel. --}}
 @props(['block', 'event', 'data' => [], 'page' => 'signup', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
     $preview = $data['preview'] ?? false;
     // In the preview and the editor nothing can be sent: the form has no address.
     $inert = $editor->on || $preview;
     $classrooms = $data['classrooms'] ?? collect();
-    $title = \App\Support\EditionText::plain($block->title, $event);
-    $discord = app(\App\Services\SiteSettings::class)->link('discord');
+    $title = \App\Support\Content\EditionText::plain($block->title, $event);
+    $discord = app(\App\Services\Settings\SiteSettings::class)->link('discord');
 @endphp
 <section{{ $editor->block($block) }} class="public-section public-section--page">
     <div class="public-section__inner public-section__inner--form">
@@ -60,7 +60,7 @@
                     <legend class="signup__legend">Deelname</legend>
                     <div class="signup__fields">
                         <x-form.field name="visitor" label="Bezoeker" required>
-                            <x-form.select data-visitor-select :options="['1' => 'Ik kom alleen even kijken', '0' => 'Ik doe mee aan '.(app(\App\Services\SiteSettings::class)->chosen('organisation_name') ?? 'Nacht Van Cuijk')]" />
+                            <x-form.select data-visitor-select :options="['1' => 'Ik kom alleen even kijken', '0' => 'Ik doe mee aan '.(app(\App\Services\Settings\SiteSettings::class)->chosen('organisation_name') ?? 'Nacht Van Cuijk')]" />
                         </x-form.field>
                         <x-form.field name="snack_car" :label="'Frietkar (€ '.number_format((float) $event->snack_car_price, 2, ',', '.').')'" required>
                             <x-form.select :options="['1' => 'Ja', '0' => 'Nee']" />

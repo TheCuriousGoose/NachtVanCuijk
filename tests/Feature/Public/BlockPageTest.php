@@ -9,8 +9,8 @@ use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\EventBlockItem;
 use App\Models\Signup;
-use App\Services\CurrentEdition;
-use App\Services\EventPage;
+use App\Services\Content\EventPage;
+use App\Services\Editions\CurrentEdition;
 use Illuminate\Support\Facades\DB;
 
 /** The pages built from blocks: whatever the organisation makes of them must look right. */

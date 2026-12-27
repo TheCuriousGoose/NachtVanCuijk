@@ -7,7 +7,7 @@ use App\Models\Event;
 use App\Models\Signup;
 use App\Models\Sponsor;
 use App\Models\User;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use App\Support\Legacy\LegacyImporter;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;

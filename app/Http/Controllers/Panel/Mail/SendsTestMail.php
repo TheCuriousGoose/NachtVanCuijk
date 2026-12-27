@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Panel\Mail;
 
-use App\Services\MailSettings;
+use App\Services\Mail\MailSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Log;

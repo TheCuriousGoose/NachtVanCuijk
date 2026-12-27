@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Mail;
+
+use App\Services\Settings\SiteSettings;
 
 /** What the panel may know and say about the mail settings. Never the password. */
 class MailSettings

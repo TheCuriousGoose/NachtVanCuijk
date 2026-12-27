@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * What the visual editor has not published yet for one page of an edition. Changed only through
- * App\Services\PageDrafts.
+ * App\Services\Content\PageDrafts.
  *
  * content holds: "blocks" (null when there is no draft), "base" (fingerprint of the live blocks
  * the draft started from) and "uploads" (photo files uploaded in the editor of this page).

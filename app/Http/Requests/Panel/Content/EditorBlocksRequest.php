@@ -3,12 +3,12 @@
 namespace App\Http\Requests\Panel\Content;
 
 use App\Exceptions\DraftInvalid;
-use App\Services\DraftBlocks;
+use App\Services\Content\DraftBlocks;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The blocks of the visual editor, for autosave (with "revision") and for rendering. This only
- * checks the outside; App\Services\DraftBlocks checks every block.
+ * checks the outside; App\Services\Content\DraftBlocks checks every block.
  */
 class EditorBlocksRequest extends FormRequest
 {

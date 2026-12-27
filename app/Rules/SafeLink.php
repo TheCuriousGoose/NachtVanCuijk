@@ -2,7 +2,7 @@
 
 namespace App\Rules;
 
-use App\Support\EditionText;
+use App\Support\Content\EditionText;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 

@@ -10,7 +10,7 @@ use App\Models\Classroom;
 use App\Models\Event;
 use App\Models\MailOptOut;
 use App\Models\Signup;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;

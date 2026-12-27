@@ -3,7 +3,7 @@
 
 --
 https://nachtvancuijk.nl
-@if (app(\App\Services\SiteSettings::class)->publicEmail() !== null)
-{!! app(\App\Services\SiteSettings::class)->publicEmail() !!}
+@if (app(\App\Services\Settings\SiteSettings::class)->publicEmail() !== null)
+{!! app(\App\Services\Settings\SiteSettings::class)->publicEmail() !!}
 @endif
 {{ $footer ?? '' }}

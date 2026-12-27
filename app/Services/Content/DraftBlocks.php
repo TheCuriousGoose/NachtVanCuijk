@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Content;
 
 use App\Enums\BlockPage;
 use App\Enums\BlockType;
@@ -9,8 +9,8 @@ use App\Exceptions\DraftInvalid;
 use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\EventBlockItem;
-use App\Support\BlockRules;
-use App\Support\FixedBlocks;
+use App\Support\Content\BlockRules;
+use App\Support\Content\FixedBlocks;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Validator;
 

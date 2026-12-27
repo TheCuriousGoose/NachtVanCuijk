@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Settings;
 
 use App\Models\MenuColumn;
 use App\Models\MenuItem;
-use App\Support\DefaultMenu;
-use App\Support\MenuLink;
+use App\Support\Settings\DefaultMenu;
+use App\Support\Settings\MenuLink;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 

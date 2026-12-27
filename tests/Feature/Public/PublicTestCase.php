@@ -5,7 +5,7 @@ namespace Tests\Feature\Public;
 use App\Models\Classroom;
 use App\Models\CompetitionGame;
 use App\Models\Event;
-use App\Services\PageBlocks;
+use App\Services\Content\PageBlocks;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;

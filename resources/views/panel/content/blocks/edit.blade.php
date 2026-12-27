@@ -1,7 +1,7 @@
 @php
     use App\Enums\BlockType;
     use App\Models\EventBlockItem;
-    use App\Support\EditionText;
+    use App\Support\Content\EditionText;
 
     $type = $block->type;
     $fields = $type->fields();

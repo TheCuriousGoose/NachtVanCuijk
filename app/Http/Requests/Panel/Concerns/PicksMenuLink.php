@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Panel\Concerns;
 
 use App\Rules\SafeLink;
-use App\Support\MenuLink;
+use App\Support\Settings\MenuLink;
 use Closure;
 use Illuminate\Validation\Rule;
 

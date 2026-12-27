@@ -6,7 +6,7 @@ use App\Enums\BlockPage;
 use App\Enums\BlockType;
 use App\Models\Event;
 use App\Models\EventBlock;
-use App\Support\FixedBlocks;
+use App\Support\Content\FixedBlocks;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /** Nothing from the browser is taken on trust. */

@@ -2,7 +2,7 @@
 
 namespace App\Models\Concerns;
 
-use App\Services\ImageUploads;
+use App\Services\Images\ImageUploads;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -10,7 +10,7 @@ use Throwable;
 
 /**
  * A model with one image whose column holds a path usable with asset(). Uploads go through
- * App\Services\ImageUploads. Other paths, such as the bundled "images/..." files, are never touched.
+ * App\Services\Images\ImageUploads. Other paths, such as the bundled "images/..." files, are never touched.
  */
 trait HasUploadedImage
 {

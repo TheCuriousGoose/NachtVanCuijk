@@ -9,7 +9,7 @@ use App\Models\Signup;
 use App\Models\Sponsor;
 use App\Models\TimelineItem;
 use App\Models\User;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Enums\BlockIcon;
 use App\Enums\ImageFocus;
-use App\Support\PageImage;
+use App\Support\Images\PageImage;
 use Database\Factories\EventBlockItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

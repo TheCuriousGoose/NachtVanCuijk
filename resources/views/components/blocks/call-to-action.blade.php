@@ -1,9 +1,9 @@
 {{-- Only while the signups are open. From 50 signups on, the item's title and text take over. --}}
 @props(['block', 'event', 'data', 'page' => 'home', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
     $busy = $data['signupCount'] >= 50 ? $block->items->first() : null;
-    $title = \App\Support\EditionText::plain(filled($busy?->title) ? $busy->title : $block->title, $event);
+    $title = \App\Support\Content\EditionText::plain(filled($busy?->title) ? $busy->title : $block->title, $event);
     $body = filled($busy?->body) ? $busy->body : $block->body;
     $image = $block->image();
     // The words on screen may be those of the item, for when many people have signed up.

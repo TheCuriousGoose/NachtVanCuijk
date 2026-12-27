@@ -6,7 +6,7 @@ use App\Enums\BlockType;
 use App\Enums\ImageFocus;
 use App\Http\Requests\Panel\Concerns\ValidatesImage;
 use App\Models\EventBlock;
-use App\Support\BlockRules;
+use App\Support\Content\BlockRules;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;

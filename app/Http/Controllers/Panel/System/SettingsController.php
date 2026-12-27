@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\System\SettingsRequest;
 use App\Models\Mailing;
 use App\Models\User;
-use App\Services\MailSettings;
-use App\Services\SiteSettings;
+use App\Services\Mail\MailSettings;
+use App\Services\Settings\SiteSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 

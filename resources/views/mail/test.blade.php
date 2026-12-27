@@ -1,4 +1,4 @@
-@inject('site', 'App\Services\SiteSettings')
+@inject('site', 'App\Services\Settings\SiteSettings')
 <x-mail.layout :title="$site->organisationName().' - Testmail'">
     <x-mail.card>
         <p style="margin:0 0 16px;">Dit is een testmail van de website van de {{ $site->organisationName() }}.</p>

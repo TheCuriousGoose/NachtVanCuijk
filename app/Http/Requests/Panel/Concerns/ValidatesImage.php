@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Panel\Concerns;
 
-use App\Services\ImageUploads;
+use App\Services\Images\ImageUploads;
 
 /** The rules for an uploaded image: JPG, PNG or WebP, judged by content and by extension. Never SVG. */
 trait ValidatesImage

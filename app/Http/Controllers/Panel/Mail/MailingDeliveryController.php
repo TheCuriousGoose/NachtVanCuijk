@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Panel\Mail;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\Mail\SendMailingRequest;
 use App\Models\Mailing;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

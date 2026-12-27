@@ -2,7 +2,7 @@
 
 use App\Models\MenuColumn;
 use App\Models\MenuItem;
-use App\Support\DefaultMenu;
+use App\Support\Settings\DefaultMenu;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 

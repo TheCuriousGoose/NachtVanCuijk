@@ -3,7 +3,7 @@
 namespace Tests\Feature\Components;
 
 use App\Enums\ImageFocus;
-use App\Support\PageImage;
+use App\Support\Images\PageImage;
 
 class PublicComponentTest extends ComponentTestCase
 {

@@ -8,8 +8,8 @@ use App\Models\Classroom;
 use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\User;
-use App\Services\PageBlocks;
-use App\Support\DefaultBlocks;
+use App\Services\Content\PageBlocks;
+use App\Support\Content\DefaultBlocks;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /** Signup, confirmation, competitions and terms as pages of blocks. */

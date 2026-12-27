@@ -5,7 +5,7 @@ namespace App\Http\Requests\Public;
 use App\Models\Classroom;
 use App\Models\Event;
 use App\Rules\Recaptcha;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;

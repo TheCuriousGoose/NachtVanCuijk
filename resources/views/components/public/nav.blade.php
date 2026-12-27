@@ -1,6 +1,6 @@
 @props(['overlay' => false])
-@inject('menu', 'App\Services\SiteMenu')
-@inject('settings', 'App\Services\SiteSettings')
+@inject('menu', 'App\Services\Settings\SiteMenu')
+@inject('settings', 'App\Services\Settings\SiteSettings')
 @php
     // Single source for the desktop and the small screen menu; changed in the panel under Menu en footer.
     $links = $menu->header();

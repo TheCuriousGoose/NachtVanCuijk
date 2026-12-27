@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Panel\Participants;
 
 use App\Http\Controllers\Controller;
 use App\Models\Signup;
-use App\Services\MailSettings;
+use App\Services\Mail\MailSettings;
 use Illuminate\Http\RedirectResponse;
 
 /** "Opnieuw versturen" of the confirmation mail of one signup. */

@@ -6,7 +6,7 @@ use App\Models\Classroom;
 use App\Models\CompetitionGame;
 use App\Models\Event;
 use App\Models\Signup;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\DataProvider;

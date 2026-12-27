@@ -1,6 +1,6 @@
 @props(['event' => null])
-@inject('menu', 'App\Services\SiteMenu')
-@inject('settings', 'App\Services\SiteSettings')
+@inject('menu', 'App\Services\Settings\SiteMenu')
+@inject('settings', 'App\Services\Settings\SiteSettings')
 @php
     // The footer shows where the given edition is, else the one on the website.
     $event ??= $activeEdition;

@@ -1,4 +1,4 @@
-@inject('site', 'App\Services\SiteSettings')
+@inject('site', 'App\Services\Settings\SiteSettings')
 <x-mail.layout :title="$title">
     <x-mail.card>
         {{-- Markdown with raw HTML stripped and unsafe links removed; values are escaped in MailingMail. --}}

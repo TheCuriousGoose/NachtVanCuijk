@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Panel\Participants;
 
 use App\Models\Event;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;

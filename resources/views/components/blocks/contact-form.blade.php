@@ -1,10 +1,10 @@
 {{-- The form of the contact page. Removing or hiding the block also closes the address it posts to. --}}
 @props(['block', 'event', 'data' => [], 'page' => 'contact', 'heading' => 'h2', 'reverse' => false])
 @php
-    $title = \App\Support\EditionText::plain($block->title, $event);
+    $title = \App\Support\Content\EditionText::plain($block->title, $event);
     $preview = $data['preview'] ?? false;
     $status = session('contact_status');
-    $editor = \App\Support\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
     // In the preview and the editor nothing can be sent: the form has no address.
     $inert = $editor->on || $preview;
 @endphp

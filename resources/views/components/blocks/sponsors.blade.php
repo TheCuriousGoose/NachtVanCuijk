@@ -1,6 +1,6 @@
 @props(['block', 'event', 'data', 'page' => 'home', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
 @endphp
 @if ($data['sponsors']->isNotEmpty())
     <section{{ $editor->block($block) }} class="public-sponsors">

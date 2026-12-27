@@ -7,7 +7,7 @@ use App\Http\Requests\Panel\Participants\CompetitionFilterRequest;
 use App\Models\CompetitionGame;
 use App\Models\Event;
 use App\Models\Signup;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 

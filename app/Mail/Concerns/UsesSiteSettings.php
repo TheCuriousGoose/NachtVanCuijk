@@ -2,7 +2,7 @@
 
 namespace App\Mail\Concerns;
 
-use App\Services\SiteSettings;
+use App\Services\Settings\SiteSettings;
 use Illuminate\Mail\Mailables\Address as Sender;
 use Illuminate\Mail\Mailables\Envelope;
 use Symfony\Component\Mime\Address;

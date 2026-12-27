@@ -2,7 +2,7 @@
 
 use App\Enums\BlockPage;
 use App\Models\Event;
-use App\Services\PageBlocks;
+use App\Services\Content\PageBlocks;
 use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration

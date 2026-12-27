@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Public;
 
 use App\Enums\BlockPage;
 use App\Http\Controllers\Controller;
-use App\Services\CurrentEdition;
-use App\Services\EventPage;
+use App\Services\Content\EventPage;
+use App\Services\Editions\CurrentEdition;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

@@ -3,9 +3,9 @@
 namespace App\Providers;
 
 use App\Models\ContactMessage;
-use App\Services\CurrentEdition;
-use App\Services\SiteMenu;
-use App\Services\SiteSettings;
+use App\Services\Editions\CurrentEdition;
+use App\Services\Settings\SiteMenu;
+use App\Services\Settings\SiteSettings;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Http\Request;

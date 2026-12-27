@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Content;
 
 use App\Enums\BlockPage;
 use App\Enums\BlockType;
@@ -8,8 +8,9 @@ use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\EventBlockItem;
 use App\Models\EventPageDraft;
-use App\Support\DefaultBlocks;
-use App\Support\FixedBlocks;
+use App\Services\Images\ImageUploads;
+use App\Support\Content\DefaultBlocks;
+use App\Support\Content\FixedBlocks;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;

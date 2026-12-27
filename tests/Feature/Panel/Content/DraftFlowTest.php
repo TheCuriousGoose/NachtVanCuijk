@@ -9,8 +9,8 @@ use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\EventBlockItem;
 use App\Models\User;
-use App\Services\PageBlocks;
-use App\Support\DefaultBlocks;
+use App\Services\Content\PageBlocks;
+use App\Support\Content\DefaultBlocks;
 use Illuminate\Support\Facades\DB;
 
 /** Opening, autosaving, publishing and discarding a draft. */

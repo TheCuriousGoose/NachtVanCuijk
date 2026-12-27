@@ -3,7 +3,7 @@
 @php
     // The same choice as x-public.action makes, on the address the placeholder stands for.
     $written = trim((string) $url);
-    $target = (string) \App\Support\EditionText::link($written);
+    $target = (string) \App\Support\Content\EditionText::link($written);
     $discord = $written === '{discord}' || preg_match('~^https://(www\.)?discord\.(gg|com)/~i', $target) === 1;
     $asButton = $button ?? (preg_match('~^https?://~i', $target) === 1 && ! $discord) || $target === '/inschrijven';
 @endphp

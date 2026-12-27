@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Panel\System;
 
 use App\Rules\SocialUrl;
-use App\Services\SiteSettings;
+use App\Services\Settings\SiteSettings;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 

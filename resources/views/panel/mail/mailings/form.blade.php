@@ -25,7 +25,7 @@
             <label class="form-field__label" for="body">Tekst<span class="form-field__required">(verplicht)</span></label>
             <p class="form-field__hint" id="body-hint">
                 Markdown: <code>**vet**</code>, <code>[tekst](https://...)</code>, <code>- lijst</code>.
-                Deze woorden worden ingevuld: <code>{voornaam}</code>@foreach (array_keys(\App\Support\EditionText::PLACEHOLDERS) as $word), <code>{{ $word }}</code>@endforeach.
+                Deze woorden worden ingevuld: <code>{voornaam}</code>@foreach (array_keys(\App\Support\Content\EditionText::PLACEHOLDERS) as $word), <code>{{ $word }}</code>@endforeach.
             </p>
             <textarea class="form-input form-input--area mailing-form__body" id="body" name="body" rows="12" maxlength="20000" required aria-describedby="body-hint{{ $bodyInvalid ? ' body-error' : '' }}" @if ($bodyInvalid) aria-invalid="true" @endif>{{ old('body', $mailing->body) }}</textarea>
             @error('body')

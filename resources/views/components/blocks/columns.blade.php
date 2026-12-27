@@ -1,15 +1,15 @@
 {{-- Topics side by side. A very wide image is a logo and stands for the heading; others are photos. --}}
 @props(['block', 'event', 'data' => [], 'page' => 'home', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\EditorMarkup::from($data, $event);
-    $title = \App\Support\EditionText::plain($block->title, $event);
+    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
+    $title = \App\Support\Content\EditionText::plain($block->title, $event);
     $level = filled($title) ? 'h3' : 'h2';
     $columns = $block->items->map(function ($item) use ($event) {
         $image = $item->image();
 
         return [
             'item' => $item,
-            'title' => \App\Support\EditionText::plain($item->title, $event),
+            'title' => \App\Support\Content\EditionText::plain($item->title, $event),
             'image' => $image,
             'logo' => $image !== null && $image->width > 2.5 * $image->height,
         ];

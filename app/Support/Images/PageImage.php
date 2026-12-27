@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Support;
+namespace App\Support\Images;
 
 use App\Enums\ImageFocus;
-use App\Services\ImageUploads;
+use App\Services\Images\ImageUploads;
 
 /** Everything a page needs for one photo: an <img> with srcset, size, alt and object-position. */
 final readonly class PageImage

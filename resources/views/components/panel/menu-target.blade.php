@@ -1,7 +1,7 @@
 {{-- Where a link goes: a choice from the list, or a typed path or address. --}}
 @props(['link' => null])
 @php
-    $choices = \App\Support\MenuLink::choices();
+    $choices = \App\Support\Settings\MenuLink::choices();
     $listed = $link !== null && isset($choices[$link]);
     $pages = array_filter($choices, fn (string $key) => str_starts_with($key, 'page:'), ARRAY_FILTER_USE_KEY);
 @endphp

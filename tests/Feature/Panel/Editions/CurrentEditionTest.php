@@ -3,7 +3,7 @@
 namespace Tests\Feature\Panel\Editions;
 
 use App\Models\Event;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;

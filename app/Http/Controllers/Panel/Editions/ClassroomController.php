@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Panel\Editions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\Editions\ClassroomRequest;
 use App\Models\Classroom;
-use App\Services\CurrentEdition;
+use App\Services\Editions\CurrentEdition;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
