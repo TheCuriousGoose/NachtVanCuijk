@@ -18,7 +18,7 @@ class RecaptchaTest extends PublicTestCase
         Http::fake(['www.google.com/*' => Http::response(['success' => true])]);
         $this->currentEvent();
 
-        $this->post('/inschrijven', $this->signupInput(overrides: ['g-recaptcha-response' => 'token']))
+        $this->post('/signup', $this->signupInput(overrides: ['g-recaptcha-response' => 'token']))
             ->assertRedirect(route('signup.confirmation'));
 
         $this->assertSame(1, Signup::query()->count());
@@ -68,7 +68,7 @@ class RecaptchaTest extends PublicTestCase
         $game = $this->gameFor($event);
         Signup::factory()->for($event)->create(['email' => 'jan@example.com']);
 
-        $this->post('/competities', ['email' => 'jan@example.com', 'games' => [$game->id], 'g-recaptcha-response' => 'token'])
+        $this->post('/competitions', ['email' => 'jan@example.com', 'games' => [$game->id], 'g-recaptcha-response' => 'token'])
             ->assertSessionHasErrors(['g-recaptcha-response' => 'Vul de reCAPTCHA in']);
 
         $this->assertDatabaseCount('competition_game_signup', 0);
@@ -101,7 +101,7 @@ class RecaptchaTest extends PublicTestCase
     {
         $this->currentEvent();
 
-        $this->post('/inschrijven', $this->signupInput(overrides: $input))
+        $this->post('/signup', $this->signupInput(overrides: $input))
             ->assertSessionHasErrors(['g-recaptcha-response' => $message]);
 
         $this->assertSame(0, Signup::query()->count());

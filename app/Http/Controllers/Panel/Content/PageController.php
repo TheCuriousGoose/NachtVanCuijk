@@ -56,12 +56,12 @@ class PageController extends Controller
     }
 
     /**
-     * The page as visitors would see it, also for an edition that is not active. With "concept" the
+     * The page as visitors would see it, also for an edition that is not active. With "draft" the
      * unpublished changes of the visual editor are shown.
      */
     public function preview(Request $request, EventPage $pages, PageDrafts $drafts, Event $event, BlockPage $page = BlockPage::Home): Response
     {
-        $draft = $request->boolean('concept') && $drafts->hasDraft($event, $page)
+        $draft = $request->boolean('draft') && $drafts->hasDraft($event, $page)
             ? $drafts->current($event, $page)->where('is_visible', true)->values()->toBase()
             : null;
 

@@ -45,10 +45,10 @@ In lange teksten kun je dit gebruiken:
 | Je typt | Je krijgt |
 | --- | --- |
 | `**belangrijk**` | **belangrijk** (vet) |
-| `[schrijf je in](/inschrijven)` | een link |
+| `[schrijf je in](/signup)` | een link |
 | een lege regel | een nieuwe alinea |
 
-Een link of knop mag naar een pagina van de site zelf (`/inschrijven`, `/contact`), naar een adres dat met `https://` begint of naar een e-mailadres (`mailto:`).
+Een link of knop mag naar een pagina van de site zelf (`/signup`, `/contact`), naar een adres dat met `https://` begint of naar een e-mailadres (`mailto:`).
 
 ### Woorden die vanzelf worden ingevuld
 

@@ -60,7 +60,7 @@ class BlockPageTest extends PublicTestCase
     {
         $this->blankEvent();
 
-        foreach (['/' => 'Nacht van Cuijk', '/over-ons' => 'Over ons', '/make-a-wish' => 'Make-A-Wish'] as $url => $title) {
+        foreach (['/' => 'Nacht van Cuijk', '/about' => 'Over ons', '/make-a-wish' => 'Make-A-Wish'] as $url => $title) {
             $this->get($url)
                 ->assertOk()
                 ->assertSee('<h1 class="visually-hidden">'.$title.'</h1>', false)
@@ -182,7 +182,7 @@ class BlockPageTest extends PublicTestCase
     public function test_hero_says_when_signups_are_closed(): void
     {
         $event = $this->blankEvent(['signups_open' => false]);
-        $this->block($event, BlockType::Hero, ['title' => 'Nacht', 'button_label' => 'Doe mee', 'button_url' => '/inschrijven']);
+        $this->block($event, BlockType::Hero, ['title' => 'Nacht', 'button_label' => 'Doe mee', 'button_url' => '/signup']);
 
         $this->get('/')->assertSee('Inschrijving gesloten')->assertDontSee('Doe mee');
     }

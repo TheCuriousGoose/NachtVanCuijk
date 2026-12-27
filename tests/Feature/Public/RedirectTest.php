@@ -12,14 +12,19 @@ class RedirectTest extends PublicTestCase
         return [
             'index' => ['/index.php', '/'],
             'old index' => ['/index_old.php', '/'],
-            'about' => ['/overons.php', '/over-ons'],
-            'signup' => ['/inschrijven.php', '/inschrijven'],
-            'signup confirmation' => ['/inschrijven-conformatie.php', '/inschrijven'],
+            'about' => ['/overons.php', '/about'],
+            'signup' => ['/inschrijven.php', '/signup'],
+            'signup confirmation' => ['/inschrijven-conformatie.php', '/signup'],
             'signup processor' => ['/signup-processor.php', '/'],
-            'competitions' => ['/competities.php', '/competities'],
+            'competitions' => ['/competities.php', '/competitions'],
             'make a wish' => ['/make-a-wish.php', '/make-a-wish'],
             'contact' => ['/contact.php', '/contact'],
-            'terms' => ['/algemene%20voorwaarden.php', '/algemene-voorwaarden'],
+            'terms' => ['/algemene%20voorwaarden.php', '/terms'],
+            'Dutch about' => ['/over-ons', '/about'],
+            'Dutch signup' => ['/inschrijven', '/signup'],
+            'Dutch confirmation' => ['/inschrijven/bevestiging', '/signup/confirmation'],
+            'Dutch competitions' => ['/competities', '/competitions'],
+            'Dutch terms' => ['/algemene-voorwaarden', '/terms'],
             'hot laps' => ['/f1-hotlaps.php', '/'],
             'the hot laps page that is gone' => ['/f1-hotlaps', '/'],
         ];
@@ -31,6 +36,14 @@ class RedirectTest extends PublicTestCase
         $response = $this->get($old)->assertStatus(301);
 
         $this->assertSame(url($new), url($response->headers->get('Location')));
+    }
+
+    #[DataProvider('oldUrls')]
+    public function test_old_urls_keep_their_query_string(string $old, string $new): void
+    {
+        $location = $this->get($old.'?utm_source=poster&id=2')->assertStatus(301)->headers->get('Location');
+
+        $this->assertSame(url($new).'?utm_source=poster&id=2', str_replace('/?', '?', url(strtok($location, '?')).'?'.parse_url($location, PHP_URL_QUERY)));
     }
 
     public function test_index_php_redirects_when_the_web_server_runs_it_directly(): void
@@ -55,7 +68,7 @@ class RedirectTest extends PublicTestCase
             $paths[] = parse_url((string) $url->loc, PHP_URL_PATH);
         }
 
-        $this->assertSame(['/', '/over-ons', '/inschrijven', '/competities', '/make-a-wish', '/contact', '/algemene-voorwaarden'], $paths);
+        $this->assertSame(['/', '/about', '/signup', '/competitions', '/make-a-wish', '/contact', '/terms'], $paths);
 
         foreach ($paths as $path) {
             $this->get($path)->assertOk();

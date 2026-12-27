@@ -67,7 +67,7 @@ class MenuTest extends PanelTestCase
         );
         $this->assertSame(['Copyright © Nacht Van Cuijk'], $this->texts('//p[@class="public-footer__copyright"]'));
         $this->assertSame([], $this->texts('//h2[@class="public-footer__heading"]'));
-        $this->assertSame([route('about')], $this->texts(self::TOP.'[@aria-current="page"]/@href', '/over-ons'));
+        $this->assertSame([route('about')], $this->texts(self::TOP.'[@aria-current="page"]/@href', '/about'));
     }
 
     public function test_filling_the_menu_again_adds_nothing(): void
@@ -88,7 +88,7 @@ class MenuTest extends PanelTestCase
         $this->assertSame(['Home', 'Over ons', 'Competities', 'Make-A-Wish', 'Contact', 'Regels'], $this->texts(self::TOP));
 
         $item = $this->header('Regels');
-        $this->put(route('panel.menu.update', $item), ['label' => 'Voorwaarden', 'target' => 'custom', 'address' => '/algemene-voorwaarden'])->assertSessionHasNoErrors();
+        $this->put(route('panel.menu.update', $item), ['label' => 'Voorwaarden', 'target' => 'custom', 'address' => '/terms'])->assertSessionHasNoErrors();
         $this->post(route('panel.menu.move', $item), ['direction' => 'up']);
         $this->assertSame(['Home', 'Over ons', 'Competities', 'Make-A-Wish', 'Voorwaarden', 'Contact'], $this->texts(self::TOP));
 
@@ -131,7 +131,7 @@ class MenuTest extends PanelTestCase
     {
         $this->actingAs($this->panelUser());
 
-        $this->assertSame([route('signup.create')], $this->texts(self::CTA.'[@aria-current="page"]/@href', '/inschrijven'));
+        $this->assertSame([route('signup.create')], $this->texts(self::CTA.'[@aria-current="page"]/@href', '/signup'));
         // Closing the signup leaves the button, as before: the page itself says it is closed.
         Event::factory()->active()->create(['signups_open' => false]);
         $this->assertSame(['Inschrijven'], $this->texts(self::CTA));
@@ -263,7 +263,7 @@ class MenuTest extends PanelTestCase
 
     public function test_one_list_of_pages_for_menus_and_link_suggestions(): void
     {
-        $this->assertSame(['/over-ons', '/inschrijven', '/competities', '/make-a-wish', '/contact', '/algemene-voorwaarden'], BlockPage::linkPaths());
+        $this->assertSame(['/about', '/signup', '/competitions', '/make-a-wish', '/contact', '/terms'], BlockPage::linkPaths());
 
         foreach (BlockPage::linkable() as $page) {
             $this->assertNotNull(MenuLink::resolve('page:'.$page->value), $page->value);

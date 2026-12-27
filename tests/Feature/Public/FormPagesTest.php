@@ -41,11 +41,11 @@ class FormPagesTest extends PublicTestCase
         $event = $this->bareEvent();
         $this->gameFor($event, 'Valorant');
 
-        $this->get('/inschrijven')->assertOk()->assertSee('action="'.route('signup.store').'"', false);
-        $this->get('/competities')->assertOk()->assertSee('action="'.route('competitions.store').'"', false)->assertSee('Valorant');
-        $this->get('/algemene-voorwaarden')->assertOk()->assertSee('<h2>1. Tickets</h2>', false)->assertSee('<br />', false);
+        $this->get('/signup')->assertOk()->assertSee('action="'.route('signup.store').'"', false);
+        $this->get('/competitions')->assertOk()->assertSee('action="'.route('competitions.store').'"', false)->assertSee('Valorant');
+        $this->get('/terms')->assertOk()->assertSee('<h2>1. Tickets</h2>', false)->assertSee('<br />', false);
         $this->withSession(['signup_confirmation' => $event->id, 'signup_ticket' => ['name' => 'Jan Jansen', 'classroom' => null]])
-            ->get('/inschrijven/bevestiging')->assertOk()->assertSee('Jan Jansen')->assertSee('Bezoeker');
+            ->get('/signup/confirmation')->assertOk()->assertSee('Jan Jansen')->assertSee('Bezoeker');
         $this->assertSame(0, EventBlock::count());
     }
 
@@ -75,7 +75,7 @@ class FormPagesTest extends PublicTestCase
         $event = $this->bareEvent();
         $event->blocks()->create(['page' => BlockPage::Signup, 'type' => BlockType::LongText, 'position' => 1, 'title' => 'Vooraf']);
 
-        $this->get('/inschrijven')->assertOk()->assertSeeInOrder(['Vooraf', 'Je gegevens']);
+        $this->get('/signup')->assertOk()->assertSeeInOrder(['Vooraf', 'Je gegevens']);
 
         app(PageBlocks::class)->ensure($event, BlockPage::Signup);
         $this->assertSame(2, $this->block($event, BlockPage::Signup, BlockType::SignupForm)->position);
@@ -105,9 +105,9 @@ class FormPagesTest extends PublicTestCase
         $this->block($event, BlockPage::Signup, BlockType::SignupForm)->update(['title' => 'Kom ook op {datum}', 'body' => 'Lees **eerst** dit.', 'button_label' => 'Ik kom']);
         $this->block($event, BlockPage::Competitions, BlockType::CompetitionForm)->update(['title' => 'Toernooien', 'body' => null, 'button_label' => null]);
 
-        $this->get('/inschrijven')->assertSee('Kom ook op 5 maart 2027')->assertSee('<strong>eerst</strong>', false)->assertSeeInOrder(['Ik kom', '</button>'], false);
+        $this->get('/signup')->assertSee('Kom ook op 5 maart 2027')->assertSee('<strong>eerst</strong>', false)->assertSeeInOrder(['Ik kom', '</button>'], false);
         // An empty button text gives the usual words.
-        $this->get('/competities')->assertSee('Toernooien')->assertDontSee('public-section__intro', false)->assertSeeInOrder(['Inschrijven', '</button>'], false);
+        $this->get('/competitions')->assertSee('Toernooien')->assertDontSee('public-section__intro', false)->assertSeeInOrder(['Inschrijven', '</button>'], false);
     }
 
     public function test_the_preview_cannot_send_anything_and_shows_no_visitor(): void
@@ -138,7 +138,7 @@ class FormPagesTest extends PublicTestCase
             '[klik](javascript:alert(1))',
         ])]);
 
-        $html = $this->get('/algemene-voorwaarden')->assertOk()
+        $html = $this->get('/terms')->assertOk()
             ->assertSee('<h2>Groot</h2>', false)
             ->assertSee('<h2>Kop op 5 maart 2027</h2>', false)
             ->assertSee('<h3>Klein</h3>', false)
@@ -195,7 +195,7 @@ class FormPagesTest extends PublicTestCase
     {
         $event = $this->bareEvent();
         $this->actingAs(User::factory()->create());
-        $url = "/panel/edities/{$event->id}/paginas/home/bewerken/photos";
+        $url = "/panel/events/{$event->id}/pages/home/editor/photos";
         $server = ['CONTENT_LENGTH' => (string) (2 ** 40)];
 
         $this->call('POST', $url, server: $server + ['HTTP_ACCEPT' => 'application/json'])

@@ -78,7 +78,7 @@ class PageManagementTest extends PanelTestCase
 
         $this->get(route('panel.pages.index', [$event, 'about']))->assertOk()->assertSee(BlockType::Timeline->label());
         $this->get(route('panel.pages.index', [$event, 'make-a-wish']))->assertOk()->assertSee('Make-A-Wish');
-        $this->get('/panel/edities/'.$event->id.'/paginas/bestaat-niet')->assertNotFound();
+        $this->get('/panel/events/'.$event->id.'/pages/bestaat-niet')->assertNotFound();
     }
 
     public function test_without_an_edition_the_menu_link_says_what_to_do(): void
@@ -214,16 +214,16 @@ class PageManagementTest extends PanelTestCase
 
         $this->save($hero, ['title' => 'Kom gamen', 'body' => 'Op {datum}', 'button_label' => 'Ga', 'button_url' => 'javascript:alert(1)'])
             ->assertSessionHasErrors('button_url');
-        $this->save($hero, ['title' => 'Kom gamen', 'button_label' => '', 'button_url' => '/inschrijven'])
+        $this->save($hero, ['title' => 'Kom gamen', 'button_label' => '', 'button_url' => '/signup'])
             ->assertSessionHasErrors('button_label');
         $this->save($hero, ['title' => ''])->assertSessionHasErrors('title');
         $this->assertNotSame('Kom gamen', $hero->fresh()->title);
 
-        $this->save($hero, ['title' => 'Kom gamen', 'body' => 'Op {datum}', 'button_label' => 'Ga', 'button_url' => '/inschrijven', 'type' => 'sponsors', 'position' => 9, 'event_id' => 999])
+        $this->save($hero, ['title' => 'Kom gamen', 'body' => 'Op {datum}', 'button_label' => 'Ga', 'button_url' => '/signup', 'type' => 'sponsors', 'position' => 9, 'event_id' => 999])
             ->assertSessionHasNoErrors();
 
         $hero->refresh();
-        $this->assertSame(['Kom gamen', 'Op {datum}', 'Ga', '/inschrijven'], [$hero->title, $hero->body, $hero->button_label, $hero->button_url]);
+        $this->assertSame(['Kom gamen', 'Op {datum}', 'Ga', '/signup'], [$hero->title, $hero->body, $hero->button_label, $hero->button_url]);
         $this->assertSame([BlockType::Hero, 1, $event->id], [$hero->type, (int) $hero->position, (int) $hero->event_id]);
     }
 
@@ -241,7 +241,7 @@ class PageManagementTest extends PanelTestCase
         $this->assertSame($original, $titles());
 
         $this->save($steps, ['items' => [...$rows, ['title' => 'Nieuw', 'body' => 'Tekst', 'icon' => 'muis']], 'action' => 'stay'])
-            ->assertRedirect(route('panel.blocks.edit', [$event, $steps]).'#onderdelen');
+            ->assertRedirect(route('panel.blocks.edit', [$event, $steps]).'#items');
         $this->assertSame([...$original, 'Nieuw'], $titles());
 
         $rows = $this->itemRows($steps);

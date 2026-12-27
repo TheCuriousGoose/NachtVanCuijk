@@ -111,9 +111,9 @@ final class BlockSamples
     {
         return $attributes + [
             'title' => 'Kop <b> & "{datum}"',
-            'body' => "Tekst over **{tijd}** in {locatie}.\n\n[Meer](/over-ons) <script>x</script> {onbekend}",
+            'body' => "Tekst over **{tijd}** in {locatie}.\n\n[Meer](/about) <script>x</script> {onbekend}",
             'button_label' => 'Doe mee op {datum}',
-            'button_url' => '/inschrijven',
+            'button_url' => '/signup',
         ];
     }
 

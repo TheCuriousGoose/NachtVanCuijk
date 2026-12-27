@@ -19,7 +19,9 @@ class PageController extends Controller
         if ($page === BlockPage::Home->value && str_ends_with($request->getBaseUrl(), '/index.php')) {
             $directory = substr($request->getBaseUrl(), 0, -strlen('index.php'));
 
-            return redirect()->away($request->getSchemeAndHttpHost().$directory, 301);
+            $query = (string) $request->server('QUERY_STRING');
+
+            return redirect()->away($request->getSchemeAndHttpHost().$directory.($query === '' ? '' : '?'.$query), 301);
         }
 
         return $pages->view(BlockPage::from($page), $editions->active());

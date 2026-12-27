@@ -8,7 +8,7 @@ class AboutTimelineTest extends PublicTestCase
 {
     public function test_about_page_without_timeline_items_has_no_timeline(): void
     {
-        $this->get('/over-ons')
+        $this->get('/about')
             ->assertOk()
             ->assertSee('Onze Missie')
             ->assertDontSee('Tijdlijn');
@@ -19,7 +19,7 @@ class AboutTimelineTest extends PublicTestCase
         TimelineItem::factory()->create(['title' => 'Kersteditie', 'happened_on' => '2023-12-21', 'description' => null, 'image_path' => null]);
         TimelineItem::factory()->create(['title' => 'Eerste editie', 'happened_on' => '2009-03-06', 'description' => 'Met 30 gamers.', 'image_path' => 'images/timeline/1.jpg']);
 
-        $this->get('/over-ons')
+        $this->get('/about')
             ->assertOk()
             ->assertSee('Tijdlijn')
             ->assertSeeInOrder(['Eerste editie', 'Kersteditie'])
@@ -33,6 +33,6 @@ class AboutTimelineTest extends PublicTestCase
         $script = '<script>alert(1)</script>';
         TimelineItem::factory()->create(['title' => $script, 'description' => $script]);
 
-        $this->get('/over-ons')->assertSee($script)->assertDontSee($script, false);
+        $this->get('/about')->assertSee($script)->assertDontSee($script, false);
     }
 }

@@ -17,7 +17,7 @@ class SignupTest extends PublicTestCase
         $event = $this->currentEvent();
         $classroom = Classroom::factory()->create(['number' => '1.19C']);
 
-        $this->post('/inschrijven', $this->signupInput($classroom, ['first_name' => '  Jan  ']))
+        $this->post('/signup', $this->signupInput($classroom, ['first_name' => '  Jan  ']))
             ->assertRedirect(route('signup.confirmation'))
             ->assertSessionHasNoErrors();
 
@@ -33,7 +33,7 @@ class SignupTest extends PublicTestCase
 
         // A reload keeps working.
         foreach ([1, 2] as $visit) {
-            $this->get('/inschrijven/bevestiging')
+            $this->get('/signup/confirmation')
                 ->assertOk()
                 ->assertSee('Bedankt voor het inschrijven!')
                 ->assertSee('We zien je graag op 5 maart 2027 vanaf 17:00');
@@ -45,20 +45,20 @@ class SignupTest extends PublicTestCase
         $this->currentEvent();
         $classroom = Classroom::factory()->create(['number' => '1.19C']);
 
-        $this->post('/inschrijven', $this->signupInput($classroom, ['first_name' => 'Sanne', 'last_name' => 'de Vries']))
+        $this->post('/signup', $this->signupInput($classroom, ['first_name' => 'Sanne', 'last_name' => 'de Vries']))
             ->assertSessionHas('signup_ticket', ['name' => 'Sanne de Vries', 'classroom' => '1.19C']);
 
-        $this->get('/inschrijven/bevestiging')->assertSeeInOrder(['confirmation__details', 'Sanne de Vries', '1.19C'], false);
+        $this->get('/signup/confirmation')->assertSeeInOrder(['confirmation__details', 'Sanne de Vries', '1.19C'], false);
 
         $this->flushSession();
-        $this->get('/inschrijven/bevestiging')->assertRedirect(route('signup.create'));
+        $this->get('/signup/confirmation')->assertRedirect(route('signup.create'));
     }
 
     public function test_classroom_field_is_visible_without_javascript(): void
     {
         $this->currentEvent();
 
-        $this->get('/inschrijven')
+        $this->get('/signup')
             ->assertOk()
             ->assertSee('data-classroom-field', false)
             ->assertDontSee('data-classroom-field hidden', false)
@@ -67,7 +67,7 @@ class SignupTest extends PublicTestCase
 
     public function test_confirmation_without_a_signup_redirects_to_the_form(): void
     {
-        $this->get('/inschrijven/bevestiging')->assertRedirect(route('signup.create'));
+        $this->get('/signup/confirmation')->assertRedirect(route('signup.create'));
     }
 
     public function test_visitor_gets_no_classroom_even_when_one_is_posted(): void
@@ -75,7 +75,7 @@ class SignupTest extends PublicTestCase
         $this->currentEvent();
         $full = Classroom::factory()->create(['capacity' => 0]);
 
-        $this->post('/inschrijven', $this->signupInput($full, ['visitor' => '1', 'snack_car' => '0']))
+        $this->post('/signup', $this->signupInput($full, ['visitor' => '1', 'snack_car' => '0']))
             ->assertRedirect(route('signup.confirmation'));
 
         $signup = Signup::query()->sole();
@@ -90,7 +90,7 @@ class SignupTest extends PublicTestCase
         $input = $this->signupInput(overrides: ['visitor' => '1']);
         unset($input['classroom_id']);
 
-        $this->post('/inschrijven', $input)->assertSessionHasNoErrors();
+        $this->post('/signup', $input)->assertSessionHasNoErrors();
         $this->assertSame(1, Signup::query()->count());
     }
 
@@ -125,9 +125,9 @@ class SignupTest extends PublicTestCase
     {
         $this->currentEvent();
 
-        $response = $this->from('/inschrijven')->post('/inschrijven', $this->signupInput(overrides: [$field => $value]));
+        $response = $this->from('/signup')->post('/signup', $this->signupInput(overrides: [$field => $value]));
 
-        $response->assertRedirect('/inschrijven')->assertSessionHasErrors($field);
+        $response->assertRedirect('/signup')->assertSessionHasErrors($field);
         // A too long address can break more than one rule; the message only has to be Dutch.
         if (! ($field === 'email' && strlen($value) > 255)) {
             $this->assertSame($message, session('errors')->first($field));
@@ -142,8 +142,8 @@ class SignupTest extends PublicTestCase
         $classroom = Classroom::factory()->create();
 
         $html = $this->followingRedirects()
-            ->from('/inschrijven')
-            ->post('/inschrijven', $this->signupInput($classroom, ['email' => 'fout', 'last_name' => 'Van \'t Hof']))
+            ->from('/signup')
+            ->post('/signup', $this->signupInput($classroom, ['email' => 'fout', 'last_name' => 'Van \'t Hof']))
             ->assertOk()
             ->assertSee('Voer een geldig Email adres in')
             ->assertSee('value="Van &#039;t Hof"', false)
@@ -157,7 +157,7 @@ class SignupTest extends PublicTestCase
         $event = $this->currentEvent();
         Signup::factory()->for($event)->create(['email' => 'Jan@Example.com']);
 
-        $this->post('/inschrijven', $this->signupInput())
+        $this->post('/signup', $this->signupInput())
             ->assertSessionHasErrors(['email' => 'Dit e-mailadres is al ingeschreven voor deze editie.']);
 
         $this->assertSame(1, Signup::query()->count());
@@ -169,7 +169,7 @@ class SignupTest extends PublicTestCase
         $event = $this->currentEvent();
         Signup::factory()->for($this->olderEvent())->create(['email' => 'jan@example.com']);
 
-        $this->post('/inschrijven', $this->signupInput())->assertSessionHasNoErrors();
+        $this->post('/signup', $this->signupInput())->assertSessionHasNoErrors();
 
         $this->assertSame(1, $event->signups()->count());
         $this->assertSame(2, Signup::query()->count());
@@ -181,7 +181,7 @@ class SignupTest extends PublicTestCase
         $classroom = Classroom::factory()->create(['capacity' => 1]);
         Signup::factory()->for($event)->for($classroom)->create();
 
-        $this->post('/inschrijven', $this->signupInput($classroom))
+        $this->post('/signup', $this->signupInput($classroom))
             ->assertSessionHasErrors(['classroom_id' => 'Dit lokaal is vol. Kies een ander lokaal.']);
 
         $this->assertSame(1, Signup::query()->count());
@@ -194,8 +194,8 @@ class SignupTest extends PublicTestCase
         $classroom = Classroom::factory()->create(['capacity' => 1]);
         Signup::factory()->count(3)->for($this->olderEvent())->for($classroom)->create();
 
-        $this->post('/inschrijven', $this->signupInput($classroom))->assertSessionHasNoErrors();
-        $this->post('/inschrijven', $this->signupInput($classroom, ['email' => 'piet@example.com']))
+        $this->post('/signup', $this->signupInput($classroom))->assertSessionHasNoErrors();
+        $this->post('/signup', $this->signupInput($classroom, ['email' => 'piet@example.com']))
             ->assertSessionHasErrors('classroom_id');
 
         $this->assertSame(1, $event->signups()->count());
@@ -203,9 +203,9 @@ class SignupTest extends PublicTestCase
 
     public function test_signing_up_without_an_event_shows_a_message(): void
     {
-        $this->post('/inschrijven', $this->signupInput())->assertRedirect(route('signup.create'));
+        $this->post('/signup', $this->signupInput())->assertRedirect(route('signup.create'));
 
-        $this->get('/inschrijven')->assertSee('Inschrijven kan zodra de datum bekend is.');
+        $this->get('/signup')->assertSee('Inschrijven kan zodra de datum bekend is.');
         $this->assertSame(0, Signup::query()->count());
         Mail::assertNothingSent();
     }
@@ -215,7 +215,7 @@ class SignupTest extends PublicTestCase
         $this->currentEvent();
         $classroom = Classroom::factory()->create(['number' => '1.19C']);
 
-        $this->post('/inschrijven', $this->signupInput($classroom));
+        $this->post('/signup', $this->signupInput($classroom));
 
         Mail::assertSent(SignupConfirmation::class, function (SignupConfirmation $mail): bool {
             $mail->assertTo('jan@example.com', 'Jan Jansen');
@@ -241,7 +241,7 @@ class SignupTest extends PublicTestCase
     {
         $this->currentEvent();
 
-        $this->post('/inschrijven', $this->signupInput(overrides: ['visitor' => '1', 'snack_car' => '0']));
+        $this->post('/signup', $this->signupInput(overrides: ['visitor' => '1', 'snack_car' => '0']));
 
         Mail::assertSent(SignupConfirmation::class, function (SignupConfirmation $mail): bool {
             $mail->assertDontSeeInHtml('lokaal');
@@ -258,7 +258,7 @@ class SignupTest extends PublicTestCase
     {
         $this->currentEvent();
 
-        $this->post('/inschrijven', $this->signupInput(overrides: ['first_name' => '<b>Jan</b>', 'last_name' => 'van \'t Hof']));
+        $this->post('/signup', $this->signupInput(overrides: ['first_name' => '<b>Jan</b>', 'last_name' => 'van \'t Hof']));
 
         Mail::assertSent(SignupConfirmation::class, function (SignupConfirmation $mail): bool {
             $mail->assertSeeInHtml('&lt;b&gt;Jan&lt;/b&gt; van &#039;t Hof', false);
@@ -276,7 +276,7 @@ class SignupTest extends PublicTestCase
         Mail::shouldReceive('to->send')->once()->andThrow(new RuntimeException('550 jan@example.com Jan Jansen rejected'));
         Log::spy();
 
-        $this->post('/inschrijven', $this->signupInput())->assertRedirect(route('signup.confirmation'));
+        $this->post('/signup', $this->signupInput())->assertRedirect(route('signup.confirmation'));
 
         $signup = Signup::query()->sole();
         Log::shouldHaveReceived('error')->once()->withArgs(
@@ -290,19 +290,19 @@ class SignupTest extends PublicTestCase
         $this->currentEvent();
 
         for ($attempt = 1; $attempt <= 30; $attempt++) {
-            $this->post('/inschrijven', [])->assertSessionHasErrors('first_name');
+            $this->post('/signup', [])->assertSessionHasErrors('first_name');
         }
 
-        $this->post('/inschrijven', $this->signupInput())
+        $this->post('/signup', $this->signupInput())
             ->assertRedirect(route('signup.create'))
             ->assertSessionHas('error')
             ->assertSessionHasInput('first_name', 'Jan');
 
         $this->assertSame(0, Signup::query()->count());
-        $this->get('/inschrijven')->assertSee('Je hebt dit formulier te vaak verstuurd.');
+        $this->get('/signup')->assertSee('Je hebt dit formulier te vaak verstuurd.');
 
         $this->travel(61)->seconds();
-        $this->post('/inschrijven', $this->signupInput(overrides: ['email' => 'later@example.com']))
+        $this->post('/signup', $this->signupInput(overrides: ['email' => 'later@example.com']))
             ->assertRedirect(route('signup.confirmation'));
     }
 }

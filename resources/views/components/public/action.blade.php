@@ -9,7 +9,7 @@
     $discord = $written === '{discord}' || preg_match('~^https://(www\.)?discord\.(gg|com)/~i', $url) === 1;
     $safe = preg_match('~^(/(?![/\\\\])|https?://|mailto:)~i', $url) === 1;
     $external = preg_match('~^https?://~i', $url) === 1;
-    $asButton = $button ?? ($external && ! $discord) || $url === '/inschrijven';
+    $asButton = $button ?? ($external && ! $discord) || $url === route('signup.create', absolute: false);
     // Own paths go through url(), so the site also works in a subfolder.
     $href = str_starts_with($url, '/') ? url($url) : $url;
 @endphp

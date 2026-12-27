@@ -4,7 +4,7 @@
     $home = $page === 'home';
     $image = $block->image();
     $title = \App\Support\Content\EditionText::plain($block->title, $event);
-    $closed = $event && ! $event->signups_open && $block->button_url === '/inschrijven';
+    $closed = $event && ! $event->signups_open && $block->button_url === route('signup.create', absolute: false);
     $days = $data['daysLeft'];
     $editor = \App\Support\Content\EditorMarkup::from($data, $event);
 @endphp

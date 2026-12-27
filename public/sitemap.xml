@@ -5,15 +5,15 @@
         <priority>1.00</priority>
     </url>
     <url>
-        <loc>https://nachtvancuijk.nl/over-ons</loc>
+        <loc>https://nachtvancuijk.nl/about</loc>
         <priority>0.80</priority>
     </url>
     <url>
-        <loc>https://nachtvancuijk.nl/inschrijven</loc>
+        <loc>https://nachtvancuijk.nl/signup</loc>
         <priority>0.80</priority>
     </url>
     <url>
-        <loc>https://nachtvancuijk.nl/competities</loc>
+        <loc>https://nachtvancuijk.nl/competitions</loc>
         <priority>0.80</priority>
     </url>
     <url>
@@ -25,7 +25,7 @@
         <priority>0.60</priority>
     </url>
     <url>
-        <loc>https://nachtvancuijk.nl/algemene-voorwaarden</loc>
+        <loc>https://nachtvancuijk.nl/terms</loc>
         <priority>0.50</priority>
     </url>
 </urlset>

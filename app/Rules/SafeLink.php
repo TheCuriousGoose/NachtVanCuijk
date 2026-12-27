@@ -35,7 +35,7 @@ class SafeLink implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value) || ! self::allows($value)) {
-            $fail('Vul een adres in dat begint met / (een pagina van deze site, bijvoorbeeld /inschrijven), https:// of mailto:.');
+            $fail('Vul een adres in dat begint met / (een pagina van deze site, bijvoorbeeld '.route('signup.create', absolute: false).'), https:// of mailto:.');
         }
     }
 }

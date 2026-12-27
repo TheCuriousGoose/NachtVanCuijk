@@ -96,7 +96,7 @@ const CORPUS = [
     '2009. Dat was een jaar.',
     '  Met spaties ervoor en erna  ',
     "\n\nBegint met witregels\n\n\n\nen heeft er veel.\n\n",
-    '**[vette link](/over-ons)** en [**vet** in link](/contact)',
+    '**[vette link](/about)** en [**vet** in link](/contact)',
     'Een ***beide*** woord',
     'Geschreven \\*met sterretjes\\* en \\[haakjes\\]',
     'Kijk op https://nachtvancuijk.nl/een_pagina of mail info@nacht_van_cuijk.nl',

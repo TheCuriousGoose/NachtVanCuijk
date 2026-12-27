@@ -56,7 +56,7 @@ class DraftFlowTest extends EditorTestCase
         $this->assertSame('Gepubliceerd', EventBlock::sole()->title);
         $this->get('/')->assertSee('Gepubliceerd')->assertDontSee('Alleen in het concept');
         $this->get(route('panel.pages.preview', [$this->event, 'home']))->assertSee('Gepubliceerd');
-        $this->get(route('panel.pages.preview', [$this->event, 'home', 'concept' => 1]))->assertSee('Alleen in het concept')->assertDontSee('data-editor', false);
+        $this->get(route('panel.pages.preview', [$this->event, 'home', 'draft' => 1]))->assertSee('Alleen in het concept')->assertDontSee('data-editor', false);
 
         $again = $this->open();
         $this->assertSame([true, 'Alleen in het concept', $config['revision'] + 1], [$again['hasDraft'], $again['blocks'][0]['title'], $again['revision']]);
@@ -264,8 +264,8 @@ class DraftFlowTest extends EditorTestCase
 
     public function test_unknown_editions_and_pages_are_not_found(): void
     {
-        $this->get('/panel/edities/999/paginas/home/bewerken')->assertNotFound();
-        $this->get("/panel/edities/{$this->event->id}/paginas/nergens/bewerken")->assertNotFound();
+        $this->get('/panel/events/999/pages/home/editor')->assertNotFound();
+        $this->get("/panel/events/{$this->event->id}/pages/nergens/editor")->assertNotFound();
     }
 
     public function test_the_pages_screen_leads_to_the_editor_and_warns_about_a_draft(): void

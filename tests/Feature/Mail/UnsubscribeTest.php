@@ -62,8 +62,8 @@ class UnsubscribeTest extends TestCase
         $url = MailingMail::unsubscribeUrl($this->recipient);
 
         foreach ([
-            url("/uitschrijven/{$this->recipient->id}"),
-            str_replace("/uitschrijven/{$this->recipient->id}?", "/uitschrijven/{$other->id}?", $url),
+            url("/unsubscribe/{$this->recipient->id}"),
+            str_replace("/unsubscribe/{$this->recipient->id}?", "/unsubscribe/{$other->id}?", $url),
             $url.'0',
             $url.'&extra=1',
         ] as $bad) {

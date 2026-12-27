@@ -80,7 +80,7 @@ class EditorConfig
             'render' => route('panel.editor.render', [$event, $page->value]),
             'photos' => route('panel.editor.photos', [$event, $page->value]),
             'publish' => route('panel.editor.publish', [$event, $page->value]),
-            'preview' => route('panel.pages.preview', [$event, $page->value, 'concept' => 1]),
+            'preview' => route('panel.pages.preview', [$event, $page->value, 'draft' => 1]),
             'pages' => $pages,
             'simple' => route('panel.pages.index', [$event, $page->value]),
         ];

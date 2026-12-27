@@ -34,7 +34,7 @@ class BlockController extends Controller
 
         // Buttons among the items save and stay on the form.
         if (($request->validated('action') ?? 'save') !== 'save') {
-            return redirect(route('panel.blocks.edit', [$event, $block]).'#onderdelen')->with('success', 'Opgeslagen.');
+            return redirect(route('panel.blocks.edit', [$event, $block]).'#items')->with('success', 'Opgeslagen.');
         }
 
         return $this->toPage($event, $block)->with('success', "Het blok \"{$block->type->label()}\" is opgeslagen.");

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\BlockPage;
+use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\Public\CompetitionSignupController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\PageController;
@@ -13,27 +14,24 @@ use Illuminate\Support\Facades\Route;
 $page = fn (string $uri, BlockPage $page) => Route::get($uri, PageController::class)->defaults('page', $page->value);
 
 $page('/', BlockPage::Home)->name('home');
-$page('/over-ons', BlockPage::About)->name('about');
-$page('/inschrijven', BlockPage::Signup)->name('signup.create');
-$page('/competities', BlockPage::Competitions)->name('competitions.create');
+$page('/about', BlockPage::About)->name('about');
+$page('/signup', BlockPage::Signup)->name('signup.create');
+$page('/competitions', BlockPage::Competitions)->name('competitions.create');
 $page('/make-a-wish', BlockPage::Charity)->name('make-a-wish');
 $page('/contact', BlockPage::Contact)->name('contact');
-$page('/algemene-voorwaarden', BlockPage::Terms)->name('terms');
+$page('/terms', BlockPage::Terms)->name('terms');
 
-Route::controller(SignupController::class)->prefix('inschrijven')->name('signup.')->group(function (): void {
+Route::controller(SignupController::class)->prefix('signup')->name('signup.')->group(function (): void {
     Route::post('/', 'store')->middleware('throttle:signup')->name('store');
-    Route::get('/bevestiging', 'confirmation')->name('confirmation');
+    Route::get('/confirmation', 'confirmation')->name('confirmation');
 });
-Route::post('/competities', [CompetitionSignupController::class, 'store'])->middleware('throttle:competitions')->name('competitions.store');
+Route::post('/competitions', [CompetitionSignupController::class, 'store'])->middleware('throttle:competitions')->name('competitions.store');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
-
-// The F1 hot laps are gone; screens and bookmarks that still ask for them land on the home page.
-Route::permanentRedirect('/f1-hotlaps', '/');
 
 // The unsubscribe link of a mailing. The signature is the proof, so there is no login, and mail
 // programs can POST to it (one-click unsubscribe) without a CSRF token.
 Route::controller(UnsubscribeController::class)
-    ->prefix('uitschrijven')
+    ->prefix('unsubscribe')
     ->name('mailings.')
     ->middleware(['signed:relative', 'throttle:unsubscribe'])
     ->group(function (): void {
@@ -41,20 +39,27 @@ Route::controller(UnsubscribeController::class)
         Route::post('/{recipient}', 'store')->withoutMiddleware(PreventRequestForgery::class)->name('unsubscribe.store');
     });
 
-// Urls of the old site. A direct request for /index.php is handled by PageController,
-// because the web server then runs the front controller itself.
+// Addresses of earlier versions of the site: the plain PHP one, the Dutch paths and the hot laps
+// that are gone. Old address => route that took over. A direct request for /index.php is mostly
+// handled by PageController, because the web server then runs the front controller itself.
 foreach ([
-    '/index.php' => '/',
-    '/index_old.php' => '/',
-    '/overons.php' => '/over-ons',
-    '/inschrijven.php' => '/inschrijven',
-    '/inschrijven-conformatie.php' => '/inschrijven',
-    '/signup-processor.php' => '/',
-    '/competities.php' => '/competities',
-    '/make-a-wish.php' => '/make-a-wish',
-    '/contact.php' => '/contact',
-    '/algemene voorwaarden.php' => '/algemene-voorwaarden',
-    '/f1-hotlaps.php' => '/',
-] as $old => $new) {
-    Route::permanentRedirect($old, $new);
+    'index.php' => 'home',
+    'index_old.php' => 'home',
+    'overons.php' => 'about',
+    'inschrijven.php' => 'signup.create',
+    'inschrijven-conformatie.php' => 'signup.create',
+    'signup-processor.php' => 'home',
+    'competities.php' => 'competitions.create',
+    'make-a-wish.php' => 'make-a-wish',
+    'contact.php' => 'contact',
+    'algemene voorwaarden.php' => 'terms',
+    'f1-hotlaps.php' => 'home',
+    'f1-hotlaps' => 'home',
+    'over-ons' => 'about',
+    'inschrijven' => 'signup.create',
+    'inschrijven/bevestiging' => 'signup.confirmation',
+    'competities' => 'competitions.create',
+    'algemene-voorwaarden' => 'terms',
+] as $old => $to) {
+    Route::any($old, LegacyRedirectController::class)->defaults('to', $to);
 }

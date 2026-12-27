@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 // The visual page editor, loaded by routes/panel.php (prefix "panel", name "panel.", web).
 // Everything but "show" and "document" answers JSON; send "Accept: application/json".
 Route::middleware(['auth', 'auth.session'])
-    ->prefix('edities/{event}/paginas/{page}/bewerken')
+    ->prefix('events/{event}/pages/{page}/editor')
     ->name('editor.')
     ->controller(EditorController::class)
     ->group(function (): void {

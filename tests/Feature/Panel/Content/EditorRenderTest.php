@@ -33,7 +33,7 @@ class EditorRenderTest extends EditorTestCase
 
     public function test_the_document_is_the_public_page_with_editor_attributes(): void
     {
-        $hero = $this->block(BlockType::Hero, ['title' => 'Nacht op {datum}', 'body' => 'Voor **{tijd}** [meer](/over-ons "{adres}")']);
+        $hero = $this->block(BlockType::Hero, ['title' => 'Nacht op {datum}', 'body' => 'Voor **{tijd}** [meer](/about "{adres}")']);
         $hidden = $this->block(BlockType::TextImage, ['title' => 'Verborgen blok', 'is_visible' => false]);
         $facts = $this->block(BlockType::Facts, [], [['title' => '{frietkar}', 'body' => null]]);
 
@@ -82,7 +82,7 @@ class EditorRenderTest extends EditorTestCase
         Sponsor::factory()->create();
         Classroom::factory()->create();
 
-        foreach (['/', '/over-ons', '/make-a-wish', '/contact'] as $url) {
+        foreach (['/', '/about', '/make-a-wish', '/contact'] as $url) {
             $this->get($url)->assertOk()->assertDontSee('data-editor', false)->assertDontSee('editor-', false);
         }
     }
@@ -150,7 +150,7 @@ class EditorRenderTest extends EditorTestCase
             $outputs = [
                 $this->postJson($this->url('render', $page), ['blocks' => $blocks])->assertOk()->json('html'),
                 [$this->get($this->url('document', $page))->assertOk()->getContent()],
-                [$this->get(route('panel.pages.preview', [$this->event, $page->value, 'concept' => 1]))->assertOk()->getContent()],
+                [$this->get(route('panel.pages.preview', [$this->event, $page->value, 'draft' => 1]))->assertOk()->getContent()],
             ];
 
             foreach (array_merge(...array_map('array_values', $outputs)) as $html) {

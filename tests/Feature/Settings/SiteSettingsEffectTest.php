@@ -61,7 +61,7 @@ class SiteSettingsEffectTest extends PublicTestCase
         $this->currentEvent();
         $this->save(['discord_url' => 'https://discord.gg/nieuw', 'facebook_url' => '']);
 
-        foreach (['/', '/inschrijven', '/contact'] as $url) {
+        foreach (['/', '/signup', '/contact'] as $url) {
             $this->get($url)->assertOk()
                 ->assertSee('href="https://discord.gg/nieuw"', false)
                 ->assertDontSee('3zhYPS3gZM', false)
@@ -69,7 +69,7 @@ class SiteSettingsEffectTest extends PublicTestCase
         }
 
         $this->save(['discord_url' => '']);
-        $this->get('/inschrijven')->assertDontSee('discord.gg', false)->assertDontSee('Open onze Discord');
+        $this->get('/signup')->assertDontSee('discord.gg', false)->assertDontSee('Open onze Discord');
         // A link of a block to an empty setting disappears too.
         $this->get('/contact')->assertDontSee('Open onze Discord');
     }
@@ -77,11 +77,11 @@ class SiteSettingsEffectTest extends PublicTestCase
     public function test_a_chosen_name_shows_on_the_forms_for_visitors(): void
     {
         $this->currentEvent();
-        $this->get('/inschrijven')->assertSee('Ik doe mee aan Nacht Van Cuijk');
+        $this->get('/signup')->assertSee('Ik doe mee aan Nacht Van Cuijk');
 
         $this->save(['organisation_name' => 'LAN Cuijk']);
 
-        $this->get('/inschrijven')->assertSee('Ik doe mee aan LAN Cuijk');
+        $this->get('/signup')->assertSee('Ik doe mee aan LAN Cuijk');
         $this->post(route('competitions.store'), ['email' => 'onbekend@example.com'])
             ->assertSessionHasErrors(['email' => 'Meld je eerst aan voor LAN Cuijk voordat je jezelf aanmeldt voor een competitie']);
     }
@@ -96,7 +96,7 @@ class SiteSettingsEffectTest extends PublicTestCase
             'button_url' => '{discord}',
         ]);
 
-        $this->get('/over-ons')
+        $this->get('/about')
             ->assertSee('href="https://www.instagram.com/nachtvancuijk/">onze Instagram</a>', false)
             ->assertSee('href="mailto:info@denachtvancuijk.nl">ons</a>', false)
             ->assertSee('href="https://www.facebook.com/NachtvanCuijk/">Facebook</a>', false)
@@ -107,7 +107,7 @@ class SiteSettingsEffectTest extends PublicTestCase
 
         $this->save(['instagram_url' => '', 'facebook_url' => '', 'public_email' => '', 'discord_url' => '']);
 
-        $this->get('/over-ons')
+        $this->get('/about')
             ->assertSee('Kijk op onze Instagram of mail ons.')
             ->assertDontSee('Naar Discord')
             // The paragraph that was only a link is gone, not left as a lonely word.
@@ -148,7 +148,7 @@ class SiteSettingsEffectTest extends PublicTestCase
     {
         $this->save(['organisation_name' => 'LAN Cuijk']);
 
-        $this->get('/inschrijven')->assertSee('<title>Inschrijven - LAN Cuijk</title>', false);
+        $this->get('/signup')->assertSee('<title>Inschrijven - LAN Cuijk</title>', false);
 
         Mail::to('a@example.com')->send(new TestMail);
         $mail = $this->lastMail();

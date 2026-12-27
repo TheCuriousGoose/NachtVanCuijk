@@ -49,7 +49,7 @@ trait PicksMenuLink
         }
 
         if (! is_string($value) || ! SafeLink::allows($value)) {
-            $fail('Vul een adres in dat begint met / (een pagina van deze site, bijvoorbeeld /inschrijven), https:// of mailto:.');
+            $fail('Vul een adres in dat begint met / (een pagina van deze site, bijvoorbeeld '.route('signup.create', absolute: false).'), https:// of mailto:.');
         } elseif (str_starts_with($value, '/') && ! MenuLink::pathExists($value)) {
             $fail('Deze pagina bestaat niet op de website. Kies er een uit de lijst of controleer het adres.');
         }

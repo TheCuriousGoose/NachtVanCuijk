@@ -64,10 +64,10 @@ class StandardPagesTest extends PublicTestCase
         }
 
         $url = match (strtok($state, '-')) {
-            'signup' => '/inschrijven',
-            'confirmation' => '/inschrijven/bevestiging',
-            'competitions' => '/competities',
-            'terms' => '/algemene-voorwaarden',
+            'signup' => '/signup',
+            'confirmation' => '/signup/confirmation',
+            'competitions' => '/competitions',
+            'terms' => '/terms',
         };
 
         return $this->get($url)->assertOk()->getContent();

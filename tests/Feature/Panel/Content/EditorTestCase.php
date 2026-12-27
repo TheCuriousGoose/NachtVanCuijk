@@ -43,7 +43,7 @@ abstract class EditorTestCase extends TestCase
     {
         $event ??= $this->event;
 
-        return rtrim("/panel/edities/{$event->id}/paginas/{$page->value}/bewerken/{$action}", '/');
+        return rtrim("/panel/events/{$event->id}/pages/{$page->value}/editor/{$action}", '/');
     }
 
     /**

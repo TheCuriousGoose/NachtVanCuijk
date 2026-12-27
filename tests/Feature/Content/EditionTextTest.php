@@ -45,10 +45,10 @@ class EditionTextTest extends ContentTestCase
 
     public function test_markdown_is_rendered_without_raw_html_or_unsafe_links(): void
     {
-        $html = (string) EditionText::html("**{datum}**\n\n<script>alert(1)</script>\n\n<img src=x onerror=alert(2)>\n\n[a](javascript:alert(3)) [b](data:text/html,x) [c](/inschrijven)", null);
+        $html = (string) EditionText::html("**{datum}**\n\n<script>alert(1)</script>\n\n<img src=x onerror=alert(2)>\n\n[a](javascript:alert(3)) [b](data:text/html,x) [c](/signup)", null);
 
         $this->assertStringContainsString('<strong>Datum volgt</strong>', $html);
-        $this->assertStringContainsString('href="/inschrijven"', $html);
+        $this->assertStringContainsString('href="/signup"', $html);
         $this->assertStringNotContainsString('<script', $html);
         $this->assertStringNotContainsString('onerror', $html);
         $this->assertStringNotContainsString('javascript:', $html);
@@ -69,8 +69,8 @@ class EditionTextTest extends ContentTestCase
     public static function links(): array
     {
         return [
-            'own page' => ['/inschrijven', true],
-            'own page with query' => ['/competities?game=1#top', true],
+            'own page' => ['/signup', true],
+            'own page with query' => ['/competitions?game=1#top', true],
             'https' => ['https://discord.gg/3zhYPS3gZM', true],
             'mailto' => ['mailto:info@denachtvancuijk.nl', true],
             'http' => ['http://example.com', false],
@@ -80,7 +80,7 @@ class EditionTextTest extends ContentTestCase
             'other host without scheme' => ['//evil.example', false],
             'backslash' => ['/\\evil.example', false],
             'relative' => ['inschrijven', false],
-            'spaces' => [' /inschrijven', false],
+            'spaces' => [' /signup', false],
             'tab inside' => ["/\t/evil.example", false],
             'login in address' => ['https://site.nl@evil.example', false],
             'empty' => ['', false],

@@ -20,6 +20,6 @@
         <option value="custom" @selected(old('target', $link === null || $listed ? null : 'custom') === 'custom')>Een ander adres</option>
     </x-form.select>
 </x-form.field>
-<x-form.field name="address" label="Adres" hint="Alleen bij Een ander adres: een pad op deze site (zoals /over-ons) of een https:// adres.">
+<x-form.field name="address" label="Adres" :hint="'Alleen bij Een ander adres: een pad op deze site (zoals '.route('about', absolute: false).') of een https:// adres.'">
     <x-form.input :value="$link === null || $listed ? null : $link" maxlength="2048" />
 </x-form.field>

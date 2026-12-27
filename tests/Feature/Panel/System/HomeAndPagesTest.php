@@ -27,6 +27,7 @@ class HomeAndPagesTest extends PanelTestCase
         $this->get('/panel/competition.php')->assertRedirect(route('panel.competitions.index'))->assertStatus(301);
         $this->get('/panel/sponsors.php')->assertRedirect(route('panel.sponsors.index'))->assertStatus(301);
         $this->get('/panel/date.php')->assertRedirect(route('panel.events.index'))->assertStatus(301);
+        $this->get('/panel/signups.php?event=2')->assertRedirect(route('panel.signups.index', ['event' => 2]))->assertStatus(301);
         $this->get('/panel/classrooms.php')->assertRedirect(route('panel.classrooms.index'))->assertStatus(301);
         $this->get('/panel/timeline.php')->assertRedirect(route('panel.timeline.index'))->assertStatus(301);
         $this->get('/panel/settings.php')->assertRedirect(route('panel.settings.index'))->assertStatus(301);
@@ -34,7 +35,7 @@ class HomeAndPagesTest extends PanelTestCase
 
     public function test_editions_and_classrooms_have_dutch_urls(): void
     {
-        $this->assertSame('/panel/edities', parse_url(route('panel.events.index'), PHP_URL_PATH));
-        $this->assertSame('/panel/klaslokalen', parse_url(route('panel.classrooms.index'), PHP_URL_PATH));
+        $this->assertSame('/panel/events', parse_url(route('panel.events.index'), PHP_URL_PATH));
+        $this->assertSame('/panel/classrooms', parse_url(route('panel.classrooms.index'), PHP_URL_PATH));
     }
 }

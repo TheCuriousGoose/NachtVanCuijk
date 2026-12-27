@@ -140,7 +140,7 @@ Een nieuw bloktype: voeg het toe aan `BlockType`, maak `components/blocks/{waard
 
 ## Visuele editor
 
-`routes/editor.php` (geladen door `routes/panel.php`, prefix `/panel/edities/{event}/paginas/{page}/bewerken`, namen `panel.editor.*`):
+`routes/editor.php` (geladen door `routes/panel.php`, prefix `/panel/events/{event}/pages/{page}/editor`, namen `panel.editor.*`):
 
 | Route | Doet |
 | --- | --- |
@@ -420,13 +420,13 @@ De views zelf zijn het voorbeeld; hieronder staat waar je ze vindt.
 | Pagina | Url | Routenaam | View |
 | --- | --- | --- | --- |
 | Home (blokken) | `GET /` | `home` | `home` |
-| Over ons (blokken, met tijdlijn) | `GET /over-ons` | `about` | `about` |
-| Inschrijven | `GET`, `POST /inschrijven` | `signup.create`, `signup.store` | `signup` |
-| Bevestiging | `GET /inschrijven/bevestiging` | `signup.confirmation` | `confirmation` |
-| Competities | `GET`, `POST /competities` | `competitions.create`, `competitions.store` | `competitions` |
+| Over ons (blokken, met tijdlijn) | `GET /about` | `about` | `about` |
+| Inschrijven | `GET`, `POST /signup` | `signup.create`, `signup.store` | `signup` |
+| Bevestiging | `GET /signup/confirmation` | `signup.confirmation` | `confirmation` |
+| Competities | `GET`, `POST /competitions` | `competitions.create`, `competitions.store` | `competitions` |
 | Make-A-Wish (blokken) | `GET /make-a-wish` | `make-a-wish` | `make-a-wish` |
 | Contact (blokken, met formulier) | `GET`, `POST /contact` | `contact`, `contact.store` | `contact` |
-| Algemene voorwaarden | `GET /algemene-voorwaarden` | `terms` | `terms` |
+| Algemene voorwaarden | `GET /terms` | `terms` | `terms` |
 
 ### Panel (`routes/panel.php`, prefix `/panel`, namen beginnen met `panel.`)
 
@@ -436,13 +436,13 @@ Alles behalve inloggen vraagt een ingelogde gebruiker (`auth`, `auth.session`).
 | --- | --- | --- |
 | Inloggen en uitloggen | `login` (GET en POST), `logout` (POST) | `login` |
 | Home | `home` | `home` |
-| Berichten (`/berichten/{contactMessage}`) | `messages.index`, `.show`, `.unread` (POST), `.destroy` | `messages/index`, `messages/show` |
+| Berichten (`/messages/{contactMessage}`) | `messages.index`, `.show`, `.unread` (POST), `.destroy` | `messages/index`, `messages/show` |
 | Aanmeldingen | `signups.index`, `.create`, `.store`, `.edit`, `.save` (PUT), `.update` (PATCH, alleen de schakelaars), `.destroy` | `signups/index`, `signups/form` |
 | Competitie | `competitions.index` | `competitions/index` |
-| Edities (`/edities/{event}`) | `events.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy`, `.activate`, `.open`, `.close` (laatste drie POST) | `events/index`, `events/form` |
-| Klaslokalen (`/klaslokalen/{classroom}`) | `classrooms.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `classrooms/index`, `classrooms/form` |
+| Edities (`/events/{event}`) | `events.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy`, `.activate`, `.open`, `.close` (laatste drie POST) | `events/index`, `events/form` |
+| Klaslokalen (`/classrooms/{classroom}`) | `classrooms.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `classrooms/index`, `classrooms/form` |
 | Games | `games.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `games/index`, `games/form` |
-| Pagina's (`/paginas`, `/edities/{event}/paginas`) | `pages.current`, `.index`, `.store`, `.preview`, `blocks.edit`, `.update`, `.destroy`, `.move`, `.visibility`, `.duplicate` | `pages/index`, `blocks/edit` |
+| Pagina's (`/pages`, `/events/{event}/pages`) | `pages.current`, `.index`, `.store`, `.preview`, `blocks.edit`, `.update`, `.destroy`, `.move`, `.visibility`, `.duplicate` | `pages/index`, `blocks/edit` |
 | Sponsors | `sponsors.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `sponsors/index`, `sponsors/form` |
 | Tijdlijn (`{timelineItem}`) | `timeline.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `timeline/index`, `timeline/form` |
 | Visuele editor | `editor.show`, `.document`, `.draft` (PUT), `.discard` (DELETE), `.render`, `.photos`, `.publish`, zie [Visuele editor](#visuele-editor) | `editor/show` |

@@ -155,10 +155,10 @@ class PageTest extends PublicTestCase
 
     public function test_static_pages(): void
     {
-        $this->get('/over-ons')->assertOk()->assertSee('Een Terugblik')->assertSee('Onze Missie');
+        $this->get('/about')->assertOk()->assertSee('Een Terugblik')->assertSee('Onze Missie');
         $this->get('/make-a-wish')->assertOk()->assertSee('Make-A-Wish Nederland')->assertSee('betaalverzoek.rabobank.nl');
         $this->get('/contact')->assertOk()->assertSee('Stuur ons een bericht.');
-        $this->get('/algemene-voorwaarden')->assertOk()->assertSee('1. Tickets')->assertSee('7.2. De prijswinnaar');
+        $this->get('/terms')->assertOk()->assertSee('1. Tickets')->assertSee('7.2. De prijswinnaar');
     }
 
     public function test_terms_copy_is_complete(): void
@@ -167,12 +167,12 @@ class PageTest extends PublicTestCase
 
         preg_match('#<div class="center">(.*)</div>\s*</div>\s*<\?php#s', file_get_contents(base_path('legacy/algemene voorwaarden.php')), $legacy);
 
-        $this->assertStringContainsString($text($legacy[1]), $text($this->get('/algemene-voorwaarden')->getContent()));
+        $this->assertStringContainsString($text($legacy[1]), $text($this->get('/terms')->getContent()));
     }
 
     public function test_signup_page_without_an_event(): void
     {
-        $this->get('/inschrijven')
+        $this->get('/signup')
             ->assertOk()
             ->assertSee('Datum volgt')
             ->assertSee('Inschrijven kan zodra de datum bekend is.')
@@ -183,7 +183,7 @@ class PageTest extends PublicTestCase
     {
         $this->currentEvent();
 
-        $this->get('/inschrijven')
+        $this->get('/signup')
             ->assertOk()
             ->assertSee('name="first_name"', false)
             ->assertSee('Frietkar (€ 7,50)')
@@ -199,7 +199,7 @@ class PageTest extends PublicTestCase
         Signup::factory()->for($event)->for($full)->create();
         Signup::factory()->count(5)->for($this->olderEvent())->for($free)->create();
 
-        $html = $this->get('/inschrijven')
+        $html = $this->get('/signup')
             ->assertOk()
             // Signups of another edition do not take places.
             ->assertSeeInOrder(['1.19C', '1 vrij', '2.05B', 'vol'])
@@ -213,7 +213,7 @@ class PageTest extends PublicTestCase
     {
         $this->currentEvent();
 
-        $html = $this->get('/inschrijven')->assertSee('Houd me per e-mail op de hoogte van volgende edities')->getContent();
+        $html = $this->get('/signup')->assertSee('Houd me per e-mail op de hoogte van volgende edities')->getContent();
 
         $this->assertMatchesRegularExpression('/name="wants_updates" value="1"\s*>/', $html);
     }
@@ -223,12 +223,12 @@ class PageTest extends PublicTestCase
         $this->currentEvent();
         config(['services.recaptcha.site_key' => 'site-key']);
 
-        $this->get('/inschrijven')->assertSee('data-sitekey="site-key"', false);
+        $this->get('/signup')->assertSee('data-sitekey="site-key"', false);
     }
 
     public function test_competitions_without_an_event(): void
     {
-        $this->get('/competities')
+        $this->get('/competitions')
             ->assertOk()
             ->assertSee('Aanmelden voor competities kan zodra de datum bekend is.')
             ->assertDontSee('name="email"', false);
@@ -239,7 +239,7 @@ class PageTest extends PublicTestCase
         $this->currentEvent();
         $this->gameFor($this->olderEvent(), 'Oude Game');
 
-        $this->get('/competities')
+        $this->get('/competitions')
             ->assertOk()
             ->assertSee('Er zijn nog geen competities bekend.')
             ->assertDontSee('Oude Game');
@@ -251,7 +251,7 @@ class PageTest extends PublicTestCase
         $game = $this->gameFor($event, 'Valorant');
         $this->gameFor($this->olderEvent(), 'Oude Game');
 
-        $this->get('/competities')
+        $this->get('/competitions')
             ->assertOk()
             ->assertSee('Valorant')
             ->assertSee('id="game-'.$game->id.'"', false)
@@ -266,7 +266,7 @@ class PageTest extends PublicTestCase
         Classroom::factory()->create(['number' => $script]);
         $this->gameFor($event, $script);
 
-        foreach (['/', '/inschrijven', '/competities'] as $url) {
+        foreach (['/', '/signup', '/competitions'] as $url) {
             $this->get($url)
                 ->assertOk()
                 ->assertSee($script)
@@ -293,7 +293,7 @@ class PageTest extends PublicTestCase
             Signup::factory()->for($event)->create();
             $this->gameFor($event, fake()->unique()->word());
         };
-        $urls = ['/', '/inschrijven', '/competities'];
+        $urls = ['/', '/signup', '/competitions'];
 
         $grow();
         $before = array_map($count, $urls);

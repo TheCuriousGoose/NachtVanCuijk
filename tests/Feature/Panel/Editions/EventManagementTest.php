@@ -360,7 +360,7 @@ class EventManagementTest extends PanelTestCase
     {
         $event = $this->edition();
 
-        $this->get('/panel/edities/'.$event->id.'/activate')->assertMethodNotAllowed();
+        $this->get('/panel/events/'.$event->id.'/activate')->assertMethodNotAllowed();
         $this->assertFalse($event->refresh()->is_active);
     }
 

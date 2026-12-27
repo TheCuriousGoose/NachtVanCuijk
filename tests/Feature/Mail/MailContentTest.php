@@ -87,11 +87,11 @@ class MailContentTest extends TestCase
 
     public function test_the_button_needs_a_label_and_a_web_or_mail_address(): void
     {
-        $mail = $this->mail(['button_label' => 'Schrijf je in', 'button_url' => 'https://nachtvancuijk.nl/inschrijven']);
+        $mail = $this->mail(['button_label' => 'Schrijf je in', 'button_url' => 'https://nachtvancuijk.nl/signup']);
 
-        $mail->assertSeeInHtml('href="https://nachtvancuijk.nl/inschrijven"', false);
+        $mail->assertSeeInHtml('href="https://nachtvancuijk.nl/signup"', false);
         $mail->assertSeeInHtml('Schrijf je in');
-        $mail->assertSeeInText('Schrijf je in: https://nachtvancuijk.nl/inschrijven');
+        $mail->assertSeeInText('Schrijf je in: https://nachtvancuijk.nl/signup');
 
         $unsafe = $this->mail(['button_label' => 'Klik', 'button_url' => 'javascript:x()']);
 
@@ -110,7 +110,7 @@ class MailContentTest extends TestCase
 
         [$sent] = $this->sentMails();
         $url = MailingMail::unsubscribeUrl($recipient);
-        $this->assertStringStartsWith(url("/uitschrijven/{$recipient->id}?signature="), $url);
+        $this->assertStringStartsWith(url("/unsubscribe/{$recipient->id}?signature="), $url);
         $this->assertStringNotContainsString('jan', $url);
         $this->assertSame("<{$url}>", $sent->getHeaders()->get('List-Unsubscribe')->getBodyAsString());
         $this->assertSame('List-Unsubscribe=One-Click', $sent->getHeaders()->get('List-Unsubscribe-Post')->getBodyAsString());

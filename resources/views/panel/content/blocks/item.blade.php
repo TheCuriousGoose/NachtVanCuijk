@@ -69,7 +69,7 @@
         <x-form.field :name="$name('link_label')" label="Linktekst">
             <x-form.input :value="$item->link_label" maxlength="100" />
         </x-form.field>
-        <x-form.field :name="$name('link_url')" label="Link" hint="Een pagina van deze site (zoals /inschrijven) of een https:// adres.">
+        <x-form.field :name="$name('link_url')" label="Link" :hint="'Een pagina van deze site (zoals '.route('signup.create', absolute: false).') of een https:// adres.'">
             <x-form.input :value="$item->link_url" maxlength="2048" list="pages" />
         </x-form.field>
     @endif

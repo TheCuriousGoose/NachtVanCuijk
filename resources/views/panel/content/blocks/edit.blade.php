@@ -28,7 +28,7 @@
         default => null,
     };
     $bodyLabel = $type === BlockType::Hero ? 'Ondertitel' : 'Tekst';
-    $markdown = ' Vet: **zo**. Een link: [tekst](/inschrijven). Een lege regel begint een nieuwe alinea.';
+    $markdown = ' Vet: **zo**. Een link: [tekst]('.route('signup.create', absolute: false).'). Een lege regel begint een nieuwe alinea.';
     if ($type === BlockType::LongText) {
         $markdown .= ' Een tussenkop: ## Kop. Een lijstje: elke regel begint met - en een spatie. Een nieuwe regel zonder witregel: sluit de regel ervoor af met \\.';
     }
@@ -89,7 +89,7 @@
                 <x-form.field name="button_label" label="Tekst op de knop" hint="Leeg laten voor geen knop.">
                     <x-form.input :value="$block->button_label" maxlength="100" />
                 </x-form.field>
-                <x-form.field name="button_url" label="Waar de knop heen gaat" hint="Een pagina van deze site (zoals /inschrijven) of een https:// adres.">
+                <x-form.field name="button_url" label="Waar de knop heen gaat" :hint="'Een pagina van deze site (zoals '.route('signup.create', absolute: false).') of een https:// adres.'">
                     <x-form.input :value="$block->button_url" maxlength="2048" list="pages" />
                 </x-form.field>
             @endif
@@ -105,7 +105,7 @@
             @endif
 
             @if ($itemLegend)
-                <div class="block-editor__items panel-form__full" id="onderdelen">
+                <div class="block-editor__items panel-form__full" id="items">
                     <h2 class="block-editor__heading">{{ $itemLegend }}</h2>
                     @error('items')
                         <p class="panel-form__error">{{ $message }}</p>

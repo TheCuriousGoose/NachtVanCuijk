@@ -84,7 +84,7 @@ class PublicComponentTest extends ComponentTestCase
     {
         $action = fn (string $url, string $label = 'Ga'): string => $this->render('<x-public.action :label="$label" :url="$url" />', compact('url', 'label'));
 
-        $this->assertXpathCount(1, '//a[@class="button button--large"][@href="'.url('/inschrijven').'"][not(@target)]', $action('/inschrijven'));
+        $this->assertXpathCount(1, '//a[@class="button button--large"][@href="'.url('/signup').'"][not(@target)]', $action('/signup'));
         $this->assertXpathCount(1, '//a[@class="button button--large"][@target="_blank"][@rel="noopener noreferrer"]', $action('https://example.test'));
         $this->assertXpathCount(1, '//a[@class="public-section__link"][@href="'.url('/contact').'"]', $action('/contact'));
         $this->assertXpathCount(1, '//a[@class="public-section__link"][@target="_blank"]', $action('https://discord.gg/x'));
@@ -122,9 +122,9 @@ class PublicComponentTest extends ComponentTestCase
 
     public function test_game_card_with_href_is_a_link_without_a_check_box(): void
     {
-        $html = $this->render('<x-public.game-card href="/competities" title="Valorant" image="a.png" />');
+        $html = $this->render('<x-public.game-card href="/competitions" title="Valorant" image="a.png" />');
 
-        $this->assertXpathCount(1, '//a[@class="public-game-card__label"][@href="/competities"]/span[@class="public-game-card__frame"]/img[@alt=""]', $html);
+        $this->assertXpathCount(1, '//a[@class="public-game-card__label"][@href="/competitions"]/span[@class="public-game-card__frame"]/img[@alt=""]', $html);
         $this->assertXpathCount(0, '//input', $html);
     }
 

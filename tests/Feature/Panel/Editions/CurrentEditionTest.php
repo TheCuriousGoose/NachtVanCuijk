@@ -87,7 +87,7 @@ class CurrentEditionTest extends PanelTestCase
     {
         return [
             'home page' => ['/', false, 1],
-            'signup form' => ['/inschrijven', false, 1],
+            'signup form' => ['/signup', false, 1],
             // The dashboard also looks up the edition before the shown one, to compare.
             'dashboard' => ['/panel', true, 2],
         ];

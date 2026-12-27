@@ -65,7 +65,7 @@ final class DefaultBlocks
                 'title' => 'Nacht van Cuijk',
                 'body' => 'Voor en door studenten',
                 'button_label' => 'Inschrijven',
-                'button_url' => '/inschrijven',
+                'button_url' => route('signup.create', absolute: false),
                 ...self::photo('hero-2200.jpg', 'Een gamer met koptelefoon voor een scherm in een donkere zaal'),
             ],
             [
@@ -82,7 +82,7 @@ final class DefaultBlocks
                 'title' => 'Bij ons is iedereen welkom',
                 'body' => "Of je nu een doorgewinterde professional bent of gewoon op zoek bent naar plezier. De Nacht van Cuijk wordt georganiseerd door en voor leerlingen van het Koning Willem 1 College in Cuijk.\n\nSamen met 100+ man kan je gamen van **{tijd} t/m {eindtijd}** met tussendoor leuke competities waar prijzen bij te halen zijn.",
                 'button_label' => 'Over ons',
-                'button_url' => '/over-ons',
+                'button_url' => route('about', absolute: false),
                 ...self::photo('welcome-1400.jpg', 'Twee gamers met controllers, vrienden kijken mee'),
             ],
             [
@@ -113,14 +113,14 @@ final class DefaultBlocks
                 'type' => BlockType::Places,
                 'title' => 'Er is nog plek',
                 'button_label' => 'Kies je plek',
-                'button_url' => '/inschrijven',
+                'button_url' => route('signup.create', absolute: false),
             ],
             [
                 'type' => BlockType::CallToAction,
                 'title' => 'Word jij 1 van de nachtbrakers?',
                 'body' => 'De eerste paar aanmeldingen stromen al binnen! Meld je snel aan!',
                 'button_label' => 'Inschrijven',
-                'button_url' => '/inschrijven',
+                'button_url' => route('signup.create', absolute: false),
                 ...self::photo('night-2000.jpg'),
                 'items' => [[
                     'title' => 'De aanmeldingen gaan al hard!',

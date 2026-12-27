@@ -28,7 +28,7 @@ class SignupMailStatusTest extends TestCase
     #[DataProvider('consent')]
     public function test_consent_is_stored_only_when_ticked(array $input, bool $expected): void
     {
-        $this->post('/inschrijven', $this->input() + $input)->assertRedirect(route('signup.confirmation'));
+        $this->post('/signup', $this->input() + $input)->assertRedirect(route('signup.confirmation'));
 
         $this->assertSame($expected, Signup::sole()->wants_updates);
     }
@@ -45,7 +45,7 @@ class SignupMailStatusTest extends TestCase
 
     public function test_the_confirmation_is_recorded(): void
     {
-        $this->post('/inschrijven', $this->input())->assertSessionHas('signup_ticket');
+        $this->post('/signup', $this->input())->assertSessionHas('signup_ticket');
 
         $this->assertNotNull(Signup::sole()->confirmation_sent_at);
         $this->assertNull(Signup::sole()->confirmation_failed_at);
@@ -60,7 +60,7 @@ class SignupMailStatusTest extends TestCase
             }
         });
 
-        $this->post('/inschrijven', $this->input())->assertRedirect(route('signup.confirmation'));
+        $this->post('/signup', $this->input())->assertRedirect(route('signup.confirmation'));
 
         $signup = Signup::sole();
         $this->assertNull($signup->confirmation_sent_at);
