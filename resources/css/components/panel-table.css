@@ -40,10 +40,6 @@
     white-space: nowrap;
 }
 
-.panel-table__heading--wide {
-    min-width: 12rem;
-}
-
 .panel-table__heading--center {
     text-align: center;
 }

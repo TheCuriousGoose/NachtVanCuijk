@@ -74,6 +74,10 @@ Een game kun je niet verwijderen zolang zij bij een editie is aangevinkt of zola
 
 Onder **Sponsors** en **Tijdlijn** werkt het uploaden van afbeeldingen hetzelfde. Een website van een sponsor begint met `http://` of `https://`. Bij een tijdlijnmoment is de foto niet verplicht; je kunt haar later ook weer verwijderen. De tijdlijn staat op de pagina Over ons, oudste eerst.
 
+## In welke editie je werkt
+
+Bovenin het menu van het panel staat **Je werkt in editie**. Het dashboard, de lijsten en de pagina's gaan over de editie die daar gekozen is. Zo kun je de volgende editie voorbereiden terwijl de website de huidige blijft tonen: kies haar en druk op **Wissel**. Eronder staat of deze editie op de website staat. De keuze geldt alleen voor jou en verandert niets voor bezoekers.
+
 ## Oude edities bekijken
 
 Op de pagina **Edities** staat bij elke editie het aantal aanmeldingen, met een link naar de lijst. In de lijsten met aanmeldingen en competitie-inschrijvingen kun je bovenaan ook van editie wisselen. De lijsten openen standaard op de actieve editie.

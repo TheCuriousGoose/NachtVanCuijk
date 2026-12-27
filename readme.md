@@ -37,7 +37,8 @@ uploads succeed but the images do not show.
 
 Editions, opening and closing signups, games, sponsors and the timeline are managed in the panel (`/panel`).
 Organisers can read how in [docs/edities.md](docs/edities.md) (editions) and [docs/paginas.md](docs/paginas.md) (texts and
-photos of the website), both in Dutch.
+photos of the website), both in Dutch. Developers find the layout of the code in
+[docs/structuur.md](docs/structuur.md).
 
 ## E-mail
 

@@ -9,6 +9,11 @@ use Illuminate\Contracts\Validation\ValidationRule;
 /** A link an organiser may put on a page: a page of this site, https or mailto. */
 class SafeLink implements ValidationRule
 {
+    public static function message(): string
+    {
+        return 'Vul een adres in dat begint met / (een pagina van deze site, bijvoorbeeld '.route('signup.create', absolute: false).'), https:// of mailto:.';
+    }
+
     public static function allows(string $url): bool
     {
         // Stands for an address from the settings, which is checked when it is filled in.
@@ -35,7 +40,7 @@ class SafeLink implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value) || ! self::allows($value)) {
-            $fail('Vul een adres in dat begint met / (een pagina van deze site, bijvoorbeeld '.route('signup.create', absolute: false).'), https:// of mailto:.');
+            $fail(self::message());
         }
     }
 }

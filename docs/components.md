@@ -1,6 +1,6 @@
 # Componenten
 
-Naslag voor de gedeelde componenten, CSS-blocks, JavaScript-haakjes, pagina's en routes.
+Naslag voor de gedeelde componenten, CSS-blocks, JavaScript-haakjes, pagina's en routes. Waar de code staat, lees je in [structuur.md](structuur.md).
 
 ## Vooraf
 
@@ -105,15 +105,15 @@ Prop: `title`. Gecentreerd met panel-logo, zonder navigatie.
 
 ## Pagina's uit blokken
 
-`App\Services\EventPage` levert een pagina: alleen de zichtbare blokken, in volgorde, en alleen de gegevens die die blokken nodig hebben. De publieke controllers gebruiken de huidige editie; het panel toont een voorbeeld van elke editie:
+`App\Services\Content\EventPage` levert een pagina: alleen de zichtbare blokken, in volgorde, en alleen de gegevens die die blokken nodig hebben. De publieke controllers gebruiken de huidige editie; het panel toont een voorbeeld van elke editie:
 
 ```php
 app(EventPage::class)->view(BlockPage::Home, $event, preview: true);
 ```
 
-Zonder editie verschijnt de standaardinhoud (`App\Support\DefaultBlocks`). Een editie waarvan alle blokken weg zijn, geeft een lege pagina met alleen een onzichtbare kop.
+Zonder editie verschijnt de standaardinhoud (`App\Support\Content\DefaultBlocks`). Een editie waarvan alle blokken weg zijn, geeft een lege pagina met alleen een onzichtbare kop.
 
-De views in `pages/` (`home`, `about`, `make-a-wish`, `contact`, `signup`, `confirmation`, `competitions`, `terms`; de waarde van `BlockPage`) geven alles door aan `<x-public.blocks>`, dat per blok `<x-blocks.{type}>` rendert (props: `block`, `event`, `data`, `page`, `heading`, `reverse`). Alle teksten gaan door `App\Support\EditionText`, zodat `{datum}`, `{tijd}` en dergelijke ingevuld worden. Een blok zonder inhoud of gegevens rendert niets. De eerste openingsfoto (of anders het eerste tekstblok of contactformulier) levert de `<h1>`; `data['preview']` is waar in het voorbeeld van het panel.
+Alle pagina's gebruiken de view `pages/show`, die alles doorgeeft aan `<x-public.blocks>`, dat per blok `<x-blocks.{type}>` rendert (props: `block`, `event`, `data`, `page`, `heading`, `reverse`). Alle teksten gaan door `App\Support\Content\EditionText`, zodat `{datum}`, `{tijd}` en dergelijke ingevuld worden. Een blok zonder inhoud of gegevens rendert niets. De eerste openingsfoto (of anders het eerste tekstblok of contactformulier) levert de `<h1>`; `data['preview']` is waar in het voorbeeld van het panel.
 
 | Component | Toont | Verschijnt niet als |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ De views in `pages/` (`home`, `about`, `make-a-wish`, `contact`, `signup`, `conf
 
 Een pagina waar `BlockPage::needsContent()` waar is (de drie formulierpagina's en de voorwaarden) toont zonder eigen blokken de standaardblokken, en een vast blok ontbreekt er nooit (`EventPage`). `PageBlocks::ensure()` legt ze vast zodra het panel of de editor de pagina opent. Voorbeeld en editor sturen niets: de formulieren hebben daar `method="dialog"` en geen adres, en de bevestiging toont voorbeeldgegevens. Markdown gaat door `EditionText::markdown()`: getypte HTML en onveilige links vallen weg en `#` wordt `##`.
 
-Een nieuw bloktype: voeg het toe aan `BlockType`, maak `components/blocks/{waarde}.blade.php` en `css/components/public-{naam}.css` (in `app.css`), en haal de gegevens zo nodig op in `EventPage`. Geef het ook de attributen voor de editor (zie hieronder) en een voorbeeld in `tests/Feature/Editor/BlockSamples.php`.
+Een nieuw bloktype: voeg het toe aan `BlockType`, maak `components/blocks/{waarde}.blade.php` en `css/components/public-{naam}.css` (in `app.css`), en haal de gegevens zo nodig op in `EventPage`. Geef het ook de attributen voor de editor (zie hieronder) en een voorbeeld in `tests/Feature/Panel/Content/BlockSamples.php`.
 
 ## Visuele editor
 
@@ -144,18 +144,18 @@ Een nieuw bloktype: voeg het toe aan `BlockType`, maak `components/blocks/{waard
 
 | Route | Doet |
 | --- | --- |
-| `GET /` (`show`) | het scherm `panel/editor/show` met `$config` |
+| `GET /` (`show`) | het scherm `panel/content/editor/show` met `$config` |
 | `GET /document` | de hele pagina voor het frame, uit het concept of anders wat online staat |
 | `PUT /draft` | concept opslaan: `{revision, blocks}` |
 | `POST /render` | HTML per blok voor niet opgeslagen blokken |
 | `POST /photos` | foto uploaden voor het concept |
 | `POST /publish`, `DELETE /draft` | concept op de website zetten of weggooien: `{revision}` |
 
-Een concept is een rij in `event_page_drafts` (per editie en pagina). `App\Services\PageDrafts` doet openen, opslaan, renderen, publiceren en weggooien; `App\Services\DraftBlocks` controleert alles wat de browser stuurt. De regels per veld staan in `App\Support\BlockRules`, gedeeld met het formulier. Een concept mag onvolledig zijn, publiceren niet; onveilige waarden worden altijd geweigerd (422). Een verouderde `revision` of een intussen aangepaste pagina geeft 409 (`reason` is `draft` of `live`). Publiceren behoudt de ids van blokken en onderdelen. De rij blijft na publiceren en weggooien bestaan, zodat `revision` alleen oploopt.
+Een concept is een rij in `event_page_drafts` (per editie en pagina). `App\Services\Content\PageDrafts` doet openen, opslaan, renderen, publiceren en weggooien; `App\Services\Content\DraftBlocks` controleert alles wat de browser stuurt. De regels per veld staan in `App\Support\Content\BlockRules`, gedeeld met het formulier. Een concept mag onvolledig zijn, publiceren niet; onveilige waarden worden altijd geweigerd (422). Een verouderde `revision` of een intussen aangepaste pagina geeft 409 (`reason` is `draft` of `live`). Publiceren behoudt de ids van blokken en onderdelen. De rij blijft na publiceren en weggooien bestaan, zodat `revision` alleen oploopt.
 
-Een vast blok (`BlockType::isFixed()`, via `App\Support\FixedBlocks`) kan niet weg, niet verborgen, niet dubbel en niet naar een andere pagina. Vast zijn `signup-form`, `confirmation-summary` en `competition-form`.
+Een vast blok (`BlockType::isFixed()`, via `App\Support\Content\FixedBlocks`) kan niet weg, niet verborgen, niet dubbel en niet naar een andere pagina. Vast zijn `signup-form`, `confirmation-summary` en `competition-form`.
 
-De blokcomponenten krijgen in de editor `$data['editor']`, een `App\Support\EditorMarkup`. Daarbuiten geeft die precies de gewone HTML; `PublicHtmlUnchangedTest` bewaakt dat. In de editor:
+De blokcomponenten krijgen in de editor `$data['editor']`, een `App\Support\Content\EditorMarkup`. Daarbuiten geeft die precies de gewone HTML; `PublicHtmlUnchangedTest` bewaakt dat. In de editor:
 
 | Attribuut | Op |
 | --- | --- |
@@ -171,7 +171,7 @@ Componenten hiervoor staan in `components/editor/` (`block`, `document`, `rich`,
 ## Publieke componenten
 
 ### `<x-public.nav>` en `<x-public.footer>`
-Zitten al in de layout. De links komen uit `App\Services\SiteMenu` (zie [Menu, footer en instellingen](#menu-footer-en-instellingen)). Een link naar Home toont alleen in het mobiele menu (`--mobile-only`). De paarse knop staat buiten het menu en is ook op een telefoon altijd zichtbaar. De actieve pagina krijgt `aria-current="page"`. Prop van de nav: `overlay` (met een donker verloop, zodat de links ook op een lichte foto leesbaar zijn). Prop van de footer: `event` (naam en adres van de locatie; zonder editie uit de instellingen).
+Zitten al in de layout. De links komen uit `App\Services\Settings\SiteMenu` (zie [Menu, footer en instellingen](#menu-footer-en-instellingen)). Een link naar Home toont alleen in het mobiele menu (`--mobile-only`). De paarse knop staat buiten het menu en is ook op een telefoon altijd zichtbaar. De actieve pagina krijgt `aria-current="page"`. Prop van de nav: `overlay` (met een donker verloop, zodat de links ook op een lichte foto leesbaar zijn). Prop van de footer: `event` (naam en adres van de locatie; zonder editie uit de instellingen).
 
 ```blade
 <x-public.nav />
@@ -179,7 +179,7 @@ Zitten al in de layout. De links komen uit `App\Services\SiteMenu` (zie [Menu, f
 ```
 
 ### `<x-public.image>`
-Een `App\Support\PageImage` (van `$block->image()` of `$item->image()`) als `<img>` met `srcset`, afmetingen, alt en het gekozen focuspunt (`--focus`, gebruik `object-position: var(--focus, 50% 50%)`). Props: `image`, `sizes`; standaard `loading="lazy"`. Rendert niets zonder beeld.
+Een `App\Support\Images\PageImage` (van `$block->image()` of `$item->image()`) als `<img>` met `srcset`, afmetingen, alt en het gekozen focuspunt (`--focus`, gebruik `object-position: var(--focus, 50% 50%)`). Props: `image`, `sizes`; standaard `loading="lazy"`. Rendert niets zonder beeld.
 
 ```blade
 <x-public.image :image="$block->image()" class="public-story__image" sizes="(min-width: 52em) 60vw, 100vw" />
@@ -296,7 +296,7 @@ Bestandsveld met voorbeeld van de huidige afbeelding. Zet het in een `<x-form.fi
 ## Panel
 
 ### `<x-panel.nav>`
-Geen props; zit al in de layout. Zijbalk vanaf 64em, daaronder een bovenbalk met menuknop. De items staan in vier groepen (Home, Deelnemers, Organisatie, Beheer) en blijven actief op subpagina's (`panel.events.*` enzovoort; Instellingen ook op `panel.users.*`). Uitloggen is een POST-formulier.
+Geen props; zit al in de layout. Zijbalk vanaf 64em, daaronder een bovenbalk met menuknop. De items staan in vier groepen (Home, Deelnemers, Organisatie, Beheer) en blijven actief op subpagina's (`panel.events.*` enzovoort; Instellingen ook op `panel.users.*`). Uitloggen is een POST-formulier. Boven het menu staat de editiekiezer (zie [structuur.md](structuur.md)).
 
 ```blade
 <x-panel.nav />
@@ -312,7 +312,7 @@ Prop: `title` (de `<h1>`). De slot is de actieregel rechts.
 ### `<x-panel.table>`
 Props: `headers` (strings of `['label' => ..., 'class' => ...]`), `paginator` (toont aantal resultaten en paginering met behoud van filters), `empty`, `stack` (op smalle schermen wordt elke rij een kaart), `label` (naam van het scrollgebied). Zonder rijen in de slot verschijnt `empty`.
 
-Rijen schrijf je zelf met `panel-table__row` en `panel-table__cell` (`--center` om te centreren); bij `stack` krijgt elke cel `data-label`. Een gestapelde tabel heeft onder 48em geen eigen scrollvak: de pagina scrolt. De aanmeldingenlijst maakt daar van elke rij een compacte kaart met eigen elementclasses (`signups__row`, `signups__cell--*`, in `pages/panel-signups.css`). Kopklassen: `panel-table__heading--wide`, `panel-table__heading--center`.
+Rijen schrijf je zelf met `panel-table__row` en `panel-table__cell` (`--center` om te centreren); bij `stack` krijgt elke cel `data-label`. Een gestapelde tabel heeft onder 48em geen eigen scrollvak: de pagina scrolt. De aanmeldingenlijst maakt daar van elke rij een compacte kaart met eigen elementclasses (`signups__row`, `signups__cell--*`, in `css/pages/participants/signups.css`). Kopklasse: `panel-table__heading--center`.
 
 ```blade
 <x-panel.table stack label="Aanmeldingen" :headers="['Voornaam']" :paginator="$signups">
@@ -354,15 +354,6 @@ Prop: `tone` (`neutral`, `success`, `warning`). Altijd met tekst, kleur is niet 
 <x-panel.badge tone="success">Ja</x-panel.badge>
 ```
 
-### `<x-panel.placeholder>`
-Prop: `title`. Zonder slot: "Deze pagina is nog niet beschikbaar."
-
-```blade
-<x-layouts.panel title="Sponsors">
-    <x-panel.placeholder title="Sponsors" />
-</x-layouts.panel>
-```
-
 ### Paginering
 `resources/views/vendor/pagination/panel.blade.php` (`.pagination`), alleen gestyled in het panel; `<x-panel.table>` gebruikt hem vanzelf.
 
@@ -386,9 +377,9 @@ Prop: `title`. Zonder slot: "Deze pagina is nog niet beschikbaar."
 
 ## Menu, footer en instellingen
 
-- `App\Services\SiteSettings`: de instellingen uit de tabel `settings` (sleutel, waarde). Alleen wat afwijkt van de standaard wordt bewaard; wachtwoorden en sleutels blijven in `.env`.
-- `App\Services\SiteMenu`: de tabellen `menu_items` en `menu_columns`. `App\Support\MenuLink` zet een opgeslagen link (`page:about`, `/pad`, `https://...`, `{discord}`) om in een adres, of in niets als de pagina niet bestaat.
-- `App\Enums\SitePage` is de ene lijst van pagina's, ook voor de linksuggesties bij blokken. Een nieuwe publieke pagina voeg je daar toe.
+- `App\Services\Settings\SiteSettings`: de instellingen uit de tabel `settings` (sleutel, waarde). Alleen wat afwijkt van de standaard wordt bewaard; wachtwoorden en sleutels blijven in `.env`.
+- `App\Services\Settings\SiteMenu`: de tabellen `menu_items` en `menu_columns`. `App\Support\Settings\MenuLink` zet een opgeslagen link (`page:about`, `/pad`, `https://...`, `{discord}`) om in een adres, of in niets als de pagina niet bestaat.
+- `App\Enums\BlockPage` is de ene lijst van pagina's, ook voor het menu en de linksuggesties bij blokken. Een nieuwe publieke pagina voeg je daar toe.
 - Beide services zijn `scoped` (een keer lezen per verzoek). Wijzigen gaat via de service; `forget()` is de ene plek om te legen, ook voor een latere cache over verzoeken heen. In een test met meer verzoeken: `$this->app->forgetScopedInstances()`.
 - `<x-panel.tabs>` (`tabs`: label => `[url, current]`) toont tabbladen; `<x-panel.settings-tabs>` zijn die van Instellingen. `<x-panel.menu-items>` en `<x-panel.menu-target>` horen bij Menu en footer.
 
@@ -415,18 +406,18 @@ De HTML-mails (`views/components/mail/`: `layout`, `card`, `summary`, `text`) ge
 
 De views zelf zijn het voorbeeld; hieronder staat waar je ze vindt.
 
-### Publiek (`routes/web.php`, views in `resources/views/pages/`)
+### Publiek (`routes/web.php`, view `resources/views/pages/show`, uitschrijven `pages/unsubscribe`)
 
-| Pagina | Url | Routenaam | View |
-| --- | --- | --- | --- |
-| Home (blokken) | `GET /` | `home` | `home` |
-| Over ons (blokken, met tijdlijn) | `GET /about` | `about` | `about` |
-| Inschrijven | `GET`, `POST /signup` | `signup.create`, `signup.store` | `signup` |
-| Bevestiging | `GET /signup/confirmation` | `signup.confirmation` | `confirmation` |
-| Competities | `GET`, `POST /competitions` | `competitions.create`, `competitions.store` | `competitions` |
-| Make-A-Wish (blokken) | `GET /make-a-wish` | `make-a-wish` | `make-a-wish` |
-| Contact (blokken, met formulier) | `GET`, `POST /contact` | `contact`, `contact.store` | `contact` |
-| Algemene voorwaarden | `GET /terms` | `terms` | `terms` |
+| Pagina | Url | Routenaam |
+| --- | --- | --- |
+| Home (blokken) | `GET /` | `home` |
+| Over ons (blokken, met tijdlijn) | `GET /about` | `about` |
+| Inschrijven | `GET`, `POST /signup` | `signup.create`, `signup.store` |
+| Bevestiging | `GET /signup/confirmation` | `signup.confirmation` |
+| Competities | `GET`, `POST /competitions` | `competitions.create`, `competitions.store` |
+| Make-A-Wish (blokken) | `GET /make-a-wish` | `make-a-wish` |
+| Contact (blokken, met formulier) | `GET`, `POST /contact` | `contact`, `contact.store` |
+| Algemene voorwaarden | `GET /terms` | `terms` |
 
 ### Panel (`routes/panel.php`, prefix `/panel`, namen beginnen met `panel.`)
 
@@ -434,30 +425,31 @@ Alles behalve inloggen vraagt een ingelogde gebruiker (`auth`, `auth.session`).
 
 | Onderdeel | Routes (naam zonder `panel.`) | Views in `resources/views/panel/` |
 | --- | --- | --- |
-| Inloggen en uitloggen | `login` (GET en POST), `logout` (POST) | `login` |
-| Home | `home` | `home` |
-| Berichten (`/messages/{contactMessage}`) | `messages.index`, `.show`, `.unread` (POST), `.destroy` | `messages/index`, `messages/show` |
-| Aanmeldingen | `signups.index`, `.create`, `.store`, `.edit`, `.save` (PUT), `.update` (PATCH, alleen de schakelaars), `.destroy` | `signups/index`, `signups/form` |
-| Competitie | `competitions.index` | `competitions/index` |
-| Edities (`/events/{event}`) | `events.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy`, `.activate`, `.open`, `.close` (laatste drie POST) | `events/index`, `events/form` |
-| Klaslokalen (`/classrooms/{classroom}`) | `classrooms.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `classrooms/index`, `classrooms/form` |
-| Games | `games.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `games/index`, `games/form` |
-| Pagina's (`/pages`, `/events/{event}/pages`) | `pages.current`, `.index`, `.store`, `.preview`, `blocks.edit`, `.update`, `.destroy`, `.move`, `.visibility`, `.duplicate` | `pages/index`, `blocks/edit` |
-| Sponsors | `sponsors.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `sponsors/index`, `sponsors/form` |
-| Tijdlijn (`{timelineItem}`) | `timeline.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `timeline/index`, `timeline/form` |
-| Visuele editor | `editor.show`, `.document`, `.draft` (PUT), `.discard` (DELETE), `.render`, `.photos`, `.publish`, zie [Visuele editor](#visuele-editor) | `editor/show` |
-| Menu en footer (`/menu`) | `menu.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy`, `.move`, `.visibility`, `.button`, `.copyright`, `.columns.store`, `.columns.update`, `.columns.destroy` | `menu/index`, `menu/form` |
-| Instellingen | `settings.general`, `settings.general.update` (PUT), `settings.index` | `settings/general`, `settings/index` |
-| Gebruikers | `users.store`, `users.edit`, `users.password` (PUT), `users.destroy` | `settings/index`, `settings/password` |
+| Inloggen en uitloggen | `login` (GET en POST), `logout` (POST) | `system/login` |
+| Dashboard | `home` | `system/dashboard` |
+| Editiekiezer | `edition.choose` (POST) | in het menu |
+| Berichten (`/messages/{contactMessage}`) | `messages.index`, `.show`, `.unread` (POST), `.destroy` | `participants/messages/index`, `participants/messages/show` |
+| Aanmeldingen | `signups.index`, `.create`, `.store`, `.edit`, `.save` (PUT), `.update` (PATCH, alleen de schakelaars), `.destroy` | `participants/signups/index`, `participants/signups/form` |
+| Competitie | `competitions.index` | `participants/competitions/index` |
+| Edities (`/events/{event}`) | `events.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy`, `.activate`, `.open`, `.close` (laatste drie POST) | `editions/events/index`, `editions/events/form` |
+| Klaslokalen (`/classrooms/{classroom}`) | `classrooms.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `editions/classrooms/index`, `editions/classrooms/form` |
+| Games | `games.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `editions/games/index`, `editions/games/form` |
+| Pagina's (`/pages`, `/events/{event}/pages`) | `pages.current`, `.index`, `.store`, `.preview`, `blocks.edit`, `.update`, `.destroy`, `.move`, `.visibility`, `.duplicate` | `content/pages/index`, `content/blocks/edit` |
+| Sponsors | `sponsors.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `content/sponsors/index`, `content/sponsors/form` |
+| Tijdlijn (`{timelineItem}`) | `timeline.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `content/timeline/index`, `content/timeline/form` |
+| Visuele editor | `editor.show`, `.document`, `.draft` (PUT), `.discard` (DELETE), `.render`, `.photos`, `.publish`, zie [Visuele editor](#visuele-editor) | `content/editor/show` |
+| Menu en footer (`/menu`) | `menu.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy`, `.move`, `.visibility`, `.button`, `.copyright`, `.columns.store`, `.columns.update`, `.columns.destroy` | `content/menu/index`, `content/menu/form` |
+| Instellingen | `settings.general`, `settings.general.update` (PUT), `settings.index` | `system/settings/general`, `system/settings/index` |
+| Gebruikers | `users.store`, `users.edit`, `users.password` (PUT), `users.destroy` | `system/settings/index`, `system/settings/password` |
 
-Oude urls (`*.php`) sturen met 301 door, zowel publiek als in het panel. `/f1-hotlaps` bestaat niet meer en stuurt met 301 naar `/`.
+Oude urls (`*.php` en de Nederlandse paden zoals `/inschrijven`) sturen met 301 door en houden de query string, zowel publiek als in het panel. `/f1-hotlaps` bestaat niet meer en stuurt naar `/`.
 
 ### Afspraken die afwijken van wat je zou verwachten
 
 - Een aanmelding opslaan is `PUT` naar `panel.signups.save`; `panel.signups.update` (`PATCH`) is er alleen voor de schakelaars.
 - De lijststaat (editie en filters) gaat als `return[...]` mee door toevoegen, bewerken en verwijderen (`$back`).
 - Er is geen `users.update`: een wachtwoord wijzigen is `panel.users.password`. Toevoegen, wijzigen en verwijderen van gebruikers is begrensd (5 per minuut) en vraagt je eigen huidige wachtwoord.
-- Een gebruiker verwijderen gebruikt daarom niet `<x-panel.confirm>`, maar dezelfde `panel-confirm`-markup met een wachtwoordveld in `settings/index`.
+- Een gebruiker verwijderen gebruikt daarom niet `<x-panel.confirm>`, maar dezelfde `panel-confirm`-markup met een wachtwoordveld in `system/settings/index`.
 - Editie verwijderen verschijnt alleen zonder aanmeldingen; een klaslokaal alleen zonder aanmeldingen.
 - De frietkarprijs toon je als `'€ '.number_format((float) $event->snack_car_price, 2, ',', '.')`.
 - In panelformulieren staan hint en foutmelding onder het veld (`panel-form` zet `--field-hint-order`), zodat velden in een rij uitgelijnd blijven.

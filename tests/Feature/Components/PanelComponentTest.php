@@ -36,11 +36,6 @@ class PanelComponentTest extends ComponentTestCase
         $this->assertSame(['Aan<meldingen>'], $this->texts('//div[@class="panel-page-header"]/h1', $header));
         $this->assertXpathCount(0, '//div[@class="panel-page-header__actions"]', $header);
         $this->assertXpathCount(1, '//div[@class="panel-page-header__actions"]/a', $this->render('<x-panel.page-header title="t"><a href="#">x</a></x-panel.page-header>'));
-
-        $placeholder = $this->render('<x-panel.placeholder title="Sponsors" />');
-
-        $this->assertSame(['Sponsors'], $this->texts('//h1', $placeholder));
-        $this->assertSame(['Deze pagina is nog niet beschikbaar.'], $this->texts('//div[@class="panel-placeholder"]/p', $placeholder));
     }
 
     public function test_table_renders_headers_rows_and_empty_state(): void
