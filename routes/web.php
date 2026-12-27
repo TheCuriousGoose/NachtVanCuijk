@@ -1,43 +1,38 @@
 <?php
 
-use App\Http\Controllers\AboutController;
-use App\Http\Controllers\CharityController;
-use App\Http\Controllers\CompetitionSignupController;
-use App\Http\Controllers\ContactController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\MailingUnsubscribeController;
-use App\Http\Controllers\SignupController;
-use App\Http\Controllers\TermsController;
+use App\Enums\BlockPage;
+use App\Http\Controllers\Public\CompetitionSignupController;
+use App\Http\Controllers\Public\ContactController;
+use App\Http\Controllers\Public\PageController;
+use App\Http\Controllers\Public\SignupController;
+use App\Http\Controllers\Public\UnsubscribeController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', HomeController::class)->name('home');
-Route::get('/over-ons', AboutController::class)->name('about');
+// A page that only shows its blocks.
+$page = fn (string $uri, BlockPage $page) => Route::get($uri, PageController::class)->defaults('page', $page->value);
+
+$page('/', BlockPage::Home)->name('home');
+$page('/over-ons', BlockPage::About)->name('about');
+$page('/inschrijven', BlockPage::Signup)->name('signup.create');
+$page('/competities', BlockPage::Competitions)->name('competitions.create');
+$page('/make-a-wish', BlockPage::Charity)->name('make-a-wish');
+$page('/contact', BlockPage::Contact)->name('contact');
+$page('/algemene-voorwaarden', BlockPage::Terms)->name('terms');
 
 Route::controller(SignupController::class)->prefix('inschrijven')->name('signup.')->group(function (): void {
-    Route::get('/', 'create')->name('create');
     Route::post('/', 'store')->middleware('throttle:signup')->name('store');
     Route::get('/bevestiging', 'confirmation')->name('confirmation');
 });
-
-Route::controller(CompetitionSignupController::class)->prefix('competities')->name('competitions.')->group(function (): void {
-    Route::get('/', 'create')->name('create');
-    Route::post('/', 'store')->middleware('throttle:competitions')->name('store');
-});
-
-Route::get('/make-a-wish', CharityController::class)->name('make-a-wish');
-Route::controller(ContactController::class)->group(function (): void {
-    Route::get('/contact', 'show')->name('contact');
-    Route::post('/contact', 'store')->middleware('throttle:contact')->name('contact.store');
-});
-Route::get('/algemene-voorwaarden', TermsController::class)->name('terms');
+Route::post('/competities', [CompetitionSignupController::class, 'store'])->middleware('throttle:competitions')->name('competitions.store');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
 
 // The F1 hot laps are gone; screens and bookmarks that still ask for them land on the home page.
 Route::permanentRedirect('/f1-hotlaps', '/');
 
 // The unsubscribe link of a mailing. The signature is the proof, so there is no login, and mail
 // programs can POST to it (one-click unsubscribe) without a CSRF token.
-Route::controller(MailingUnsubscribeController::class)
+Route::controller(UnsubscribeController::class)
     ->prefix('uitschrijven')
     ->name('mailings.')
     ->middleware(['signed:relative', 'throttle:unsubscribe'])
@@ -46,7 +41,7 @@ Route::controller(MailingUnsubscribeController::class)
         Route::post('/{recipient}', 'store')->withoutMiddleware(PreventRequestForgery::class)->name('unsubscribe.store');
     });
 
-// Urls of the old site. A direct request for /index.php is handled by HomeController,
+// Urls of the old site. A direct request for /index.php is handled by PageController,
 // because the web server then runs the front controller itself.
 foreach ([
     '/index.php' => '/',

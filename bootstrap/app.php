@@ -37,6 +37,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(fn (PostTooLargeException $exception, Request $request) => match (true) {
             ! $request->is('panel/*') => null,
             $request->expectsJson() => response()->json(['message' => 'Dit is te groot om te versturen. Kies een kleinere foto.'], 413),
-            default => response()->view('panel.too-large', [], 413),
+            default => response()->view('panel.system.too-large', [], 413),
         });
     })->create();

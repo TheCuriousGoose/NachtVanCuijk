@@ -37,6 +37,6 @@
 @import './components/public-controls.css';
 
 /* Pages come last: their element classes may be mixed onto component blocks. */
-@import './pages/signup.css';
-@import './pages/confirmation.css';
-@import './pages/competitions.css';
+@import './pages/public/signup.css';
+@import './pages/public/confirmation.css';
+@import './pages/public/competitions.css';

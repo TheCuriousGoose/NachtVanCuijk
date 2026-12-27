@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Panel\EditorController;
+use App\Http\Controllers\Panel\Content\EditorController;
 use Illuminate\Support\Facades\Route;
 
 // The visual page editor, loaded by routes/panel.php (prefix "panel", name "panel.", web).

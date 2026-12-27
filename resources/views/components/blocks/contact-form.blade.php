@@ -29,7 +29,7 @@
             {{-- Only programs fill this in. --}}
             <div class="public-contact__trap" aria-hidden="true">
                 <label for="website">Laat dit veld leeg</label>
-                <input type="text" id="website" name="{{ \App\Http\Requests\StoreContactMessageRequest::TRAP }}" tabindex="-1" autocomplete="off">
+                <input type="text" id="website" name="{{ \App\Http\Requests\Public\StoreContactMessageRequest::TRAP }}" tabindex="-1" autocomplete="off">
             </div>
 
             <div class="public-contact__fields">

@@ -1,26 +1,26 @@
 <?php
 
-use App\Http\Controllers\Panel\BlockController;
-use App\Http\Controllers\Panel\ClassroomController;
-use App\Http\Controllers\Panel\CompetitionController;
-use App\Http\Controllers\Panel\CompetitionGameController;
-use App\Http\Controllers\Panel\ContactMessageController;
-use App\Http\Controllers\Panel\EditionChoiceController;
-use App\Http\Controllers\Panel\EventController;
-use App\Http\Controllers\Panel\HomeController;
-use App\Http\Controllers\Panel\LoginController;
-use App\Http\Controllers\Panel\MailingController;
-use App\Http\Controllers\Panel\MailingDeliveryController;
-use App\Http\Controllers\Panel\MailOptOutController;
-use App\Http\Controllers\Panel\MenuController;
-use App\Http\Controllers\Panel\PageController;
-use App\Http\Controllers\Panel\SettingsController;
-use App\Http\Controllers\Panel\SignupConfirmationController;
-use App\Http\Controllers\Panel\SignupController;
-use App\Http\Controllers\Panel\SponsorController;
-use App\Http\Controllers\Panel\TestMailController;
-use App\Http\Controllers\Panel\TimelineItemController;
-use App\Http\Controllers\Panel\UserController;
+use App\Http\Controllers\Panel\Content\BlockController;
+use App\Http\Controllers\Panel\Content\MenuController;
+use App\Http\Controllers\Panel\Content\PageController;
+use App\Http\Controllers\Panel\Content\SponsorController;
+use App\Http\Controllers\Panel\Content\TimelineController;
+use App\Http\Controllers\Panel\Editions\ClassroomController;
+use App\Http\Controllers\Panel\Editions\EditionChoiceController;
+use App\Http\Controllers\Panel\Editions\EventController;
+use App\Http\Controllers\Panel\Editions\GameController;
+use App\Http\Controllers\Panel\Mail\MailingController;
+use App\Http\Controllers\Panel\Mail\MailingDeliveryController;
+use App\Http\Controllers\Panel\Mail\OptOutController;
+use App\Http\Controllers\Panel\Mail\TestMailController;
+use App\Http\Controllers\Panel\Participants\CompetitionController;
+use App\Http\Controllers\Panel\Participants\MessageController;
+use App\Http\Controllers\Panel\Participants\SignupConfirmationController;
+use App\Http\Controllers\Panel\Participants\SignupController;
+use App\Http\Controllers\Panel\System\DashboardController;
+use App\Http\Controllers\Panel\System\LoginController;
+use App\Http\Controllers\Panel\System\SettingsController;
+use App\Http\Controllers\Panel\System\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Registered in bootstrap/app.php with prefix "panel", name "panel." and the web middleware group.
@@ -33,7 +33,7 @@ Route::middleware('guest')->group(function () {
 // auth.session ends the sessions of a user whose password changed (the stored hash no longer matches).
 Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
-    Route::get('/', HomeController::class)->name('home');
+    Route::get('/', DashboardController::class)->name('home');
     Route::post('edition', EditionChoiceController::class)->name('edition.choose');
 
     Route::get('signups', [SignupController::class, 'index'])->name('signups.index');
@@ -99,7 +99,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         ->except('show');
 
     // Messages of the contact page.
-    Route::controller(ContactMessageController::class)->prefix('berichten')->name('messages.')->group(function () {
+    Route::controller(MessageController::class)->prefix('berichten')->name('messages.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('{contactMessage}', 'show')->whereNumber('contactMessage')->name('show');
         Route::post('{contactMessage}/unread', 'unread')->whereNumber('contactMessage')->name('unread');
@@ -107,9 +107,9 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     });
 
     // Pages with image uploads.
-    Route::resource('games', CompetitionGameController::class)->except('show');
+    Route::resource('games', GameController::class)->except('show');
     Route::resource('sponsors', SponsorController::class)->except('show');
-    Route::resource('timeline', TimelineItemController::class)
+    Route::resource('timeline', TimelineController::class)
         ->parameters(['timeline' => 'timelineItem'])
         ->except('show');
 
@@ -126,7 +126,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         Route::post('resume', 'resume')->name('resume');
         Route::post('retry', 'retry')->name('retry');
     });
-    Route::resource('uitschrijvingen', MailOptOutController::class)
+    Route::resource('uitschrijvingen', OptOutController::class)
         ->names('opt-outs')
         ->parameters(['uitschrijvingen' => 'optOut'])
         ->only(['index', 'store', 'destroy']);

@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** The public pages an organiser can build from blocks. The value names the view in resources/views/pages. */
+/** The public pages an organiser can build from blocks. */
 enum BlockPage: string
 {
     case Home = 'home';

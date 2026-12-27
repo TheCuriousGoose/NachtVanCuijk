@@ -11,6 +11,7 @@ use App\Models\Sponsor;
 use App\Models\TimelineItem;
 use App\Support\DefaultBlocks;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -27,7 +28,16 @@ class EventPage
      */
     public function view(BlockPage $page, ?Event $event, bool $preview = false, ?Collection $blocks = null, array $extra = []): View
     {
-        return view("pages.{$page->value}", array_merge($this->data($page, $event, $blocks), $extra, ['preview' => $preview]));
+        $data = array_merge($this->data($page, $event, $blocks), $extra);
+
+        return view('pages.show', [
+            'page' => $page,
+            'event' => $data['event'],
+            'blocks' => $data['blocks'],
+            // What the blocks show besides their own texts.
+            'data' => Arr::except($data, ['event', 'blocks']),
+            'preview' => $preview,
+        ]);
     }
 
     /**

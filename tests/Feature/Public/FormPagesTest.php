@@ -200,6 +200,6 @@ class FormPagesTest extends PublicTestCase
 
         $this->call('POST', $url, server: $server + ['HTTP_ACCEPT' => 'application/json'])
             ->assertStatus(413)->assertJsonStructure(['message']);
-        $this->call('POST', $url, server: $server)->assertStatus(413)->assertViewIs('panel.too-large');
+        $this->call('POST', $url, server: $server)->assertStatus(413)->assertViewIs('panel.system.too-large');
     }
 }

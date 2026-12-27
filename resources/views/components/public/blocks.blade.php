@@ -1,4 +1,3 @@
-{{-- A page built from blocks: home, Over ons, Make-A-Wish and Contact. Each block type has its own component. --}}
 @props(['page', 'event', 'blocks', 'data', 'preview' => false, 'title' => null])
 @php
     $layout = \App\Support\BlockLayout::of($blocks);
