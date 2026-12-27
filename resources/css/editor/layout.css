@@ -1,0 +1,149 @@
+/* The screen fills the window: bar, messages, then the page beside the panel. */
+.editor {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.editor__noscript {
+    padding: var(--space-4);
+}
+
+.editor-sr-only {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    margin: -0.0625rem;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.editor-icon-button {
+    width: var(--control-height);
+    min-width: var(--control-height);
+    padding: 0;
+}
+
+.editor-main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+/* The page. Its scale comes from the script: a computer page is made smaller when there is no room. */
+.editor-stage {
+    --editor-scale: 1;
+
+    position: relative;
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+    overflow: hidden;
+    background-color: var(--color-surface-alt);
+}
+
+.editor-stage__loading {
+    position: absolute;
+    top: var(--space-7);
+    display: none;
+    color: var(--color-text-muted);
+}
+
+.editor[data-editor-loading] .editor-stage__loading {
+    display: block;
+}
+
+.editor[data-editor-loading] .editor-stage__page {
+    opacity: 0;
+}
+
+.editor-stage__frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.editor-stage__page {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% / var(--editor-scale));
+    max-width: none;
+    height: calc(100% / var(--editor-scale));
+    border: 0;
+    background-color: #130b24;
+    transform: scale(var(--editor-scale));
+    transform-origin: top left;
+}
+
+.editor-stage[data-width=phone] .editor-stage__frame {
+    width: min(100%, 24.375rem);
+}
+
+@media (min-width: 48em) {
+    .editor-stage[data-width=phone] .editor-stage__frame {
+        height: calc(100% - var(--space-6));
+        margin-top: var(--space-3);
+        box-shadow: 0 0 0 var(--border) var(--color-line), 0 0.5rem 1.5rem rgb(27 26 46 / 0.18);
+    }
+}
+
+.editor-banners {
+    flex-shrink: 0;
+    max-height: 35vh;
+    overflow-y: auto;
+}
+
+.editor-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: var(--border) solid var(--color-line);
+    background-color: var(--color-surface);
+}
+
+.editor-banner--warning {
+    background-color: var(--color-warning-soft);
+}
+
+.editor-banner--error {
+    background-color: var(--color-warning-soft);
+    color: var(--color-error);
+}
+
+.editor-banner__body {
+    flex: 1;
+    min-width: 14rem;
+}
+
+.editor-banner__text {
+    margin: 0;
+    font-weight: 600;
+}
+
+.editor-banner__list {
+    margin: var(--space-1) 0 0;
+    padding-left: var(--space-5);
+}
+
+.editor-banner__link {
+    padding: var(--space-1) 0;
+    border: 0;
+    background: none;
+    color: var(--color-error);
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.editor-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}

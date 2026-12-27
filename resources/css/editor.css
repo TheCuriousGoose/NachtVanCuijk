@@ -1,0 +1,13 @@
+/* The visual page editor. It shares the calm look of the panel; the page itself is styled in editor-canvas.css. */
+@import './base/tokens.css';
+@import './base/reset.css';
+@import './base/panel.css';
+
+@import './components/panel-badge.css';
+@import './components/button.css';
+@import './components/form-input.css';
+
+@import './editor/layout.css';
+@import './editor/bar.css';
+@import './editor/sidebar.css';
+@import './editor/overlays.css';

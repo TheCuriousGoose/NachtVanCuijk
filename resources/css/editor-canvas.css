@@ -1,0 +1,402 @@
+/*
+ * Loaded inside the page that is being edited, after the public CSS. Only outlines, hints and the
+ * buttons drawn over the page; nothing here changes how the page is laid out.
+ */
+:root {
+    --editor-accent: #c77dff;
+    --editor-panel: #ffffff;
+    --editor-ink: #1b1a2e;
+    --editor-muted: #55536e;
+    --editor-line: #c9c5df;
+    --editor-strong: #7a00b0;
+}
+
+[data-editor] {
+    scroll-behavior: auto;
+}
+
+[data-editor-dragging] {
+    cursor: grabbing;
+    user-select: none;
+}
+
+/* Blocks */
+[data-editor-block] {
+    outline: 0.0625rem dashed transparent;
+    outline-offset: -0.125rem;
+}
+
+[data-editor-block]:hover {
+    outline-color: rgb(199 125 255 / 0.6);
+}
+
+[data-editor-block][data-editor-selected],
+[data-editor-block]:focus-visible {
+    outline: 0.125rem solid var(--editor-accent);
+}
+
+[data-editor-block][data-editor-invalid] {
+    outline: 0.1875rem solid #ff9d9d;
+}
+
+[data-editor-block][data-editor-hidden] {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+}
+
+[data-editor-block][data-editor-hidden][data-editor-selected] {
+    opacity: 0.7;
+}
+
+/* Texts */
+[data-editor-field] {
+    cursor: text;
+    outline: 0.0625rem dashed transparent;
+    outline-offset: 0.1875rem;
+}
+
+[data-editor-field]:hover {
+    outline-color: rgb(199 125 255 / 0.8);
+}
+
+[data-editor-field]:focus,
+[data-editor-field]:focus-visible {
+    outline: 0.125rem solid var(--editor-accent);
+}
+
+/* :where keeps the sizes of the page's own buttons and titles. */
+:where([data-editor-field][data-editor-format=plain]) {
+    min-width: 2ch;
+}
+
+/* An empty text in a centred column would otherwise be as narrow as one letter. */
+[data-editor-field][data-editor-empty] {
+    min-width: min(12rem, 100%);
+}
+
+[data-editor-field][data-editor-error] {
+    outline: 0.125rem solid #ff9d9d;
+}
+
+/* A hint in an empty field; it is never saved and visitors never see it. */
+[data-editor-field][data-editor-format=plain][data-editor-empty]::before {
+    content: attr(data-editor-hint);
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+[data-editor-field][data-editor-format=rich][data-editor-empty] > :first-child::before {
+    content: attr(data-editor-hint);
+    float: left;
+    height: 0;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+[data-editor-field][data-editor-format=rich][data-editor-empty] {
+    position: relative;
+}
+
+[data-editor-field][data-editor-format=rich][data-editor-empty]::after {
+    content: attr(data-editor-hint);
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+[data-editor-field][data-editor-format=rich][data-editor-empty] > :first-child::before {
+    content: none;
+}
+
+[data-editor-field][data-editor-source] {
+    cursor: pointer;
+}
+
+[data-editor-token] {
+    border-radius: 0.25em;
+    background-color: rgb(199 125 255 / 0.22);
+    box-shadow: 0 0 0 0.0625rem rgb(199 125 255 / 0.55);
+    cursor: default;
+    white-space: nowrap;
+    user-select: all;
+}
+
+/* Photos */
+[data-editor-image] {
+    cursor: pointer;
+}
+
+[data-editor-drop] {
+    outline: 0.25rem dashed var(--editor-accent);
+    outline-offset: -0.25rem;
+    filter: brightness(1.2);
+}
+
+[data-editor-error][data-editor-image] {
+    outline: 0.1875rem solid #ff9d9d;
+}
+
+.editor-add-photo {
+    display: grid;
+    place-items: center;
+    min-height: 8rem;
+    padding: 1rem;
+    border: 0.125rem dashed rgb(199 125 255 / 0.5);
+    border-radius: 1rem;
+    text-align: center;
+    cursor: pointer;
+}
+
+/* A remark the server adds for the editor only. */
+.editor-note {
+    width: fit-content;
+    margin: 0 auto 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border: 0.0625rem dashed rgb(199 125 255 / 0.6);
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* A block with nothing to show on the site right now; the server marks it. */
+[data-editor-blank] {
+    background-color: rgb(199 125 255 / 0.08);
+}
+
+.editor-placeholder {
+    max-width: 40rem;
+    margin: 1rem auto;
+    padding: 1.5rem;
+    border: 0.125rem dashed rgb(199 125 255 / 0.5);
+    border-radius: 0.75rem;
+    text-align: center;
+}
+
+.editor-placeholder__title {
+    margin: 0 0 0.25rem;
+    font-weight: 700;
+}
+
+.editor-placeholder__text {
+    margin: 0;
+    opacity: 0.75;
+}
+
+.editor-empty {
+    padding: 4rem 1rem;
+    text-align: center;
+}
+
+.editor-empty__button {
+    color: inherit;
+}
+
+/* Buttons over the page */
+.editor-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    width: 100%;
+    height: 0;
+    font-family: 'Figtree', system-ui, sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.3;
+}
+
+.editor-overlay > * {
+    position: absolute;
+    top: var(--y, 0);
+    left: var(--x, 0);
+}
+
+.editor-toolbar,
+.editor-textbar,
+.editor-itembar,
+.editor-footer,
+.editor-badge,
+.editor-progress > span {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    width: max-content;
+    max-width: calc(100vw - 0.5rem);
+    padding: 0.1875rem;
+    border: 0.0625rem solid var(--editor-line);
+    border-radius: 0.5rem;
+    background-color: var(--editor-panel);
+    color: var(--editor-ink);
+    box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.35);
+}
+
+.editor-footer {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.editor-toolbar {
+    z-index: 3;
+}
+
+.editor-textbar {
+    z-index: 4;
+}
+
+.editor-textbar__select {
+    max-width: 9rem;
+}
+
+.editor-badge {
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.editor-progress {
+    z-index: 5;
+}
+
+.editor-progress > span {
+    padding: 0.625rem 1rem;
+    font-weight: 600;
+}
+
+.editor-toolbar__name {
+    padding: 0 0.5rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.editor-toolbar__note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 0.5rem;
+    color: var(--editor-muted);
+    white-space: nowrap;
+}
+
+/* The buttons of the panel, inside the dark page. */
+.editor-overlay .button,
+.editor-empty .button {
+    min-height: 2.25rem;
+    padding: 0 0.625rem;
+    border: 0.0625rem solid transparent;
+    border-radius: 0.375rem;
+    background-color: transparent;
+    color: var(--editor-ink);
+    font-size: 0.875rem;
+}
+
+.editor-overlay .button:hover:not(:disabled) {
+    background-color: #eae8f4;
+}
+
+.editor-overlay .button:focus-visible {
+    outline: 0.125rem solid var(--editor-strong);
+    outline-offset: 0;
+}
+
+.editor-overlay .button:disabled {
+    opacity: 0.35;
+}
+
+.editor-overlay .editor-footer > .button {
+    border-color: var(--editor-line);
+}
+
+.editor-empty .button {
+    border-color: var(--editor-accent);
+    color: inherit;
+}
+
+.editor-overlay .editor-icon-button {
+    width: 2.25rem;
+    min-width: 2.25rem;
+    padding: 0;
+}
+
+.editor-overlay .editor-tool--handle {
+    cursor: grab;
+    touch-action: none;
+}
+
+.editor-overlay .editor-photo .button,
+.editor-overlay .editor-insert .button {
+    border-color: var(--editor-line);
+    background-color: var(--editor-panel);
+    box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.35);
+}
+
+.editor-overlay .editor-insert .button {
+    min-height: 2rem;
+    width: 2rem;
+    min-width: 2rem;
+    border-radius: 999rem;
+    background-color: var(--editor-strong);
+    color: #ffffff;
+}
+
+.editor-overlay .editor-insert .button:hover {
+    background-color: #5d0087;
+}
+
+.editor-insert {
+    z-index: 2;
+}
+
+.editor-textbar__select {
+    min-height: 2.25rem;
+    padding: 0 0.25rem;
+    border: 0.0625rem solid var(--editor-line);
+    border-radius: 0.375rem;
+    background-color: var(--editor-panel);
+    color: var(--editor-ink);
+    font: inherit;
+}
+
+.editor-overlay > .editor-dropline {
+    width: var(--w);
+    height: 0.25rem;
+    margin-top: -0.125rem;
+    border-radius: 999rem;
+    background-color: var(--editor-accent);
+    box-shadow: 0 0 0 0.0625rem #ffffff;
+    pointer-events: none;
+}
+
+.editor-overlay > [hidden] {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .editor-overlay .button,
+    .editor-textbar__select {
+        min-height: 2.75rem;
+        font-size: 1rem;
+    }
+
+    .editor-overlay .editor-icon-button {
+        width: 2.75rem;
+        min-width: 2.75rem;
+    }
+
+    .editor-overlay .editor-insert .button {
+        width: 2.75rem;
+        min-width: 2.75rem;
+    }
+
+    .editor-toolbar__name {
+        display: none;
+    }
+}
+
+@media (max-width: 30em) {
+    .editor-toolbar__name,
+    .editor-toolbar__note {
+        display: none;
+    }
+}
