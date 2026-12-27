@@ -1,0 +1,16 @@
+.panel-layout {
+    min-height: 100vh;
+}
+
+.panel-layout__content {
+    min-width: 0;
+    padding: var(--space-5) var(--gutter) var(--space-8);
+}
+
+@media (min-width: 64em) {
+    .panel-layout {
+        display: grid;
+        grid-template-columns: 15rem minmax(0, 1fr);
+        align-items: start;
+    }
+}

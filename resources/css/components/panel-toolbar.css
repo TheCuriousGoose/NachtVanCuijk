@@ -1,0 +1,13 @@
+/* CSS only block: a row of choosers above a list. */
+.panel-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.panel-toolbar__actions {
+    display: flex;
+    gap: var(--space-2);
+}

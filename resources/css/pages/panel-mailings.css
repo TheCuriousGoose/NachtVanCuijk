@@ -1,0 +1,84 @@
+.mailing__audience,
+.mailing__count,
+.mailing__note {
+    max-width: var(--container-form);
+}
+
+.mailing__note {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.mailing__heading {
+    margin: var(--space-6) 0 var(--space-2);
+    font-size: var(--font-size-h2);
+}
+
+.mailing__test {
+    flex: 1 1 14rem;
+    max-width: 22rem;
+}
+
+.mailing__progress {
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--container-form);
+    padding: var(--space-card);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+}
+
+.mailing__heading--flush {
+    margin: 0;
+}
+
+.mailing__figure {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.mailing__numbers {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+/* The mail has its own colours; the frame only marks where it starts. */
+.mailing__preview {
+    width: 100%;
+    max-width: 42rem;
+    height: 36rem;
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-card);
+}
+
+.mailing__remove {
+    margin-top: var(--space-4);
+}
+
+.mailing__summary {
+    max-width: var(--container-form);
+    margin: 0 0 var(--space-4);
+}
+
+.mailing__term {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.mailing__value {
+    margin: 0 0 var(--space-3);
+    overflow-wrap: anywhere;
+}
+
+.mailing__value--count {
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: var(--line-heading);
+}
+
+.mailing-form__body {
+    min-height: 16rem;
+}

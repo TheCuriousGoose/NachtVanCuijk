@@ -1,0 +1,39 @@
+.confirmation {
+    text-align: center;
+}
+
+.confirmation__when {
+    margin: var(--space-3) 0 0;
+    color: var(--color-accent);
+    font-size: var(--font-size-lead);
+    font-weight: 600;
+}
+
+/* What the organisation knows you by: name and classroom. */
+.confirmation__details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin: var(--space-8) 0;
+}
+
+.confirmation__label {
+    color: var(--color-text-muted);
+}
+
+.confirmation__value {
+    margin: var(--space-1) 0 0;
+    font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+}
+
+.confirmation__value--place {
+    color: var(--color-accent);
+}
+
+.confirmation__actions {
+    margin-top: var(--space-6);
+}

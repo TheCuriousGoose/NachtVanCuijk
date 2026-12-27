@@ -1,0 +1,44 @@
+.panel-stat {
+    min-width: 0;
+    padding: var(--space-card);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+}
+
+.panel-stat__label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+}
+
+/* In the corner of the tile, so the label and the figure keep one left edge. */
+.panel-stat__icon {
+    font-size: 1rem;
+}
+
+/* Proportional figures: tabular ones look loose at this size. */
+.panel-stat__value {
+    margin: var(--space-1) 0;
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: var(--line-heading);
+    overflow-wrap: anywhere;
+}
+
+.panel-stat__detail {
+    display: grid;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+/* The one number the page leads with. */
+.panel-stat--hero .panel-stat__value {
+    font-size: 3rem;
+}

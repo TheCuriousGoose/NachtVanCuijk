@@ -1,0 +1,55 @@
+.form-image {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+/* Same light plate and outline as the public sponsor cards, so the preview shows what visitors see. */
+.form-image__frame {
+    display: block;
+    max-width: 100%;
+    padding: var(--space-2);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background-color: var(--color-plate);
+}
+
+.form-image__preview {
+    display: block;
+    width: 12rem;
+    max-width: 100%;
+    height: 6rem;
+    object-fit: contain;
+    filter: drop-shadow(0 0 0.0625rem var(--color-plate-outline));
+}
+
+.form-image__input {
+    width: 100%;
+    color: var(--color-text);
+    font-size: var(--font-size-control);
+}
+
+.form-image__input::file-selector-button {
+    min-height: var(--control-height);
+    margin-right: var(--space-3);
+    padding: 0 var(--space-4);
+    border: var(--border) solid var(--color-field-line);
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.form-image__input[aria-invalid=true]::file-selector-button {
+    border: 0.125rem solid var(--color-field-invalid);
+}
+
+.form-image__types {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}

@@ -1,0 +1,44 @@
+/* The panel is a light, compact work surface; the sidebar keeps the dark navy. */
+:root {
+    --color-accent: #7a00b0;
+    --color-bg: #f3f2f8;
+    --color-surface: #ffffff;
+    --color-surface-alt: #eae8f4;
+    --color-line: #dbd8ea;
+    --color-text: #1b1a2e;
+    --color-text-muted: #55536e;
+    --color-field: #ffffff;
+    --color-field-text: #17152e;
+    --color-field-line: #78759a;
+    --color-field-placeholder: #6b6887;
+    --color-field-invalid: #c0152f;
+    --color-scheme: light;
+    --color-error: #a3112a;
+    --color-success: #0f6b3a;
+    --color-warning: #7a4b00;
+    --color-focus: #7a00b0;
+
+    --color-nav: #18153b;
+    --color-nav-hover: #2a2660;
+    --color-nav-text: #f5f3ff;
+    --color-nav-muted: #bbb7de;
+    --color-nav-focus: #d79bff;
+
+    --color-success-soft: #dcf3e6;
+    --color-warning-soft: #fdefd0;
+
+    --font-size-small: 0.8125rem;
+    --font-size-body: 0.875rem;
+    --font-size-control: 0.875rem;
+    --font-size-h1: 1.5rem;
+    --font-size-h2: 1.25rem;
+    --control-height: 2.25rem;
+}
+
+/* Fingers need bigger targets, and small input text makes phones zoom. */
+@media (pointer: coarse) {
+    :root {
+        --control-height: 2.75rem;
+        --font-size-control: 1rem;
+    }
+}

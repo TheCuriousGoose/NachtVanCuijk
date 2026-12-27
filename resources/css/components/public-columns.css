@@ -1,0 +1,55 @@
+.public-columns__title {
+    margin: 0 0 var(--space-7);
+}
+
+.public-columns__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 3.5rem 6rem;
+}
+
+.public-columns__item {
+    min-width: 0;
+}
+
+/* Logo or heading: one height, so the columns line up. */
+.public-columns__head {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 4.5rem;
+}
+
+.public-columns__logo {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: 4.5rem;
+    object-fit: contain;
+    object-position: 0 50%;
+}
+
+.public-columns__photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    margin-bottom: var(--space-5);
+    border-radius: var(--radius-card);
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+}
+
+.public-columns__heading {
+    margin: 0;
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.375rem);
+}
+
+.public-columns__item .public-text {
+    margin-top: var(--space-5);
+}
+
+.public-columns__link {
+    margin-top: var(--space-2);
+}

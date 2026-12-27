@@ -1,0 +1,25 @@
+.panel-guest-layout {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--gutter);
+    background-color: var(--color-nav);
+}
+
+.panel-guest-layout__box {
+    width: 100%;
+    max-width: 22rem;
+}
+
+.panel-guest-layout__logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--space-6);
+}
+
+.panel-guest-layout__logo-image {
+    width: 12rem;
+    height: auto;
+}

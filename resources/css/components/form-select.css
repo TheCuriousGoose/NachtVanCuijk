@@ -1,0 +1,27 @@
+.form-select {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--control-height);
+    padding: 0 var(--space-2);
+    border: var(--border) solid var(--color-field-line);
+    border-radius: var(--radius-control);
+    background-color: var(--color-field);
+    color: var(--color-field-text);
+    color-scheme: var(--color-scheme);
+    font-size: var(--font-size-control);
+    transition: border-color var(--duration);
+}
+
+.form-select[aria-invalid=true] {
+    border: 0.125rem solid var(--color-field-invalid);
+}
+
+.form-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.form-select:autofill {
+    box-shadow: inset 0 0 0 10rem var(--color-field);
+    -webkit-text-fill-color: var(--color-field-text);
+}

@@ -1,0 +1,8 @@
+/* CSS only block: the actions of one table row. */
+.panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: var(--actions-justify, flex-start);
+    gap: var(--space-1);
+}

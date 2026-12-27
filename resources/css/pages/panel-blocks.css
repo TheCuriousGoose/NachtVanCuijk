@@ -1,0 +1,113 @@
+.block-editor__edition {
+    margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+}
+
+.block-editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+}
+
+/* Only there for the Enter key. */
+.block-editor__default {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.block-editor__source {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3);
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface-alt);
+}
+
+.block-editor__note {
+    flex-basis: 100%;
+    margin: 0 0 var(--space-2);
+}
+
+.block-editor__items {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.block-editor__heading {
+    margin: 0;
+    font-size: var(--font-size-body);
+}
+
+.block-editor__item {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-3);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-control);
+}
+
+.block-editor__item--new {
+    border-style: dashed;
+}
+
+.block-editor__legend {
+    padding-inline: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+}
+
+.block-editor__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* Saving stays in reach on a long form. */
+.block-editor__actions {
+    position: sticky;
+    bottom: 0;
+    margin-inline: calc(-1 * var(--space-card));
+    padding: var(--space-3) var(--space-card);
+    border-top: var(--border) solid var(--color-line);
+    background-color: var(--color-surface);
+}
+
+.block-editor__help {
+    padding: var(--space-card);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    font-size: var(--font-size-small);
+}
+
+.block-editor__words {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+}
+
+.block-editor__value {
+    margin: 0;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 70em) {
+    .block-editor {
+        grid-template-columns: minmax(0, var(--container-form)) minmax(0, 18rem);
+    }
+
+    .block-editor__help {
+        position: sticky;
+        top: var(--space-3);
+    }
+}

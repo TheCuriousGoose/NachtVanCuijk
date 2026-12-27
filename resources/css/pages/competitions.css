@@ -1,0 +1,32 @@
+.competitions__games {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-4);
+    margin-top: 2.25rem;
+}
+
+.competitions__error {
+    margin: var(--space-4) 0 0;
+    color: var(--color-error);
+    font-weight: 600;
+}
+
+.competitions__details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    max-width: var(--container-form);
+    margin-top: var(--space-8);
+}
+
+.competitions__field {
+    align-self: stretch;
+}
+
+@media (min-width: 52em) {
+    .competitions__games {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-6);
+    }
+}

@@ -1,0 +1,182 @@
+.public-nav {
+    position: relative;
+    z-index: 100;
+}
+
+/* On the home page the header lies over the hero photo. */
+.public-nav--overlay {
+    position: absolute;
+    inset: 0 0 auto 0;
+    text-shadow: 0 0 0.5rem var(--color-page);
+}
+
+/* Keeps the links readable when an uploaded photo is very light. */
+.public-nav--overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -2.5rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(rgb(19 11 36 / 0.82), rgb(19 11 36 / 0.64) 55%, transparent);
+}
+
+.public-nav__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-2);
+    max-width: calc(var(--container) + 2 * var(--gutter));
+    min-height: var(--header-height);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+}
+
+.public-nav__logo {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-height);
+    margin-right: auto;
+}
+
+.public-nav__logo-image {
+    display: block;
+    width: auto;
+    /* Smaller on narrow phones, so the logo, menu button and action stay on one line. */
+    height: clamp(1.5rem, 14vw - 1rem, var(--logo-height));
+}
+
+.public-nav__toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-1);
+    width: var(--control-height);
+    height: var(--control-height);
+    padding: 0;
+    border: var(--border) solid var(--color-field-line);
+    border-radius: var(--radius-pill);
+    background-color: rgb(19 11 36 / 0.6);
+    cursor: pointer;
+}
+
+.public-nav__bar {
+    display: block;
+    width: 1.25rem;
+    height: 0.125rem;
+    background-color: var(--color-text);
+}
+
+.public-nav__menu {
+    order: 1;
+    display: none;
+    width: 100%;
+    margin-bottom: var(--space-3);
+    padding: 0 var(--space-5);
+    border-radius: 1.5rem;
+    background-color: var(--color-surface);
+}
+
+.public-nav__menu--open {
+    display: block;
+}
+
+.public-nav__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.public-nav__item + .public-nav__item {
+    border-top: var(--border) solid var(--color-line);
+}
+
+.public-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-height);
+    border: solid transparent;
+    border-width: 0.125rem 0;
+    color: var(--color-text);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--duration), border-color var(--duration), background-color var(--duration);
+}
+
+.public-nav__link:hover {
+    color: var(--color-accent);
+}
+
+.public-nav__link[aria-current=page] {
+    border-bottom-color: var(--color-accent);
+}
+
+.public-nav__link--cta {
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-brand);
+    color: var(--color-on-brand);
+    font-size: var(--font-size-body);
+    font-weight: 600;
+    text-shadow: none;
+}
+
+.public-nav__link--cta:hover {
+    background-color: var(--color-brand-hover);
+    color: var(--color-on-brand);
+}
+
+.public-nav__link--cta[aria-current=page] {
+    background-color: var(--color-brand-active);
+}
+
+@media (scripting: none) {
+    .public-nav__toggle {
+        display: none;
+    }
+
+    .public-nav__menu {
+        display: block;
+    }
+}
+
+@media (min-width: 52em) {
+    .public-nav__inner {
+        column-gap: var(--space-7);
+    }
+
+    .public-nav__link--cta {
+        padding: 0 1.375rem;
+    }
+
+    .public-nav__toggle {
+        display: none;
+    }
+
+    .public-nav__menu {
+        order: 0;
+        display: block;
+        width: auto;
+        margin: 0;
+        padding: 0;
+        background: none;
+    }
+
+    .public-nav__list {
+        flex-direction: row;
+        gap: 1.75rem;
+    }
+
+    .public-nav__item + .public-nav__item {
+        border: 0;
+    }
+
+    /* Home is the logo here. */
+    .public-nav__item--mobile-only {
+        display: none;
+    }
+}

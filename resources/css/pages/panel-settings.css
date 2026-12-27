@@ -1,0 +1,25 @@
+.settings__heading {
+    margin: var(--space-7) 0 var(--space-3);
+}
+
+.settings__mail {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+    max-width: var(--container-form);
+    margin: 0 0 var(--space-4);
+}
+
+.settings__term {
+    color: var(--color-text-muted);
+}
+
+.settings__value {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.settings__test {
+    flex: 1 1 14rem;
+    max-width: 22rem;
+}

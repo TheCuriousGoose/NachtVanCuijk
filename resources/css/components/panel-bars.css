@@ -1,0 +1,42 @@
+.panel-bars {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Name and figure on top, the bar under them; side by side when there is room. */
+.panel-bars__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+}
+
+.panel-bars__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.panel-bars__figure {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.panel-bars__meter {
+    grid-row: 2;
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 30em) {
+    .panel-bars__row {
+        grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) minmax(4rem, auto);
+    }
+
+    .panel-bars__meter {
+        grid-row: auto;
+        grid-column: auto;
+    }
+}

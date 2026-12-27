@@ -1,0 +1,118 @@
+/* Rounded game art with the title under it. A link on the home page, a check box on the competitions page. */
+.public-game-card {
+    position: relative;
+    min-width: 0;
+}
+
+/* Visually hidden, still focusable and announced. */
+.public-game-card__input {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.public-game-card__label {
+    display: block;
+    height: 100%;
+    color: var(--color-text);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.public-game-card__frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+}
+
+.public-game-card__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.public-game-card__title {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    font-size: clamp(1.125rem, 0.95rem + 0.7vw, 1.375rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+}
+
+/* A drawn check box, so the selection does not depend on colour alone. */
+.public-game-card__check {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0.125rem solid var(--color-field-line);
+    border-radius: 0.5rem;
+    background-color: var(--game-check-background, transparent);
+}
+
+.public-game-card__check::after {
+    content: '';
+    display: block;
+    width: 0.4375rem;
+    height: 0.8125rem;
+    margin: 0.125rem auto 0;
+    border: solid var(--color-page);
+    border-width: 0 0.1875rem 0.1875rem 0;
+    rotate: 45deg;
+    opacity: var(--game-check-opacity, 0);
+}
+
+.public-game-card__chosen {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    display: var(--game-chosen-display, none);
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    color: var(--color-ink);
+    font-size: var(--font-size-body);
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+/* The ring lies over the art, so choosing does not move anything. */
+.public-game-card__frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: var(--game-ring, 0) solid var(--color-accent);
+    border-radius: inherit;
+}
+
+.public-game-card__input:checked + .public-game-card__label {
+    --game-check-background: var(--color-accent);
+    --game-check-opacity: 1;
+    --game-chosen-display: block;
+    --game-ring: 0.3125rem;
+}
+
+.public-game-card__input:checked + .public-game-card__label .public-game-card__check {
+    border-color: var(--color-accent);
+}
+
+.public-game-card__label:hover .public-game-card__frame {
+    opacity: 0.9;
+}
+
+.public-game-card__input:focus-visible + .public-game-card__label {
+    border-radius: var(--radius-card);
+    outline: 0.1875rem solid var(--color-focus);
+    outline-offset: 0.375rem;
+}

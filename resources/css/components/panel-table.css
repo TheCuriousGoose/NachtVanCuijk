@@ -1,0 +1,118 @@
+.panel-table {
+    min-width: 0;
+}
+
+.panel-table__count {
+    margin-bottom: var(--space-2);
+    color: var(--color-text-muted);
+    font-weight: 600;
+}
+
+/* Wide tables scroll in here, never the page; the header row stays visible. */
+.panel-table__scroll {
+    max-height: var(--table-scroll-height, 75vh);
+    overflow: var(--table-scroll-overflow, auto);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+}
+
+.panel-table__table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.panel-table__row {
+    display: var(--table-row-display, table-row);
+    padding: var(--table-row-padding, 0);
+    border-bottom: var(--border) solid var(--color-line);
+}
+
+.panel-table__heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: var(--space-2);
+    background-color: var(--color-surface-alt);
+    font-size: var(--font-size-small);
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.panel-table__heading--wide {
+    min-width: 12rem;
+}
+
+.panel-table__heading--center {
+    text-align: center;
+}
+
+.panel-table__cell {
+    display: var(--table-cell-display, table-cell);
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--table-cell-padding, var(--space-1) var(--space-2));
+    text-align: var(--table-cell-align, left);
+    vertical-align: middle;
+    overflow-wrap: var(--table-cell-wrap, normal);
+}
+
+.panel-table__cell--center {
+    text-align: center;
+}
+
+/* The one row of a table without results. */
+.panel-table__cell--empty {
+    display: var(--table-empty-display, table-cell);
+    padding: var(--space-6) var(--space-4);
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.panel-table__empty-icon {
+    display: block;
+    margin: 0 auto var(--space-2);
+    font-size: 1.5rem;
+}
+
+/* Stacked rows: on small screens each row becomes a card, labelled by data-label. */
+.panel-table__cell[data-label]::before {
+    content: attr(data-label);
+    display: var(--table-label-display, none);
+    flex: var(--table-label-flex, none);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+}
+
+@media (max-width: 47.99em) {
+    .panel-table--stack {
+        --table-row-display: block;
+        --table-scroll-height: none;
+        --table-scroll-overflow: visible;
+        --table-row-padding: var(--space-2) 0;
+        --table-cell-display: flex;
+        --table-cell-padding: var(--space-1) var(--space-4);
+        --table-label-display: block;
+        --table-cell-align: right;
+        --actions-justify: flex-end;
+        --table-cell-wrap: anywhere;
+        --table-empty-display: block;
+    }
+
+    .panel-table__head--stack {
+        position: absolute;
+        width: 0.0625rem;
+        height: 0.0625rem;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .panel-table__table--stack,
+    .panel-table__body--stack {
+        display: block;
+    }
+}

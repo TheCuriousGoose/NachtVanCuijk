@@ -1,0 +1,13 @@
+/* Long running text: plain h2 and p inside. */
+.prose {
+    max-width: var(--measure);
+}
+
+.prose > h2 {
+    margin-top: var(--space-7);
+    font-size: var(--font-size-h3);
+}
+
+.prose > p {
+    margin-bottom: var(--space-4);
+}

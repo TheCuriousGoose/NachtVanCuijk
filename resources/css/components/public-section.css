@@ -1,0 +1,46 @@
+/* Page sections on one container width. No bands: the ground runs through. */
+.public-section {
+    padding: var(--space-section) var(--gutter);
+}
+
+/* The first section under the header. */
+.public-section--page {
+    padding-top: clamp(2rem, 1.25rem + 3vw, 4rem);
+}
+
+.public-section__inner {
+    max-width: var(--container);
+    margin: 0 auto;
+}
+
+.public-section__inner--narrow {
+    max-width: var(--container-form);
+}
+
+.public-section__inner--form {
+    max-width: 46rem;
+}
+
+.public-section__title {
+    margin: 0;
+}
+
+h1.public-section__title {
+    margin-bottom: var(--space-4);
+}
+
+.public-section__intro {
+    max-width: 34rem;
+    margin: 0.875rem 0 0;
+    color: var(--color-text-soft);
+    font-size: var(--font-size-lead);
+    line-height: 1.65;
+}
+
+.public-section__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-height);
+    color: var(--color-accent);
+    font-weight: 600;
+}

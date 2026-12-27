@@ -1,0 +1,56 @@
+.messages__intro {
+    margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+}
+
+/* Unread is bold, and the status column says it in words. */
+.messages__row--unread {
+    font-weight: 700;
+}
+
+.messages__from {
+    overflow-wrap: anywhere;
+}
+
+.messages__excerpt {
+    overflow-wrap: anywhere;
+}
+
+.message {
+    max-width: var(--container-form);
+    padding: var(--space-card);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+}
+
+.message__meta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+    margin: 0 0 var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: var(--border) solid var(--color-line);
+}
+
+.message__term {
+    color: var(--color-text-muted);
+    font-weight: 600;
+}
+
+.message__value {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.message__body {
+    margin: 0 0 var(--space-5);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.message__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}

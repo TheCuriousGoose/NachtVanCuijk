@@ -1,0 +1,43 @@
+/* The form of the contact page: the shared fields, one column, two side by side where there is room. */
+.public-contact__intro {
+    margin-bottom: var(--space-6);
+}
+
+.public-contact__alert {
+    margin-bottom: var(--space-5);
+    scroll-margin-top: 8rem;
+}
+
+.public-contact__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.public-contact__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    align-items: start;
+    gap: var(--space-5) var(--space-4);
+}
+
+.public-contact__privacy {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+/* Out of sight, not display none: programs that skip hidden fields would see through that. */
+.public-contact__trap {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* The topics below the form sit closer to it. */
+.public-contact + .public-columns {
+    padding-top: 0;
+}

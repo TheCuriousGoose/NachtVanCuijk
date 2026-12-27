@@ -1,0 +1,30 @@
+/* One hue: the track is a light step of the fill, so the state reads over the whole bar. */
+.panel-meter {
+    --meter-fill: var(--color-accent);
+    display: block;
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: var(--radius-round);
+    background-color: color-mix(in srgb, var(--meter-fill) 16%, var(--color-surface));
+}
+
+.panel-meter--warning {
+    --meter-fill: var(--color-warning);
+}
+
+.panel-meter__fill {
+    display: block;
+    width: calc(var(--share, 0) * 100%);
+    height: 100%;
+    background-color: var(--meter-fill);
+}
+
+@media (forced-colors: active) {
+    .panel-meter {
+        border: var(--border) solid CanvasText;
+    }
+
+    .panel-meter__fill {
+        background-color: CanvasText;
+    }
+}

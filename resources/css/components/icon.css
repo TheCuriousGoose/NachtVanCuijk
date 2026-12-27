@@ -1,0 +1,5 @@
+/* <x-icon>: width and height are on the svg in em, so it follows the font size around it. */
+.icon {
+    flex: none;
+    vertical-align: -0.25em;
+}

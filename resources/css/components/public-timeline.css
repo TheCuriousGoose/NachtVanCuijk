@@ -1,0 +1,79 @@
+.public-timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The line runs along the items; each has a dot at its date. */
+.public-timeline__item {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    align-items: start;
+    padding: 0 0 var(--space-6) var(--space-6);
+    border-left: 0.125rem solid var(--color-line);
+}
+
+.public-timeline__item:last-child {
+    padding-bottom: 0;
+    border-left-color: transparent;
+}
+
+.public-timeline__item::before {
+    content: '';
+    position: absolute;
+    top: 0.25rem;
+    left: -0.4375rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: var(--radius-round);
+    background-color: var(--color-accent);
+}
+
+.public-timeline__date {
+    color: var(--color-accent);
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.public-timeline__content {
+    min-width: 0;
+    max-width: var(--measure);
+}
+
+.public-timeline__title {
+    margin-bottom: var(--space-1);
+}
+
+.public-timeline__text {
+    margin: 0;
+    color: var(--color-text-muted);
+    white-space: pre-line;
+}
+
+.public-timeline__image {
+    display: block;
+    width: 100%;
+    max-width: 20rem;
+    height: auto;
+    aspect-ratio: 10 / 7;
+    border-radius: var(--radius-card);
+    object-fit: cover;
+}
+
+@media (min-width: 48em) {
+    .public-timeline__item {
+        grid-template-columns: 10rem minmax(0, 1fr) auto;
+        gap: var(--space-5);
+    }
+
+    .public-timeline__image {
+        width: 14rem;
+    }
+}
+
+
+.public-timeline--spaced {
+    margin-top: 2.25rem;
+}

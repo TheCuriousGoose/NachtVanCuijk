@@ -1,0 +1,101 @@
+/* The public site. Loaded only by app.css, so the panel (which shares tokens.css) does not change. */
+:root {
+    --color-page: #130b24;
+    --color-glow-purple: #3a1a62;
+    --color-glow-wine: #3b1a3b;
+    /* Warm white of the worn lettering. */
+    --color-cream: #fff1e4;
+    --color-text-soft: #dcd2ee;
+    --color-sponsors: #f6efff;
+    --color-ink: #2a1b45;
+    --color-bar: #c58bff;
+    --color-bar-full: #6d6189;
+    --color-bar-track: rgb(255 255 255 / 0.12);
+
+    --color-brand: #a50cf0;
+    --color-brand-hover: #8f0ad2;
+    --color-brand-active: #7a08b4;
+    --color-accent: #ffc49b;
+    --color-bg: var(--color-page);
+    --color-surface-deep: #190f2e;
+    --color-surface: #1e1336;
+    --color-line: #3c2d5c;
+    --color-text: #fbf6ff;
+    --color-text-muted: #b9aed3;
+    --color-field: #1e1336;
+    --color-field-text: #fbf6ff;
+    --color-field-line: #8b7aab;
+    --color-field-placeholder: #b9aed3;
+    --color-focus: #c77dff;
+
+    --font-ui: 'Figtree', system-ui, sans-serif;
+    /* Only for the hero title and the call to action. */
+    --font-display: 'Dela Gothic One', 'Figtree', system-ui, sans-serif;
+    --font-size-hero: clamp(2.75rem, 1.6rem + 4.2vw, 5.25rem);
+    --font-size-h1: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+    --font-size-h2: clamp(2rem, 1.2rem + 2.8vw, 3.125rem);
+    --font-size-h3: 1.375rem;
+    --font-size-lead: clamp(1.0625rem, 0.99rem + 0.3vw, 1.25rem);
+    --line-heading: 1.08;
+    --line-text: 1.6;
+
+    --radius-control: 0.875rem;
+    --radius-card: 2rem;
+    --radius-pill: 999rem;
+
+    --container: 76rem;
+    --gutter: clamp(1.25rem, 5vw, 4rem);
+    --space-section: clamp(3.5rem, 1.5rem + 5.5vw, 6.5rem);
+    --header-height: 4.5rem;
+    --logo-height: 2.5rem;
+}
+
+/* reset.css cannot reach transitions set on a class; they all use this duration. */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration: 0.01ms;
+    }
+}
+
+/* One continuous ground with a few soft glows; no bands. */
+.public-body {
+    background-image:
+        radial-gradient(ellipse 55% 44rem at 95% 29%, var(--color-glow-purple), transparent),
+        radial-gradient(ellipse 60% 40rem at 5% 47%, var(--color-glow-wine), transparent),
+        radial-gradient(ellipse 65% 44rem at 90% 68%, var(--color-glow-purple), transparent);
+}
+
+h1,
+h2,
+h3 {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    /* A very long word typed in the panel breaks instead of leaving the screen. */
+    overflow-wrap: anywhere;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+/* Worn lettering, like an old print. */
+.public-worn {
+    padding-bottom: 0.12em;
+    color: var(--color-cream);
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0;
+    -webkit-mask: url('../../../public/images/textures/slijt.webp') 0 0 / 34rem;
+    mask: url('../../../public/images/textures/slijt.webp') 0 0 / 34rem;
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

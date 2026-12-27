@@ -1,0 +1,48 @@
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.form-field[hidden] {
+    display: none;
+}
+
+/* The classroom is only asked from participants. This hides it before classroom.js runs, so there is no
+   flash; without scripts it stays visible and the server ignores it for visitors. */
+@media (scripting: enabled) {
+    form:has([data-visitor-select] option[value='0']:not(:checked)) [data-classroom-field] {
+        display: none;
+    }
+}
+
+.form-field__label {
+    font-size: var(--font-size-small);
+    font-weight: 600;
+}
+
+.form-field__required {
+    margin-left: 0.5em;
+    color: var(--color-text-muted);
+    font-weight: 400;
+}
+
+.form-field__hint {
+    order: var(--field-hint-order, 0);
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.form-field__error {
+    order: var(--field-error-order, 0);
+    color: var(--color-error);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+}
+
+/* Filter bars */
+.form-field__label--small {
+    color: var(--color-text-muted);
+}

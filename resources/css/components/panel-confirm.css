@@ -1,0 +1,35 @@
+.panel-confirm {
+    display: inline-flex;
+}
+
+.panel-confirm__dialog {
+    width: min(24rem, 100vw - 2rem);
+    padding: var(--space-card);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    text-align: left;
+    white-space: normal;
+}
+
+.panel-confirm__dialog::backdrop {
+    background-color: rgb(var(--color-overlay-rgb) / 0.6);
+}
+
+.panel-confirm__title {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-h2);
+}
+
+.panel-confirm__body {
+    margin-bottom: var(--space-4);
+}
+
+.panel-confirm__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin: 0;
+}

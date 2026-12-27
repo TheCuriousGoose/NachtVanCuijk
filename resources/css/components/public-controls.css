@@ -1,0 +1,31 @@
+/* The public site's take on the shared controls. */
+.public-body .button {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    /* Labels are typed in the panel: a long one wraps. */
+    max-width: 100%;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.public-body .button--large {
+    min-height: 3.25rem;
+    padding: 0 1.875rem;
+    font-size: 1.0625rem;
+}
+
+.public-body .form-input,
+.public-body .form-select {
+    min-height: 3rem;
+    padding-right: var(--space-4);
+    padding-left: var(--space-4);
+}
+
+.public-body .form-field__label {
+    font-size: var(--font-size-body);
+}
+
+.public-body .alert {
+    border-radius: var(--radius-control);
+}

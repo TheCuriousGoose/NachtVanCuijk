@@ -1,0 +1,49 @@
+.panel-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+/* The track is 1.5rem high; the transparent border makes the hit area as high as a control
+   (2.25rem with a mouse, 2.75rem on touch). The knob position, not only the colour, shows the state. */
+.panel-toggle__input {
+    appearance: none;
+    flex: none;
+    width: calc(1.25rem + var(--control-height));
+    height: var(--control-height);
+    margin: 0;
+    border: solid transparent;
+    border-width: calc((var(--control-height) - 1.5rem) / 2);
+    border-radius: var(--radius-round);
+    background-color: var(--color-field-line);
+    background-image: radial-gradient(circle closest-side, var(--color-field) 0 70%, transparent 76%);
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: 1.5rem 1.5rem;
+    background-clip: padding-box;
+    background-origin: padding-box;
+    cursor: pointer;
+    transition: background-color var(--duration);
+}
+
+.panel-toggle__input:checked {
+    background-color: var(--color-brand);
+    background-position: right center;
+}
+
+.panel-toggle__input:disabled {
+    opacity: 0.55;
+    cursor: progress;
+}
+
+.panel-toggle__status {
+    color: var(--color-error);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+}
+
+.panel-toggle__status:empty {
+    display: none;
+}

@@ -1,0 +1,107 @@
+.dashboard__intro {
+    margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+    color: var(--color-text-muted);
+}
+
+.dashboard__attention {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+}
+
+.dashboard__notice {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border) solid var(--color-warning);
+    border-radius: var(--radius-control);
+    background-color: var(--color-warning-soft);
+}
+
+.dashboard__calm {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+}
+
+.dashboard__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+.dashboard__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+}
+
+.dashboard__card {
+    min-width: 0;
+    padding: var(--space-card);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+}
+
+.dashboard__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-body);
+}
+
+.dashboard__icon {
+    color: var(--color-text-muted);
+}
+
+.dashboard__warning {
+    color: var(--color-warning);
+}
+
+.dashboard__empty {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+.dashboard__latest {
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+}
+
+.dashboard__person {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: var(--border) solid var(--color-line);
+}
+
+.dashboard__name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.dashboard__meta {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+@media (min-width: 72em) {
+    .dashboard__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+
+    .dashboard__card--wide {
+        grid-column: 1 / -1;
+    }
+}

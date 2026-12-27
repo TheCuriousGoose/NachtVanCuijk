@@ -1,0 +1,15 @@
+/* CSS only block: a small preview in a table cell, on the same plate as on the public site. */
+.panel-thumb {
+    display: inline-block;
+    padding: var(--space-1);
+    border-radius: var(--radius-control);
+    background-color: var(--color-plate);
+}
+
+.panel-thumb__image {
+    display: block;
+    width: 3.5rem;
+    height: 2rem;
+    object-fit: contain;
+    filter: drop-shadow(0 0 0.0625rem var(--color-plate-outline));
+}

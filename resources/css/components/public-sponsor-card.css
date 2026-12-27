@@ -1,0 +1,36 @@
+/* Stands on the light sponsor panel. */
+.public-sponsor-card {
+    min-width: 0;
+    text-align: center;
+}
+
+.public-sponsor-card__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-ink);
+    text-decoration: none;
+}
+
+.public-sponsor-card__link[href]:hover .public-sponsor-card__name {
+    text-decoration: underline;
+}
+
+.public-sponsor-card__image {
+    display: block;
+    width: 100%;
+    max-width: 8.5rem;
+    height: 5.5rem;
+    object-fit: contain;
+    /* Keeps light logos visible on the light panel. */
+    filter: drop-shadow(0 0 0.0625rem rgb(28 19 56 / 0.8));
+}
+
+.public-sponsor-card__name {
+    margin: 0;
+    font-size: var(--font-size-body);
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: var(--line-text);
+}

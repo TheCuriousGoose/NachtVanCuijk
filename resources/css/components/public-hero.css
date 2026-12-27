@@ -1,0 +1,111 @@
+/* A photo that dissolves into the page, with the words beside it (home) or under its foot (other pages). */
+.public-hero {
+    position: relative;
+}
+
+.public-hero__image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 25rem;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    -webkit-mask: linear-gradient(#000 45%, transparent);
+    mask: linear-gradient(#000 45%, transparent);
+}
+
+.public-hero__content {
+    position: relative;
+    max-width: calc(var(--container) + 2 * var(--gutter));
+    margin: 0 auto;
+    /* Room for the header and, below it, the photo. */
+    padding: calc(var(--header-height) + 17rem) var(--gutter) var(--space-8);
+    text-shadow: 0 0 0.5rem var(--color-page), 0 0 1.5rem var(--color-page);
+}
+
+.public-hero__title {
+    margin: 0;
+    font-size: var(--font-size-hero);
+    line-height: 1.04;
+    text-wrap: balance;
+    /* The drop shadow would fill the worn spots. */
+    text-shadow: none;
+}
+
+.public-hero__text {
+    margin-top: var(--space-5);
+    font-size: clamp(1.125rem, 1.03rem + 0.4vw, 1.375rem);
+}
+
+.public-hero__text > * {
+    margin: 0;
+}
+
+.public-hero__meta {
+    margin: var(--space-1) 0 0;
+    color: var(--color-accent);
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+}
+
+.public-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    margin-top: var(--space-7);
+}
+
+.public-hero__actions .button {
+    text-shadow: none;
+}
+
+/* No photo: the words simply start under the header. */
+.public-hero--plain .public-hero__content {
+    padding-top: var(--space-section);
+}
+
+.public-hero--overlay.public-hero--plain .public-hero__content {
+    padding-top: calc(var(--header-height) + var(--space-section));
+}
+
+/* The title lies over this photo, so it fades out sooner. */
+.public-hero--page .public-hero__image {
+    height: clamp(18rem, 36vw, 30rem);
+    -webkit-mask: linear-gradient(#000 20%, transparent 90%);
+    mask: linear-gradient(#000 20%, transparent 90%);
+}
+
+.public-hero--page .public-hero__content {
+    padding-top: clamp(10rem, 8rem + 12vw, 20rem);
+    padding-bottom: var(--space-6);
+}
+
+.public-hero--page.public-hero--plain .public-hero__content {
+    padding-top: var(--space-7);
+}
+
+@media (min-width: 52em) {
+    .public-hero:not(.public-hero--page) .public-hero__image {
+        width: 64%;
+        height: 100%;
+        -webkit-mask: linear-gradient(90deg, #000 45%, transparent), linear-gradient(#000 62%, transparent);
+        mask: linear-gradient(90deg, #000 45%, transparent), linear-gradient(#000 62%, transparent);
+        -webkit-mask-composite: source-in;
+        mask-composite: intersect;
+    }
+
+    .public-hero:not(.public-hero--page, .public-hero--plain) .public-hero__content {
+        /* The words take the right 43% of the container. */
+        display: grid;
+        grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
+        align-content: center;
+        min-height: clamp(34.5rem, 48vw + 4.5rem, 48.5rem);
+        padding-top: calc(var(--header-height) + var(--space-7));
+        padding-bottom: 6rem;
+    }
+
+    .public-hero:not(.public-hero--page, .public-hero--plain) .public-hero__content > * {
+        grid-column: 2;
+    }
+}

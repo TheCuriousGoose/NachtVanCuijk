@@ -1,0 +1,52 @@
+/* Call to action: a darkened photo that fades into the page, so the words keep their contrast. */
+.public-cta {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: clamp(30rem, 50vw, 44rem);
+    padding: 4rem var(--gutter);
+    text-align: center;
+}
+
+.public-cta__image {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    filter: brightness(0.42);
+    -webkit-mask: linear-gradient(transparent, #000 28%, #000 68%, transparent);
+    mask: linear-gradient(transparent, #000 28%, #000 68%, transparent);
+}
+
+.public-cta__title {
+    max-width: 17ch;
+    margin: 0;
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+    line-height: 1.12;
+    text-wrap: balance;
+}
+
+.public-cta__text {
+    max-width: 44rem;
+    margin-top: var(--space-5);
+    color: var(--color-text);
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+}
+
+.public-cta__text > * {
+    margin: 0 0 var(--space-3);
+}
+
+.public-cta__action {
+    margin-top: var(--space-6);
+}
+
+.public-cta--plain {
+    min-height: 0;
+}

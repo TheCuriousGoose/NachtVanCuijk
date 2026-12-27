@@ -1,0 +1,80 @@
+/* One classroom as one line: radio, name, how full, places left. */
+.public-place {
+    display: flex;
+    /* Very large text: the count moves below the name instead of off the screen. */
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    min-width: 0;
+    min-height: 3rem;
+    padding: var(--space-2) var(--space-4);
+    border: var(--border) solid var(--color-line);
+    border-radius: 1.5rem;
+    cursor: pointer;
+    transition: border-color var(--duration), background-color var(--duration);
+}
+
+.public-place:hover {
+    border-color: var(--color-field-line);
+}
+
+.public-place:has(:checked) {
+    border-color: var(--color-bar);
+    background-color: #2d1650;
+}
+
+.public-place:has(:disabled) {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+}
+
+.public-place:has(:disabled):hover {
+    border-color: var(--color-line);
+}
+
+.public-place:has([aria-invalid=true]) {
+    border-color: var(--color-field-invalid);
+}
+
+.public-place__input {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--color-brand);
+}
+
+.public-place__number {
+    flex: 0 1 auto;
+    min-width: 4.5rem;
+    font-weight: 600;
+    overflow-wrap: break-word;
+}
+
+.public-place__bar {
+    flex: 1 1 3rem;
+    overflow: hidden;
+    min-width: 2rem;
+    height: 0.375rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bar-track);
+}
+
+.public-place__fill {
+    display: block;
+    width: var(--place-taken, 0%);
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bar);
+}
+
+.public-place:has(:disabled) .public-place__fill {
+    background-color: var(--color-bar-full);
+}
+
+.public-place__free {
+    flex: none;
+    margin-left: auto;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+}

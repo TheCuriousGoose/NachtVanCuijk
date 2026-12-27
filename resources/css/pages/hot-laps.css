@@ -1,0 +1,86 @@
+/* The screen at the F1 rig: entry form and board. */
+.hot-laps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8) var(--space-8);
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: var(--space-7) var(--gutter);
+}
+
+.hot-laps__entry,
+.hot-laps__ranking {
+    min-width: 0;
+}
+
+.hot-laps__title {
+    margin: 0 0 var(--space-6);
+    font-size: var(--font-size-h3);
+}
+
+h1.hot-laps__title {
+    font-size: var(--font-size-h2);
+}
+
+.hot-laps__form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+}
+
+.hot-laps__scroll {
+    overflow-x: auto;
+}
+
+.hot-laps__table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.hot-laps__heading {
+    padding: var(--space-3) var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    text-align: left;
+}
+
+.hot-laps__cell {
+    padding: var(--space-4) var(--space-2);
+    border-top: var(--border) solid var(--color-line);
+    overflow-wrap: anywhere;
+}
+
+.hot-laps__heading--number,
+.hot-laps__cell--number {
+    text-align: right;
+}
+
+.hot-laps__cell--number {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.hot-laps__cell--position,
+.hot-laps__cell--time {
+    font-weight: 700;
+}
+
+.hot-laps__cell--time {
+    font-size: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+}
+
+.hot-laps__cell--gap {
+    color: var(--color-text-soft);
+}
+
+.hot-laps__row--fastest {
+    color: var(--color-accent);
+}
+
+@media (min-width: 60em) {
+    .hot-laps {
+        grid-template-columns: minmax(18rem, 2fr) 5fr;
+    }
+}

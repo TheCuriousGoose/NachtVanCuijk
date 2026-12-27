@@ -1,0 +1,19 @@
+.form-checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    cursor: pointer;
+}
+
+.form-checkbox__input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--color-brand);
+}
+
+.form-checkbox__label {
+    min-width: 0;
+}

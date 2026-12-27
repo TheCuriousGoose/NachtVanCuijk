@@ -1,0 +1,92 @@
+/* Element defaults. Only base/ and .prose may use tag selectors. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scrollbar-color: var(--color-line) var(--color-bg);
+}
+
+body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: var(--font-size-body);
+    line-height: var(--line-text);
+    overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0 0 var(--space-4);
+    font-weight: 700;
+    line-height: var(--line-heading);
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: var(--font-size-h1);
+    font-weight: 800;
+}
+
+h2 {
+    font-size: var(--font-size-h2);
+}
+
+h3 {
+    font-size: var(--font-size-h3);
+}
+
+p,
+ul,
+ol {
+    margin: 0 0 var(--space-4);
+}
+
+a {
+    color: var(--color-accent);
+}
+
+img,
+svg,
+iframe {
+    max-width: 100%;
+}
+
+img {
+    height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: 0.125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms;
+        animation-duration: 0.01ms;
+        animation-iteration-count: 1;
+        scroll-behavior: auto;
+    }
+}

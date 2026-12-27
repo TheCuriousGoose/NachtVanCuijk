@@ -1,0 +1,11 @@
+.recaptcha {
+    min-width: 0;
+}
+
+.recaptcha__error {
+    display: block;
+    margin-top: var(--space-2);
+    color: var(--color-error);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+}

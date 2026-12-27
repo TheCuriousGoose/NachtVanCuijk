@@ -1,0 +1,30 @@
+/* Text written by the organisation (Markdown): paragraphs, lists and links. */
+.public-text {
+    margin-top: var(--space-6);
+    color: var(--color-text-soft);
+    font-size: var(--font-size-lead);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.public-text > :first-child {
+    margin-top: 0;
+}
+
+.public-text > * {
+    margin: var(--space-4) 0 0;
+}
+
+.public-text a {
+    color: var(--color-accent);
+}
+
+.public-text strong {
+    color: var(--color-text);
+}
+
+/* Directly under a section title, above a grid. */
+.public-text--lead {
+    max-width: 34rem;
+    margin-top: 0.875rem;
+}

@@ -1,0 +1,80 @@
+.public-layout {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* Decoration only: grain over the page, the pattern faint beside the top and at the foot. */
+.public-layout::before,
+.public-layout::after,
+.public-layout__main:has(> .public-hero)::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    left: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.public-layout::before {
+    top: 0;
+    bottom: 0;
+    background: url('../../../public/images/textures/korrel.webp') 0 0 / 24rem;
+    opacity: 0.28;
+}
+
+.public-layout__main:has(> .public-hero)::before {
+    top: 0;
+    height: 52rem;
+    background: url('../../../public/images/textures/patroon.webp') 100% 0 / 54rem;
+    opacity: 0.15;
+    -webkit-mask: radial-gradient(ellipse 62% 85% at 100% 30%, #000 25%, transparent);
+    mask: radial-gradient(ellipse 62% 85% at 100% 30%, #000 25%, transparent);
+}
+
+.public-layout::after {
+    bottom: 0;
+    height: 34rem;
+    background: url('../../../public/images/textures/patroon.webp') 100% 0 / 54rem;
+    opacity: 0.15;
+    -webkit-mask: linear-gradient(transparent, #000 75%);
+    mask: linear-gradient(transparent, #000 75%);
+}
+
+.public-layout__main {
+    flex: 1;
+}
+
+/* Skip link: only visible when focused with the keyboard. */
+.public-layout__skip {
+    position: absolute;
+    left: var(--space-3);
+    top: -10rem;
+    z-index: 200;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-brand);
+    color: var(--color-on-brand);
+    font-weight: 600;
+}
+
+.public-layout__skip:focus {
+    top: var(--space-3);
+}
+
+/* Marks the panel's preview of a page. */
+.public-layout__preview {
+    position: relative;
+    z-index: 110;
+    margin: 0;
+    padding: var(--space-2) var(--gutter);
+    background-color: var(--color-accent);
+    color: var(--color-ink);
+    font-weight: 700;
+    text-align: center;
+}

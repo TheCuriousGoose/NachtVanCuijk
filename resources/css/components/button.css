@@ -1,0 +1,91 @@
+.button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding: 0 var(--space-5);
+    border: var(--border) solid var(--color-brand);
+    border-radius: var(--radius-control);
+    background-color: var(--color-brand);
+    color: var(--color-on-brand);
+    font-size: var(--font-size-control);
+    font-weight: 600;
+    line-height: var(--line-heading);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duration), border-color var(--duration), opacity var(--duration);
+}
+
+.button:hover {
+    border-color: var(--color-brand-hover);
+    background-color: var(--color-brand-hover);
+}
+
+.button:active {
+    border-color: var(--color-brand-active);
+    background-color: var(--color-brand-active);
+}
+
+.button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.button--secondary {
+    border-color: var(--color-field-line);
+    background-color: transparent;
+    color: var(--color-text);
+}
+
+.button--secondary:hover {
+    border-color: var(--color-accent);
+    background-color: transparent;
+}
+
+.button--secondary:active {
+    border-color: var(--color-accent);
+    background-color: var(--color-line);
+}
+
+.button--quiet {
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--color-accent);
+}
+
+.button--quiet:hover,
+.button--quiet:active {
+    border-color: var(--color-line);
+    background-color: transparent;
+}
+
+/* Destructive actions, for example deleting. */
+.button--danger {
+    border-color: var(--color-error);
+    background-color: transparent;
+    color: var(--color-error);
+}
+
+.button--danger:hover,
+.button--danger:active {
+    border-color: var(--color-error);
+    background-color: var(--color-bg);
+}
+
+.button--large {
+    min-height: 3rem;
+    padding: 0 var(--space-6);
+}
+
+.button--small {
+    min-height: var(--control-height);
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-small);
+    white-space: nowrap;
+}
+
+.button--block {
+    width: 100%;
+}

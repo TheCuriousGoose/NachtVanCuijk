@@ -1,0 +1,93 @@
+.panel-columns {
+    margin: 0;
+}
+
+.panel-columns__max {
+    display: block;
+    padding-bottom: var(--space-1);
+    border-bottom: var(--border) solid var(--color-line);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+}
+
+.panel-columns__plot {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.125rem;
+    height: 9rem;
+    margin: 0;
+    padding: 0;
+    border-bottom: var(--border) solid var(--color-field-line);
+    list-style: none;
+}
+
+/* Each column is the hover target over the full height; the bar inside stays thin. */
+.panel-columns__column {
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    align-items: flex-end;
+    min-width: 0;
+    height: 100%;
+}
+
+.panel-columns__column:hover {
+    background-color: var(--color-surface-alt);
+}
+
+.panel-columns__bar {
+    width: 100%;
+    max-width: 1.5rem;
+    height: calc(var(--share, 0) * 100%);
+    border-radius: 0.25rem 0.25rem 0 0;
+    background-color: var(--color-accent);
+}
+
+.panel-columns__axis {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+}
+
+.panel-columns__axis > :only-child {
+    margin-inline: auto;
+}
+
+.panel-columns__summary {
+    margin-top: var(--space-2);
+}
+
+.panel-columns__toggle {
+    width: fit-content;
+    padding: var(--space-1) 0;
+    color: var(--color-accent);
+    cursor: pointer;
+}
+
+.panel-columns__table {
+    width: 100%;
+    max-width: 20rem;
+    border-collapse: collapse;
+}
+
+.panel-columns__cell {
+    padding: var(--space-1) var(--space-2);
+    border-bottom: var(--border) solid var(--color-line);
+    text-align: left;
+}
+
+.panel-columns__cell--number {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+@media (forced-colors: active) {
+    .panel-columns__bar {
+        background-color: CanvasText;
+    }
+}

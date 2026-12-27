@@ -1,0 +1,33 @@
+.panel-filter-select {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.panel-filter-select__label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+}
+
+.panel-filter-select__select {
+    width: 100%;
+    min-height: var(--control-height);
+    padding: 0 var(--space-2);
+    border: var(--border) solid var(--color-field-line);
+    border-radius: var(--radius-control);
+    background-color: var(--color-field);
+    color: var(--color-field-text);
+    font-size: var(--font-size-control);
+}
+
+/* A filter that is in use. */
+.panel-filter-select__label--active {
+    color: var(--color-accent);
+}
+
+.panel-filter-select__select--active {
+    border: 0.125rem solid var(--color-accent);
+    font-weight: 600;
+}

@@ -1,0 +1,52 @@
+.form-input {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--control-height);
+    padding: 0 var(--space-3);
+    border: var(--border) solid var(--color-field-line);
+    border-radius: var(--radius-control);
+    background-color: var(--color-field);
+    color: var(--color-field-text);
+    color-scheme: var(--color-scheme);
+    font-size: var(--font-size-control);
+    transition: border-color var(--duration);
+}
+
+/* For a textarea. */
+.form-input--area {
+    min-height: 7rem;
+    padding: var(--space-2) var(--space-3);
+    line-height: var(--line-text);
+    resize: vertical;
+}
+
+.form-input--small {
+    padding: 0 var(--space-2);
+}
+
+.form-input[aria-invalid=true] {
+    border: 0.125rem solid var(--color-field-invalid);
+}
+
+.form-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.form-input::placeholder {
+    color: var(--color-field-placeholder);
+    opacity: 1;
+}
+
+/* Browsers paint autofilled fields light; keep the field colours. Two rules: an unknown selector drops its rule. */
+.form-input:autofill {
+    box-shadow: inset 0 0 0 10rem var(--color-field);
+    -webkit-text-fill-color: var(--color-field-text);
+    caret-color: var(--color-field-text);
+}
+
+.form-input:-webkit-autofill {
+    box-shadow: inset 0 0 0 10rem var(--color-field);
+    -webkit-text-fill-color: var(--color-field-text);
+    caret-color: var(--color-field-text);
+}

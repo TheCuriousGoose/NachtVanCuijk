@@ -1,0 +1,32 @@
+/* The one light surface: logos need it. */
+.public-sponsors {
+    padding: var(--space-7) var(--gutter) clamp(3rem, 1.5rem + 4vw, 5rem);
+}
+
+.public-sponsors__panel {
+    --color-focus: var(--color-ink);
+
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem);
+    border-radius: 2.5rem;
+    background-color: var(--color-sponsors);
+    color: var(--color-ink);
+}
+
+.public-sponsors__title {
+    margin: 0;
+    font-size: clamp(1.625rem, 1.2rem + 1.7vw, 2.125rem);
+}
+
+.public-sponsors__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(40%, 9rem), 1fr));
+    gap: var(--space-7) var(--space-6);
+    margin-top: var(--space-7);
+}
+
+.public-sponsors__text {
+    margin-top: var(--space-2);
+    color: var(--color-ink);
+}

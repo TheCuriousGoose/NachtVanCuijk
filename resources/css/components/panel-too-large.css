@@ -1,0 +1,9 @@
+.panel-too-large {
+    max-width: var(--container-form);
+    margin: var(--space-7) auto;
+    padding: var(--space-card);
+}
+
+.panel-too-large__title {
+    font-size: var(--font-size-h1);
+}
