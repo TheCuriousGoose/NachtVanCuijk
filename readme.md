@@ -4,6 +4,48 @@ This website is meant as sign up and information place for the event that happen
 at [Koning Willem 1 College Cuijk](https://kw1c.nl/). Anybody is able to access the source code and use it to what they
 want and request pull requests. Any feedback will be thought about and discussed.
 
+## Installation
+
+The website runs on Laravel. Requirements: PHP 8.3 or newer and Node.js.
+
+```bash
+composer install
+npm install
+npm run build
+cp .env.example .env
+php artisan key:generate
+php artisan storage:link
+```
+
+Fill in the database settings in `.env`. The main database is SQL Server, which needs the `pdo_sqlsrv` PHP extension.
+For local development you can set `DB_CONNECTION=sqlite`. The document root of the web server must be the `public` folder.
+
+## Uploaded images
+
+The panel stores images for games, sponsors, the timeline and the page blocks in `storage/app/public`. They are served through the
+`public/storage` link that `php artisan storage:link` creates, so run that once on every server. Without the link the
+uploads succeed but the images do not show.
+
+- The web server user (on IIS usually `IIS_IUSRS`) needs write access to `storage` and `bootstrap/cache`.
+- Photos up to 15 MB are accepted and resized: set `upload_max_filesize` to `16M`, `post_max_size` to `100M` (several
+  photos can be sent at once) and the limit of the web server to match. The `gd` (JPEG, PNG, WebP) and `exif` extensions
+  are needed.
+- Include `storage/app/public` in the backups, together with the database. A new deployment must not overwrite it.
+- The images in `public/images` belong to the code. The panel never deletes them.
+
+## Managing the site
+
+Editions, opening and closing signups, games, sponsors and the timeline are managed in the panel (`/panel`).
+Organisers can read how in [docs/edities.md](docs/edities.md) (editions) and [docs/paginas.md](docs/paginas.md) (texts and
+photos of the website), both in Dutch.
+
+## E-mail
+
+The site sends the signup confirmation and mailings to earlier visitors. Set the SMTP settings (`MAIL_*`) and `APP_URL`
+in `.env`, run `php artisan migrate` for the mail tables, and let the server run `php artisan schedule:run` every minute.
+Without that last step mailings are not sent. Details, including SPF, DKIM, DMARC, Linux cron and Windows Task
+Scheduler, are in [docs/mail.md](docs/mail.md) (Dutch).
+
 ## Contributing to the website
 
 There is a [Trello](https://trello.com/) page. On this page are cards of things need to be done and other information
