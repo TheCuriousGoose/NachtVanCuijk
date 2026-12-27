@@ -25,6 +25,7 @@
         <p class="panel-nav__title">Nacht van Cuijk <span class="panel-nav__subtitle">Control Panel</span></p>
         <button type="button" class="panel-nav__toggle" data-nav-toggle aria-expanded="false" aria-controls="panel-nav-menu"><x-icon name="menu" />Menu</button>
     </div>
+    {{-- The date comes first: the closed list is narrow and most editions share their name. --}}
     @if ($workingEdition)
         <form class="panel-edition" method="POST" action="{{ route('panel.edition.choose') }}">
             @csrf
@@ -33,7 +34,7 @@
             <div class="panel-edition__row">
                 <select class="panel-edition__select" id="panel-edition" name="edition">
                     @foreach ($editionChoices as $choice)
-                        <option value="{{ $choice->id }}" @selected($choice->is($workingEdition))>{{ $choice->select_label }}</option>
+                        <option value="{{ $choice->id }}" @selected($choice->is($workingEdition))>{{ $choice->formatted_date }}, {{ $choice->name }}</option>
                     @endforeach
                 </select>
                 <button type="submit" class="panel-edition__submit">Wissel</button>
