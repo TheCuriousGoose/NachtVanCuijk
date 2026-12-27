@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\BlockPage;
+use App\Http\Requests\StoreContactMessageRequest;
+use App\Mail\ContactMessageReceived;
+use App\Models\ContactMessage;
+use App\Models\Event;
+use App\Services\EventPage;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
+
+class ContactController extends Controller
+{
+    private const SENT = 'Bedankt, je bericht is verstuurd.';
+
+    public function show(EventPage $page): View
+    {
+        return $page->view(BlockPage::Contact, Event::current());
+    }
+
+    public function store(StoreContactMessageRequest $request): RedirectResponse
+    {
+        // A program that fills in the hidden field gets the same answer as a visitor.
+        if (! $request->filledByProgram()) {
+            $message = ContactMessage::create($request->messageAttributes() + ['event_id' => Event::current()?->getKey()]);
+
+            $this->notifyOrganisation($message);
+        }
+
+        return redirect(route('contact').'#formulier')->with('contact_status', self::SENT);
+    }
+
+    /** The message is stored already, so a mail problem is only logged and the visitor sees nothing of it. */
+    private function notifyOrganisation(ContactMessage $message): void
+    {
+        $address = config('mail.contact.address');
+
+        if (blank($address)) {
+            return;
+        }
+
+        try {
+            Mail::to($address)->send(new ContactMessageReceived($message));
+        } catch (Throwable $exception) {
+            // Mail server messages often quote addresses, so only the type is logged.
+            Log::error('Contact message notification failed.', [
+                'contact_message_id' => $message->getKey(),
+                'exception' => $exception::class,
+                'code' => $exception->getCode(),
+            ]);
+        }
+    }
+}

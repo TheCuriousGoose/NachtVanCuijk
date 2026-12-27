@@ -1,0 +1,148 @@
+<?php
+
+use App\Http\Controllers\Panel\BlockController;
+use App\Http\Controllers\Panel\ClassroomController;
+use App\Http\Controllers\Panel\CompetitionController;
+use App\Http\Controllers\Panel\CompetitionGameController;
+use App\Http\Controllers\Panel\ContactMessageController;
+use App\Http\Controllers\Panel\EventController;
+use App\Http\Controllers\Panel\HomeController;
+use App\Http\Controllers\Panel\HotLapController;
+use App\Http\Controllers\Panel\LoginController;
+use App\Http\Controllers\Panel\MailingController;
+use App\Http\Controllers\Panel\MailingDeliveryController;
+use App\Http\Controllers\Panel\MailOptOutController;
+use App\Http\Controllers\Panel\PageController;
+use App\Http\Controllers\Panel\SettingsController;
+use App\Http\Controllers\Panel\SignupConfirmationController;
+use App\Http\Controllers\Panel\SignupController;
+use App\Http\Controllers\Panel\SponsorController;
+use App\Http\Controllers\Panel\TestMailController;
+use App\Http\Controllers\Panel\TimelineItemController;
+use App\Http\Controllers\Panel\UserController;
+use Illuminate\Support\Facades\Route;
+
+// Registered in bootstrap/app.php with prefix "panel", name "panel." and the web middleware group.
+// The login form uses the name panel.login for GET (form) and POST (submit).
+Route::middleware('guest')->group(function () {
+    Route::get('login', [LoginController::class, 'create'])->name('login');
+    Route::post('login', [LoginController::class, 'store']);
+});
+
+// auth.session ends the sessions of a user whose password changed (the stored hash no longer matches).
+Route::middleware(['auth', 'auth.session'])->group(function () {
+    Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/', HomeController::class)->name('home');
+
+    Route::get('signups', [SignupController::class, 'index'])->name('signups.index');
+    Route::get('signups/create', [SignupController::class, 'create'])->name('signups.create');
+    Route::post('signups', [SignupController::class, 'store'])->name('signups.store');
+    Route::get('signups/{signup}/edit', [SignupController::class, 'edit'])->name('signups.edit');
+    // PUT saves the whole form; PATCH is only used by the present/paid toggles.
+    Route::put('signups/{signup}', [SignupController::class, 'save'])->name('signups.save');
+    Route::patch('signups/{signup}', [SignupController::class, 'update'])->name('signups.update');
+    Route::delete('signups/{signup}', [SignupController::class, 'destroy'])->name('signups.destroy');
+
+    Route::post('signups/{signup}/confirmation', SignupConfirmationController::class)
+        ->middleware('throttle:10,1,confirmation')
+        ->name('signups.confirmation');
+
+    Route::get('competitions', [CompetitionController::class, 'index'])->name('competitions.index');
+
+    Route::resource('hotlaps', HotLapController::class)
+        ->names('hot-laps')
+        ->parameters(['hotlaps' => 'hotLap'])
+        ->except('show');
+
+    Route::post('edities/{event}/activate', [EventController::class, 'activate'])->name('events.activate');
+    Route::post('edities/{event}/open', [EventController::class, 'open'])->name('events.open');
+    Route::post('edities/{event}/close', [EventController::class, 'close'])->name('events.close');
+    Route::resource('edities', EventController::class)
+        ->names('events')
+        ->parameters(['edities' => 'event'])
+        ->except('show');
+
+    // The pages of the website, per edition, built from blocks. A block of another edition is a 404.
+    Route::get('paginas', [PageController::class, 'current'])->name('pages.current');
+    Route::prefix('edities/{event}')->scopeBindings()->group(function () {
+        Route::get('paginas/{page?}', [PageController::class, 'index'])->name('pages.index');
+        Route::post('paginas/{page}/blokken', [PageController::class, 'store'])->name('pages.store');
+        Route::get('voorbeeld/{page?}', [PageController::class, 'preview'])->name('pages.preview');
+
+        Route::controller(BlockController::class)->prefix('blokken/{block}')->name('blocks.')->group(function () {
+            Route::get('/', 'edit')->name('edit');
+            Route::put('/', 'update')->name('update');
+            Route::delete('/', 'destroy')->name('destroy');
+            Route::post('move', 'move')->name('move');
+            Route::post('visibility', 'visibility')->name('visibility');
+            Route::post('duplicate', 'duplicate')->name('duplicate');
+        });
+    });
+
+    Route::resource('klaslokalen', ClassroomController::class)
+        ->names('classrooms')
+        ->parameters(['klaslokalen' => 'classroom'])
+        ->except('show');
+
+    // Messages of the contact page.
+    Route::controller(ContactMessageController::class)->prefix('berichten')->name('messages.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('{contactMessage}', 'show')->whereNumber('contactMessage')->name('show');
+        Route::post('{contactMessage}/unread', 'unread')->whereNumber('contactMessage')->name('unread');
+        Route::delete('{contactMessage}', 'destroy')->whereNumber('contactMessage')->name('destroy');
+    });
+
+    // Pages with image uploads.
+    Route::resource('games', CompetitionGameController::class)->except('show');
+    Route::resource('sponsors', SponsorController::class)->except('show');
+    Route::resource('timeline', TimelineItemController::class)
+        ->parameters(['timeline' => 'timelineItem'])
+        ->except('show');
+
+    // Mailings. Only a draft can be changed; the status changes have their own routes.
+    Route::resource('mailings', MailingController::class);
+    Route::controller(MailingController::class)->prefix('mailings/{mailing}')->name('mailings.')->group(function () {
+        Route::post('duplicate', 'duplicate')->name('duplicate');
+        Route::post('test', 'test')->middleware('throttle:5,1,mail-test')->name('test');
+    });
+    Route::controller(MailingDeliveryController::class)->prefix('mailings/{mailing}')->name('mailings.')->group(function () {
+        Route::get('send', 'confirm')->name('confirm');
+        Route::post('send', 'send')->name('send');
+        Route::post('pause', 'pause')->name('pause');
+        Route::post('resume', 'resume')->name('resume');
+        Route::post('retry', 'retry')->name('retry');
+    });
+    Route::resource('uitschrijvingen', MailOptOutController::class)
+        ->names('opt-outs')
+        ->parameters(['uitschrijvingen' => 'optOut'])
+        ->only(['index', 'store', 'destroy']);
+
+    Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
+    Route::post('mail/test', TestMailController::class)->middleware('throttle:5,1,mail-test')->name('mail.test');
+    Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+
+    // Adding, changing a password and deleting: throttled per logged in user.
+    Route::middleware('throttle:5,1')->group(function () {
+        Route::post('users', [UserController::class, 'store'])->name('users.store');
+        Route::put('users/{user}/password', [UserController::class, 'password'])->name('users.password');
+        Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    });
+});
+
+// Old plain PHP urls (/panel/*.php) moved permanently to the new pages.
+$legacy = [
+    'index.php' => 'panel.home',
+    'login.php' => 'panel.login',
+    'signups.php' => 'panel.signups.index',
+    'signup-processor.php' => 'panel.signups.index',
+    'competition.php' => 'panel.competitions.index',
+    'sponsors.php' => 'panel.sponsors.index',
+    'date.php' => 'panel.events.index',
+    'classrooms.php' => 'panel.classrooms.index',
+    'timeline.php' => 'panel.timeline.index',
+    'settings.php' => 'panel.settings.index',
+];
+
+foreach ($legacy as $old => $name) {
+    Route::get($old, fn () => redirect()->route($name, [], 301));
+}

@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Controllers\Panel;
+
+use App\Enums\MailingAudience;
+use App\Models\Event;
+use App\Models\Mailing;
+
+/** Who a mailing goes to, in a sentence. */
+trait DescribesAudience
+{
+    private function describeAudience(Mailing $mailing): string
+    {
+        $current = Event::current();
+
+        $who = match ($mailing->audience) {
+            MailingAudience::Previous => 'Iedereen die zich voor een eerdere editie heeft ingeschreven',
+            MailingAudience::Consented => 'Iedereen die op de hoogte wil blijven',
+            MailingAudience::Edition => $mailing->event
+                ? 'Iedereen die zich voor '.$mailing->event->name.' heeft ingeschreven'
+                : 'Niemand: de gekozen editie bestaat niet meer',
+        };
+
+        $isCurrentEdition = $mailing->audience === MailingAudience::Edition && $mailing->event_id === $current?->id;
+
+        return $mailing->exclude_current && $current !== null && ! $isCurrentEdition
+            ? $who.', behalve wie al voor '.$current->name.' is ingeschreven'
+            : $who;
+    }
+}
