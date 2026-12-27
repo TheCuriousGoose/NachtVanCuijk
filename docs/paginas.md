@@ -5,17 +5,18 @@ Alle pagina's van de website (**Home**, **Over ons**, **Make-A-Wish**, **Contact
 ## Waar vind je het?
 
 1. Log in op het panel.
-2. Kies **Pagina's** in het menu. Je komt bij de actieve editie.
-3. Wil je een andere editie, ga dan naar **Edities** en kies **Pagina's** bij die editie.
-4. Kies bovenaan de pagina die je wilt aanpassen.
-5. Kies **Pagina bewerken** om de editor te openen.
+2. Kies **Pagina's** in het menu. Je ziet de pagina's van de editie waarin je werkt (die kies je bovenaan het menu), met hun adres en of er nog niet gepubliceerde wijzigingen zijn.
+3. Kies **Bewerken** bij de pagina die je wilt aanpassen. De editor gaat open; bovenin kun je naar een andere pagina.
+4. Met **Bekijken** zie je de pagina zoals bezoekers haar zien. Van een editie die niet actief is, krijg je het voorbeeld.
+
+De editor heeft JavaScript nodig.
 
 ## De editor: aanpassen op de pagina zelf
 
 In de editor zie je de pagina zoals bezoekers haar zien, met een balk erboven en een zijpaneel ernaast. Niets wat je hier doet staat meteen op de website.
 
 - **Tekst:** klik op een kop of tekst op de pagina en typ. Grijze woorden zoals de datum worden vanzelf ingevuld (zie hieronder).
-- **Foto:** klik op de foto om een andere te kiezen.
+- **Foto:** klik op de foto om een andere te kiezen (zie hieronder).
 - **Blokken:** klik een blok aan om het te verplaatsen, te verbergen, te kopiëren of te verwijderen. Met **Blok toevoegen** komt er een bij.
 - **Zijpaneel:** hier staat wat je niet op de pagina zelf kunt typen, zoals de link van een knop, de omschrijving van een foto en de onderdelen van een blok.
 - **Vergissing:** kies **Ongedaan maken**.
@@ -28,17 +29,11 @@ Wat je verandert, wordt vanzelf bewaard als **concept**. Je kunt dus gerust wegg
 - **Concept weggooien** brengt de pagina terug naar wat er op de website staat. Foto's die je alleen voor dat concept had gekozen, worden verwijderd.
 - Het concept geldt voor een pagina van een editie. Kies je bij een nieuwe editie **Pagina's overnemen van**, dan gaat alleen mee wat op de website staat, niet het concept.
 
-Krijg je de melding dat de pagina intussen ergens anders is aangepast (in een ander tabblad, door iemand anders of via het eenvoudige formulier), laad dan de nieuwste versie. Zo overschrijf je elkaars werk niet.
+Krijg je de melding dat de pagina intussen ergens anders is aangepast (in een ander tabblad of door iemand anders), laad dan de nieuwste versie. Zo overschrijf je elkaars werk niet.
 
-## Het eenvoudige formulier
+## Teksten
 
-Werkt de editor niet, of pas je liever een blok tegelijk aan, dan kan dat op het scherm **Pagina's** zelf. Je ziet daar de blokken in dezelfde volgorde als op de website. Bovenaan staat of je met de actieve editie werkt: dan staat alles wat je in het formulier opslaat meteen op de website. Staat er nog een concept uit de editor klaar, dan krijg je eerst een waarschuwing. De rest van deze uitleg gaat over het formulier.
-
-## Een tekst veranderen
-
-1. Kies **Bewerken** bij het blok.
-2. Pas de tekst aan.
-3. Kies onderaan **Opslaan**.
+Klik op een tekst en typ. Staat er bovenaan **Nog niet op de website**, dan werk je aan een editie die niet actief is.
 
 In lange teksten kun je dit gebruiken:
 
@@ -68,17 +63,17 @@ Typ nooit zelf de datum in een tekst. Gebruik deze woorden, dan klopt de tekst o
 
 Als link van een knop of in een tekst gebruik je `{discord}`, `{instagram}`, `{facebook}`, `{email}` of `mailto:{email}`. Is zo'n instelling leeg, dan verschijnt de link niet.
 
-Naast het formulier zie je wat er nu voor elk woord wordt ingevuld. De datum, tijden, locatie en prijs zelf verander je bij **Edities**, met **Bewerken**.
+In de editor zet je zo'n woord in een tekst met de knop **Datum, tijd of locatie invoegen**; je ziet er meteen wat er wordt ingevuld. De datum, tijden, locatie en prijs zelf verander je bij **Edities**, met **Bewerken**.
 
 ## Een foto vervangen
 
 Voorbeeld: de grote foto bovenaan de homepagina.
 
-1. Ga naar **Pagina's** en kies **Bewerken** bij het bovenste blok (de openingsfoto).
-2. Kies bij **Andere foto kiezen** de foto van je computer of telefoon.
-3. Vul bij **Wat staat er op de foto?** een korte zin in. Die wordt voorgelezen aan mensen die de foto niet kunnen zien.
-4. Kies **Opslaan**.
-5. Open het blok nog een keer. Je ziet hoe de foto wordt uitgesneden: breed (laptop) en hoog (telefoon). Valt er iets belangrijks buiten beeld, kies dan bij **Welk deel moet in beeld blijven?** een ander vakje en sla weer op. De vakjes staan zoals de foto: linksboven is linksboven.
+1. Ga naar **Pagina's** en kies **Bewerken** bij Home.
+2. Klik op de foto en kies **Foto vervangen**, of sleep een foto van je computer op de pagina.
+3. Vul rechts bij **Wat is er op de foto te zien?** een korte zin in. Die wordt voorgelezen aan mensen die de foto niet kunnen zien.
+4. Valt er iets belangrijks buiten beeld, kies dan bij **Welk deel moet in beeld blijven?** een ander vakje. De vakjes staan zoals de foto: linksboven is linksboven. Kijk ook even met **Telefoon** bovenin.
+5. Kies **Bijwerken**.
 
 Een foto van een telefoon kan zo: JPG, PNG of WebP, hooguit 15 MB. Het panel draait haar goed, maakt kleinere versies en haalt de verborgen gegevens eruit, ook de plek waar de foto is gemaakt. Een iPhone die HEIC bewaart, maakt meestal vanzelf een JPG als je de foto via de browser kiest; lukt dat niet, sla de foto dan eerst op als JPG.
 
@@ -86,24 +81,24 @@ Kies alleen foto's waarvan de mensen erop het goed vinden dat ze op de website s
 
 ## Onderdelen van een blok
 
-Sommige blokken hebben een rijtje: weetjes, stappen, foto's of kolommen.
+Sommige blokken hebben een rijtje: weetjes, stappen, foto's of kolommen. Klik het blok aan; de onderdelen staan in het zijpaneel.
 
-- **Toevoegen:** vul het lege vakje onderaan in en sla op. Met **Opslaan en nog een toevoegen** blijf je op het formulier.
-- **Foto's toevoegen:** in een fotoblok kies je er tot 20 tegelijk.
-- **Bijschrift:** bij elke foto in een fotoblok kun je een bijschrift invullen. Het staat onder de foto; leeg laten mag.
+- **Toevoegen:** met de knop **toevoegen** onder het rijtje. Een nieuw onderdeel dat je leeg laat, komt niet op de website.
+- **Foto's toevoegen:** in een fotoblok kun je er meer tegelijk kiezen.
+- **Bijschrift:** bij elke foto in een fotoblok kun je een bijschrift typen. Het staat onder de foto; leeg laten mag.
 - **Plaatje bij een stap:** kies een van onze tekeningen of een pictogram. Kies voor alle stappen uit dezelfde set, dat oogt rustiger.
-- **Volgorde:** met **Omhoog** en **Omlaag**. Dat slaat ook je andere wijzigingen op.
-- **Weghalen:** vink **Verwijderen bij opslaan** aan en sla op.
+- **Volgorde:** verslepen, of met **Omhoog** en **Omlaag**.
+- **Weghalen:** met **Verwijderen** bij het onderdeel.
 
 Het blok met de oproep om je in te schrijven heeft een tweede tekst, die vanaf 50 aanmeldingen te zien is. Laat je die leeg, dan blijft de eerste tekst staan.
 
 ## Blokken toevoegen, verplaatsen en verbergen
 
-- **Blok toevoegen** staat onder de lijst. Bij elk soort blok staat wat het doet. Een nieuw blok komt onderaan.
-- **Omhoog** en **Omlaag** veranderen de volgorde. De openingsfoto blijft altijd bovenaan.
-- **Verbergen** haalt een blok van de website zonder iets weg te gooien. Met **Tonen** komt het terug.
+- **Blok toevoegen** staat bovenin. Bij elk soort blok staat wat het doet.
+- **Verplaatsen:** met de pijltjes bij het blok, door te slepen, of in het tabblad **Overzicht**. De openingsfoto blijft altijd bovenaan.
+- **Verbergen** haalt een blok van de website zonder iets weg te gooien. Met **Weer tonen** komt het terug.
 - **Dupliceren** maakt een kopie, handig als je er nog zo een wilt.
-- **Verwijderen** gooit het blok weg, met de teksten en foto's. Dat kun je niet terugdraaien.
+- **Verwijderen** haalt het blok weg, met de teksten en foto's. Vergist? **Ongedaan maken** brengt het terug zolang de editor open staat. Bezoekers merken niets tot je **Bijwerken** kiest.
 
 Een aantal blokken haalt de inhoud ergens anders vandaan. Die pas je daar aan:
 
@@ -171,14 +166,14 @@ Onder **Organisatie, Menu en footer** pas je de links aan die op elke pagina sta
 
 ## Eerst kijken, dan pas tonen
 
-Kies **Voorbeeld bekijken**. Je ziet de pagina zoals bezoekers haar zouden zien, ook van een editie die nog niet actief is. Verborgen blokken staan er niet in. Het contactformulier kun je in het voorbeeld niet versturen. Alleen wie in het panel is ingelogd kan het voorbeeld openen.
+Kies in de editor **Voorbeeld**. Je ziet de pagina zoals bezoekers haar zouden zien, met je concept erin, ook van een editie die nog niet actief is. Verborgen blokken staan er niet in. Het contactformulier kun je in het voorbeeld niet versturen. Alleen wie in het panel is ingelogd kan het voorbeeld openen.
 
 ## De volgende editie voorbereiden
 
 1. Ga naar **Edities** en kies **Nieuwe editie**.
 2. Vul naam, datum, tijden, locatie en frietkarprijs in.
 3. Kies bij **Pagina's overnemen van** de editie waarvan je de teksten en foto's wilt hergebruiken (standaard de laatste). Kies **Standaardinhoud** om met de oorspronkelijke teksten te beginnen.
-4. Sla op, kies bij de nieuwe editie **Pagina's** en pas aan wat anders is. Verberg wat deze keer niet speelt en voeg toe wat nieuw is.
+4. Sla op, kies bij de nieuwe editie **Pagina's** en pas aan wat anders is. Verberg wat deze keer niet speelt en voeg toe wat nieuw is. Kies bij elke pagina die je veranderde **Bijwerken**.
 5. Bekijk het voorbeeld.
 6. Alles goed? Maak de editie actief. Zie [edities.md](edities.md).
 

@@ -11,7 +11,7 @@ class PanelRoutesTest extends PanelTestCase
     /** Every resource must show up, so that the checks below cannot pass on an empty or partial list. */
     private const RESOURCES = [
         'home', 'logout', 'signups', 'competitions', 'events', 'classrooms',
-        'games', 'sponsors', 'timeline', 'settings', 'users', 'mailings', 'opt-outs', 'mail', 'pages', 'blocks', 'messages', 'menu',
+        'games', 'sponsors', 'timeline', 'settings', 'users', 'mailings', 'opt-outs', 'mail', 'pages', 'messages', 'menu',
     ];
 
     public function test_every_resource_has_a_protected_route(): void

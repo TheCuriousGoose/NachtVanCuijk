@@ -192,6 +192,15 @@ class PageDrafts
         return (bool) $this->find($event, $page)->first()?->hasDraft();
     }
 
+    /** @return list<BlockPage> the pages of this edition with unpublished changes */
+    public function pagesWithDraft(Event $event): array
+    {
+        return EventPageDraft::query()->where('event_id', $event->getKey())->get()
+            ->filter(fn (EventPageDraft $draft) => $draft->hasDraft())
+            ->map(fn (EventPageDraft $draft) => $draft->page)
+            ->values()->all();
+    }
+
     /**
      * The page as it is being edited: the draft, else what is published.
      *

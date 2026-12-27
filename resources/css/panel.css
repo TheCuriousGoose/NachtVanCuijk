@@ -21,8 +21,6 @@
 @import './components/panel-meter.css';
 @import './components/panel-bars.css';
 @import './components/panel-columns.css';
-@import './components/panel-photo.css';
-@import './components/panel-icons.css';
 @import './components/icon.css';
 @import './components/panel-too-large.css';
 @import './components/pagination.css';
@@ -42,6 +40,5 @@
 @import './pages/system/dashboard.css';
 @import './pages/mail/mailings.css';
 @import './pages/content/pages.css';
-@import './pages/content/blocks.css';
 @import './pages/participants/messages.css';
 @import './pages/content/menu.css';

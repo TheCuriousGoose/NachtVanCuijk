@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\LegacyRedirectController;
-use App\Http\Controllers\Panel\Content\BlockController;
 use App\Http\Controllers\Panel\Content\MenuColumnController;
 use App\Http\Controllers\Panel\Content\MenuController;
 use App\Http\Controllers\Panel\Content\PageController;
@@ -81,22 +80,12 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::resource('classrooms', ClassroomController::class)->except('show');
     Route::resource('games', GameController::class)->except('show');
 
-    // Content: the pages of the website, per edition, built from blocks. A block of another edition
-    // is a 404. The visual editor has its own file.
+    // Content: the pages of the website, per edition. Their blocks are edited in the visual editor,
+    // which has its own file.
     Route::get('pages', [PageController::class, 'current'])->middleware('panel.edition')->name('pages.current');
-    Route::prefix('events/{event}')->scopeBindings()->group(function () {
-        Route::get('pages/{page?}', [PageController::class, 'index'])->name('pages.index');
-        Route::post('pages/{page}/blocks', [PageController::class, 'store'])->name('pages.store');
+    Route::prefix('events/{event}')->group(function () {
+        Route::get('pages', [PageController::class, 'index'])->name('pages.index');
         Route::get('preview/{page?}', [PageController::class, 'preview'])->name('pages.preview');
-
-        Route::controller(BlockController::class)->prefix('blocks/{block}')->name('blocks.')->group(function () {
-            Route::get('/', 'edit')->name('edit');
-            Route::put('/', 'update')->name('update');
-            Route::delete('/', 'destroy')->name('destroy');
-            Route::post('move', 'move')->name('move');
-            Route::post('visibility', 'visibility')->name('visibility');
-            Route::post('duplicate', 'duplicate')->name('duplicate');
-        });
     });
 
     // Menu and footer: the links around every page of the website.

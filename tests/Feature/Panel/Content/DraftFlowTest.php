@@ -213,15 +213,15 @@ class DraftFlowTest extends EditorTestCase
     {
         $block = $this->block(BlockType::TextImage, ['title' => 'Start']);
         $config = $this->open();
-        // Changed through the simple form before the editor saved anything.
-        $block->update(['title' => 'Via het formulier']);
+        // Changed outside the editor before it saved anything.
+        $block->update(['title' => 'Buiten de editor']);
 
         $this->save($config['revision'], $config['blocks'])->assertStatus(409)->assertJsonPath('reason', 'live');
         $this->assertFalse($this->draft()->hasDraft());
 
         $config = $this->open();
         $revision = $this->save($config['revision'], $config['blocks'])->assertOk()->json('revision');
-        app(PageBlocks::class)->duplicate($block);
+        $this->block(BlockType::TextImage);
 
         $this->save($revision, $config['blocks'])->assertStatus(409)->assertJsonPath('reason', 'live');
         $this->publish($revision)->assertStatus(409)->assertJsonPath('reason', 'live');
@@ -268,21 +268,19 @@ class DraftFlowTest extends EditorTestCase
         $this->get("/panel/events/{$this->event->id}/pages/nergens/editor")->assertNotFound();
     }
 
-    public function test_the_pages_screen_leads_to_the_editor_and_warns_about_a_draft(): void
+    public function test_the_pages_screen_leads_to_the_editor_and_marks_a_draft(): void
     {
-        $block = $this->block();
-        $warning = 'een concept uit de editor';
+        $this->block();
+        $marked = 'Niet-gepubliceerde wijzigingen';
 
         $this->get(route('panel.pages.index', $this->event))
             ->assertSee(route('panel.editor.show', [$this->event, 'home']))
-            ->assertSee('Eenvoudig formulier')
-            ->assertDontSee($warning);
+            ->assertDontSee($marked);
 
         $config = $this->open();
         $this->save($config['revision'], $config['blocks']);
 
-        $this->get(route('panel.pages.index', $this->event))->assertSee($warning);
-        $this->get(route('panel.blocks.edit', [$this->event, $block]))->assertSee($warning);
+        $this->get(route('panel.pages.index', $this->event))->assertSee($marked);
     }
 
     /** @return array<string, mixed> everything that is published */

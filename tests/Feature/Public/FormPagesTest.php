@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\User;
 use App\Services\Content\PageBlocks;
+use App\Services\Content\PageDrafts;
 use App\Support\Content\DefaultBlocks;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -49,24 +50,18 @@ class FormPagesTest extends PublicTestCase
         $this->assertSame(0, EventBlock::count());
     }
 
-    public function test_the_panel_gives_an_empty_page_its_standard_blocks_before_adding_to_it(): void
+    public function test_the_panel_gives_an_empty_form_page_its_standard_blocks_once(): void
     {
         $event = $this->bareEvent();
-        $this->actingAs(User::factory()->create());
+        $pages = app(PageBlocks::class);
 
-        $this->post(route('panel.pages.store', [$event, 'signup']), ['type' => 'long-text'])->assertSessionHasNoErrors();
+        foreach ([BlockPage::Signup, BlockPage::Signup, BlockPage::Terms, BlockPage::Home] as $page) {
+            $pages->ensure($event, $page);
+        }
 
-        $this->assertSame(
-            [BlockType::SignupForm, BlockType::LongText],
-            $event->blocks()->forPage(BlockPage::Signup)->ordered()->get()->pluck('type')->all(),
-        );
-        // Opening it again adds nothing.
-        app(PageBlocks::class)->ensure($event, BlockPage::Signup);
-        $this->assertSame(2, $event->blocks()->count());
-        $this->get(route('panel.pages.index', [$event, 'terms']))->assertOk();
+        $this->assertSame(1, $event->blocks()->forPage(BlockPage::Signup)->count());
         $this->assertSame(1, $event->blocks()->forPage(BlockPage::Terms)->count());
         // Other pages may stay empty.
-        $this->get(route('panel.pages.index', [$event, 'home']))->assertOk();
         $this->assertSame(0, $event->blocks()->forPage(BlockPage::Home)->count());
     }
 
@@ -87,12 +82,21 @@ class FormPagesTest extends PublicTestCase
         $event = $this->currentEvent();
         $block = $this->block($event, $page, $type);
         $this->actingAs(User::factory()->create());
+        $editor = fn (BlockPage $on) => app(PageDrafts::class)->open($event, $on);
+        $refused = function (BlockPage $on, callable $change) use ($event, $editor): void {
+            $opened = $editor($on);
+            $this->putJson(route('panel.editor.draft', [$event, $on->value]), ['revision' => $opened['revision'], 'blocks' => $change($opened['blocks'])])
+                ->assertStatus(422);
+        };
+        $form = collect($editor($page)['blocks'])->firstWhere('type', $type->value);
+        $others = fn (array $blocks) => array_values(array_filter($blocks, fn (array $other) => $other['type'] !== $type->value));
+        $copy = ['id' => null, 'key' => 'n-copy', 'items' => []] + $form;
 
-        $this->delete(route('panel.blocks.destroy', [$event, $block]))->assertSessionHas('error');
-        $this->post(route('panel.blocks.visibility', [$event, $block]), ['visible' => 0])->assertSessionHas('error');
-        $this->post(route('panel.blocks.duplicate', [$event, $block]));
-        $this->post(route('panel.pages.store', [$event, $page->value]), ['type' => $type->value])->assertSessionHas('error');
-        $this->post(route('panel.pages.store', [$event, 'home']), ['type' => $type->value])->assertSessionHas('error');
+        // Removed, hidden, doubled and put on another page.
+        $refused($page, $others);
+        $refused($page, fn (array $blocks) => [['visible' => false] + $form, ...$others($blocks)]);
+        $refused($page, fn (array $blocks) => [...$blocks, $copy]);
+        $refused(BlockPage::Home, fn (array $blocks) => [...$blocks, $copy]);
 
         $this->assertTrue($block->fresh()->is_visible);
         $this->assertSame(1, $event->blocks()->where('type', $type->value)->count());
@@ -174,18 +178,10 @@ class FormPagesTest extends PublicTestCase
         $this->assertSame(DefaultBlocks::for(BlockPage::Terms)[0]->body, $this->block($empty, BlockPage::Terms, BlockType::LongText)->body);
     }
 
-    public function test_a_photo_caption_can_be_written_on_the_simple_form(): void
+    public function test_a_written_photo_caption_stands_under_its_photo(): void
     {
         $event = $this->currentEvent();
-        $block = $this->block($event, BlockPage::Home, BlockType::Photos);
-        $this->actingAs(User::factory()->create());
-        $this->get(route('panel.blocks.edit', [$event, $block]))->assertSee('Bijschrift onder de foto');
-
-        $this->put(route('panel.blocks.update', [$event, $block]), [
-            'title' => $block->title,
-            'items' => $block->items->map(fn ($item, $index) => ['id' => $item->id, 'title' => $index === 0 ? 'Vol lokaal' : '', 'image_alt' => $item->image_alt, 'image_focus' => 'center'])->all(),
-            'action' => 'save',
-        ])->assertSessionHasNoErrors();
+        $this->block($event, BlockPage::Home, BlockType::Photos)->items()->firstOrFail()->update(['title' => 'Vol lokaal']);
 
         $html = $this->get('/')->assertSee('<figcaption class="public-photos__caption">Vol lokaal</figcaption>', false)->getContent();
         $this->assertSame(1, substr_count($html, '<figcaption'));
@@ -200,6 +196,6 @@ class FormPagesTest extends PublicTestCase
 
         $this->call('POST', $url, server: $server + ['HTTP_ACCEPT' => 'application/json'])
             ->assertStatus(413)->assertJsonStructure(['message']);
-        $this->call('POST', $url, server: $server)->assertStatus(413)->assertViewIs('panel.system.too-large');
+        $this->call('POST', $url, server: $server)->assertStatus(413)->assertViewIs('panel.system.too-large')->assertSee('Dit is te groot om te versturen');
     }
 }

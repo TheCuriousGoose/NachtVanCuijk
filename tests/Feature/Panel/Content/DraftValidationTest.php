@@ -95,6 +95,17 @@ class DraftValidationTest extends EditorTestCase
         $this->assertSame('Ander', $other->fresh()->items[0]->title);
     }
 
+    public function test_what_the_editor_does_not_edit_cannot_be_set(): void
+    {
+        $block = $this->block(BlockType::TextImage, ['title' => 'T']);
+        $other = Event::factory()->create();
+
+        $this->change(fn (array $blocks) => [['title' => 'Nieuw', 'position' => 9, 'event_id' => $other->id, 'page' => 'about'] + $blocks[0]])->assertOk();
+
+        $block->refresh();
+        $this->assertSame(['Nieuw', 1, $this->event->id, BlockPage::Home], [$block->title, (int) $block->position, (int) $block->event_id, $block->page]);
+    }
+
     public function test_a_block_that_no_longer_exists_comes_back_as_a_new_one(): void
     {
         $this->block(BlockType::TextImage, ['title' => 'Blijft']);
@@ -222,13 +233,5 @@ class DraftValidationTest extends EditorTestCase
         $this->change(fn (array $blocks) => [$blocks[1], ['title' => 'Bericht'] + $blocks[0]], BlockPage::Contact)->assertOk();
         $this->assertSame([$text->id, $form->id], EventBlock::query()->ordered()->pluck('id')->all());
 
-        // The simple form keeps it too.
-        $this->get(route('panel.pages.index', [$this->event, 'contact']))
-            ->assertSee('Hoort vast bij deze pagina.')
-            ->assertDontSee('delete-block-'.$form->id, false)
-            ->assertDontSee(route('panel.blocks.visibility', [$this->event, $form]), false);
-        $this->delete(route('panel.blocks.destroy', [$this->event, $form]))->assertSessionHas('error');
-        $this->post(route('panel.blocks.visibility', [$this->event, $form]), ['visible' => 0])->assertSessionHas('error');
-        $this->assertTrue($form->fresh()->is_visible);
     }
 }

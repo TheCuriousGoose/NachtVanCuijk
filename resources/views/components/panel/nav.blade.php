@@ -9,7 +9,7 @@
         ]],
         ['Organisatie', [
             ['calendar-days', 'Edities', 'panel.events.index', ['panel.events.*']],
-            ['file-text', "Pagina's", 'panel.pages.current', ['panel.pages.*', 'panel.blocks.*']],
+            ['file-text', "Pagina's", 'panel.pages.current', ['panel.pages.*']],
             ['panel-top', 'Menu en footer', 'panel.menu.index', ['panel.menu.*']],
             ['door-open', 'Klaslokalen', 'panel.classrooms.index', ['panel.classrooms.*']],
             ['gamepad-2', 'Games', 'panel.games.index', ['panel.games.*']],
@@ -29,7 +29,6 @@
         <form class="panel-edition" method="POST" action="{{ route('panel.edition.choose') }}">
             @csrf
             <input type="hidden" name="from" value="{{ request()->route()?->getName() }}">
-            <input type="hidden" name="page" value="{{ (request()->route('page') ?? request()->route('block')?->page)?->value }}">
             <label class="panel-edition__label" for="panel-edition">Je werkt in editie</label>
             <div class="panel-edition__row">
                 <select class="panel-edition__select" id="panel-edition" name="edition">

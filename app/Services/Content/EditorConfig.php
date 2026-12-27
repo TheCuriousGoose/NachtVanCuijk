@@ -82,7 +82,6 @@ class EditorConfig
             'publish' => route('panel.editor.publish', [$event, $page->value]),
             'preview' => route('panel.pages.preview', [$event, $page->value, 'draft' => 1]),
             'pages' => $pages,
-            'simple' => route('panel.pages.index', [$event, $page->value]),
         ];
     }
 

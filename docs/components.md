@@ -134,7 +134,7 @@ Alle pagina's gebruiken de view `pages/show`, die alles doorgeeft aan `<x-public
 | `blocks.competition-form` | de games om te kiezen; vast blok van Competities | (altijd) |
 | `blocks.long-text` | lange tekst met tussenkoppen en lijstjes (`.prose`), zoals de voorwaarden | er geen titel of tekst is |
 
-Een pagina waar `BlockPage::needsContent()` waar is (de drie formulierpagina's en de voorwaarden) toont zonder eigen blokken de standaardblokken, en een vast blok ontbreekt er nooit (`EventPage`). `PageBlocks::ensure()` legt ze vast zodra het panel of de editor de pagina opent. Voorbeeld en editor sturen niets: de formulieren hebben daar `method="dialog"` en geen adres, en de bevestiging toont voorbeeldgegevens. Markdown gaat door `EditionText::markdown()`: getypte HTML en onveilige links vallen weg en `#` wordt `##`.
+Een pagina waar `BlockPage::needsContent()` waar is (de drie formulierpagina's en de voorwaarden) toont zonder eigen blokken de standaardblokken, en een vast blok ontbreekt er nooit (`EventPage`). `PageBlocks::ensure()` legt ze vast zodra de editor de pagina opent. Voorbeeld en editor sturen niets: de formulieren hebben daar `method="dialog"` en geen adres, en de bevestiging toont voorbeeldgegevens. Markdown gaat door `EditionText::markdown()`: getypte HTML en onveilige links vallen weg en `#` wordt `##`.
 
 Een nieuw bloktype: voeg het toe aan `BlockType`, maak `components/blocks/{waarde}.blade.php` en `css/components/public-{naam}.css` (in `app.css`), en haal de gegevens zo nodig op in `EventPage`. Geef het ook de attributen voor de editor (zie hieronder) en een voorbeeld in `tests/Feature/Panel/Content/BlockSamples.php`.
 
@@ -151,7 +151,7 @@ Een nieuw bloktype: voeg het toe aan `BlockType`, maak `components/blocks/{waard
 | `POST /photos` | foto uploaden voor het concept |
 | `POST /publish`, `DELETE /draft` | concept op de website zetten of weggooien: `{revision}` |
 
-Een concept is een rij in `event_page_drafts` (per editie en pagina). `App\Services\Content\PageDrafts` doet openen, opslaan, renderen, publiceren en weggooien; `App\Services\Content\DraftBlocks` controleert alles wat de browser stuurt. De regels per veld staan in `App\Support\Content\BlockRules`, gedeeld met het formulier. Een concept mag onvolledig zijn, publiceren niet; onveilige waarden worden altijd geweigerd (422). Een verouderde `revision` of een intussen aangepaste pagina geeft 409 (`reason` is `draft` of `live`). Publiceren behoudt de ids van blokken en onderdelen. De rij blijft na publiceren en weggooien bestaan, zodat `revision` alleen oploopt.
+Een concept is een rij in `event_page_drafts` (per editie en pagina). `App\Services\Content\PageDrafts` doet openen, opslaan, renderen, publiceren en weggooien; `App\Services\Content\DraftBlocks` controleert alles wat de browser stuurt. De regels per veld staan in `App\Support\Content\BlockRules`. Een concept mag onvolledig zijn, publiceren niet; onveilige waarden worden altijd geweigerd (422). Een verouderde `revision` of een intussen aangepaste pagina geeft 409 (`reason` is `draft` of `live`). Publiceren behoudt de ids van blokken en onderdelen. De rij blijft na publiceren en weggooien bestaan, zodat `revision` alleen oploopt.
 
 Een vast blok (`BlockType::isFixed()`, via `App\Support\Content\FixedBlocks`) kan niet weg, niet verborgen, niet dubbel en niet naar een andere pagina. Vast zijn `signup-form`, `confirmation-summary` en `competition-form`.
 
@@ -434,7 +434,7 @@ Alles behalve inloggen vraagt een ingelogde gebruiker (`auth`, `auth.session`).
 | Edities (`/events/{event}`) | `events.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy`, `.activate`, `.open`, `.close` (laatste drie POST) | `editions/events/index`, `editions/events/form` |
 | Klaslokalen (`/classrooms/{classroom}`) | `classrooms.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `editions/classrooms/index`, `editions/classrooms/form` |
 | Games | `games.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `editions/games/index`, `editions/games/form` |
-| Pagina's (`/pages`, `/events/{event}/pages`) | `pages.current`, `.index`, `.store`, `.preview`, `blocks.edit`, `.update`, `.destroy`, `.move`, `.visibility`, `.duplicate` | `content/pages/index`, `content/blocks/edit` |
+| Pagina's (`/pages`, `/events/{event}/pages`) | `pages.current`, `.index`, `.preview`; bewerken gaat in de visuele editor | `content/pages/index` |
 | Sponsors | `sponsors.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `content/sponsors/index`, `content/sponsors/form` |
 | Tijdlijn (`{timelineItem}`) | `timeline.index`, `.create`, `.store`, `.edit`, `.update`, `.destroy` | `content/timeline/index`, `content/timeline/form` |
 | Visuele editor | `editor.show`, `.document`, `.draft` (PUT), `.discard` (DELETE), `.render`, `.photos`, `.publish`, zie [Visuele editor](#visuele-editor) | `content/editor/show` |

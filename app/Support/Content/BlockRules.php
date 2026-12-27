@@ -9,8 +9,8 @@ use App\Rules\SafeLink;
 use Illuminate\Validation\Rule;
 
 /**
- * The rules for the texts and choices of a block and its items, shared by the simple form and the
- * visual editor. Photo files are checked by App\Http\Requests\Panel\Concerns\ValidatesImage.
+ * The rules for the texts and choices of a block and its items, as the visual editor sends them.
+ * Photo files are checked by App\Http\Requests\Panel\Concerns\ValidatesImage.
  *
  * $complete is false for a draft: what is missing may still be typed, what is unsafe is refused.
  */

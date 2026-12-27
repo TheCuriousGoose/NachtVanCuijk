@@ -16,8 +16,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * One block of a page of an edition. Changes of position go through App\Services\Content\PageBlocks,
- * which keeps the positions of a page 1, 2, 3 and so on.
+ * One block of a page of an edition. The visual editor changes it through
+ * App\Services\Content\PageDrafts, which keeps the positions of a page 1, 2, 3 and so on.
  */
 #[Fillable([
     'event_id', 'page', 'type', 'position', 'is_visible', 'title', 'body',

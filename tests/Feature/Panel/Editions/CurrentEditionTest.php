@@ -147,11 +147,10 @@ class CurrentEditionTest extends PanelTestCase
     {
         [$active, $next] = $this->activeAndNext();
         $this->actingAs($this->panelUser());
-        $post = fn (string $from, ?string $page = null) => $this->from('/panel/somewhere?event='.$active->id)
-            ->post(route('panel.edition.choose'), ['edition' => $next->id, 'from' => $from, 'page' => $page]);
+        $post = fn (string $from) => $this->from('/panel/somewhere?event='.$active->id)
+            ->post(route('panel.edition.choose'), ['edition' => $next->id, 'from' => $from]);
 
-        $post('panel.pages.index', 'contact')->assertRedirect(route('panel.pages.index', [$next, 'contact']));
-        $post('panel.blocks.edit', 'about')->assertRedirect(route('panel.pages.index', [$next, 'about']));
+        $post('panel.pages.index')->assertRedirect(route('panel.pages.index', $next));
         $post('panel.signups.index')->assertRedirect(route('panel.signups.index'));
         $post('panel.competitions.index')->assertRedirect(route('panel.competitions.index'));
         $post('panel.sponsors.index')->assertRedirect('/panel/somewhere?event='.$active->id);
@@ -187,7 +186,6 @@ class CurrentEditionTest extends PanelTestCase
         $this->post(route('panel.edition.choose'), ['edition' => $next->id])->assertRedirect(route('panel.login'));
         $this->actingAs($this->panelUser());
         $this->post(route('panel.edition.choose'), ['edition' => 9999])->assertSessionHasErrors('edition');
-        $this->post(route('panel.edition.choose'), ['edition' => $next->id, 'page' => 'nonsense'])->assertSessionHasErrors('page');
     }
 
     public function test_a_queued_job_sees_an_edition_that_was_activated_in_the_meantime(): void

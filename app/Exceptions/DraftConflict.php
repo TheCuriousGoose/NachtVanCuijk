@@ -20,7 +20,7 @@ class DraftConflict extends RuntimeException implements ShouldntReport
         return new self('draft', 'Deze pagina is intussen ergens anders bewerkt. Er is niets overschreven. Laad de pagina opnieuw om verder te gaan.');
     }
 
-    /** The published blocks changed, for example through the simple form. */
+    /** The published blocks changed outside this draft. */
     public static function live(): self
     {
         return new self('live', 'De pagina op de website is intussen aangepast. Er is niets overschreven. Gooi het concept weg om met de nieuwe versie verder te gaan.');

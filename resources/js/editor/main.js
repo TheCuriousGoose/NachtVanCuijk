@@ -872,7 +872,6 @@ function start(config) {
             message: 'De pagina kon niet worden geladen.',
             actions: [
                 { label: 'Opnieuw proberen', run: () => window.location.reload() },
-                { label: 'Eenvoudig formulier', href: config.urls.simple },
             ],
         });
     });

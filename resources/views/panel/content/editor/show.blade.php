@@ -24,17 +24,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap">
     @vite(['resources/css/editor.css', 'resources/js/editor/main.js'])
+    <noscript><style>.editor-bar, .editor-main { display: none; }</style></noscript>
 </head>
 <body class="editor" data-editor-loading data-editor-key="{{ $event->getKey() }}:{{ $current->value }}" data-editor-login="{{ route('panel.login') }}">
     <h1 class="editor-sr-only">Pagina {{ $current->label() }} bewerken, {{ $event->select_label }}</h1>
 
     <noscript>
-        <p class="editor__noscript">Bewerken in de pagina werkt niet zonder JavaScript. <a href="{{ $config['urls']['simple'] }}">Gebruik het eenvoudige formulier</a>.</p>
+        <p class="editor__noscript">Om een pagina te bewerken is JavaScript nodig. Zet het aan in je browser en laad deze pagina opnieuw. <a href="{{ route('panel.pages.index', $event) }}">Terug naar Pagina's</a></p>
     </noscript>
 
     <header class="editor-bar">
         <div class="editor-bar__group editor-bar__group--start">
-            <a class="button button--quiet button--small editor-bar__back" href="{{ route('panel.pages.index', [$event, $current->value]) }}" data-editor-leave title="Terug naar Pagina's">
+            <a class="button button--quiet button--small editor-bar__back" href="{{ route('panel.pages.index', $event) }}" data-editor-leave title="Terug naar Pagina's">
                 <x-icon name="arrow-left" /><span class="editor-bar__wide">Pagina's</span><span class="editor-sr-only">Terug naar Pagina's</span>
             </a>
             <label class="editor-bar__page">
@@ -71,7 +72,6 @@
                 <div class="editor-menu__list">
                     <a class="editor-menu__item editor-menu__item--narrow" href="{{ $config['urls']['preview'] }}" target="_blank" rel="noopener" data-editor-preview>Voorbeeld bekijken</a>
                     <button type="button" class="editor-menu__item" data-editor-discard>Concept weggooien</button>
-                    <a class="editor-menu__item" href="{{ $config['urls']['simple'] }}" data-editor-leave>Eenvoudig formulier</a>
                 </div>
             </details>
         </div>

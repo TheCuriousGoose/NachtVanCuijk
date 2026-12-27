@@ -6,6 +6,7 @@ use App\Enums\BlockPage;
 use App\Enums\BlockType;
 use App\Models\Event;
 use App\Models\EventBlock;
+use App\Models\EventBlockItem;
 use App\Services\Content\PageBlocks;
 use App\Services\Images\ImageUploads;
 use Illuminate\Http\UploadedFile;
@@ -137,18 +138,48 @@ class DraftPhotoTest extends EditorTestCase
         $this->assertFile($published);
     }
 
-    public function test_the_simple_form_keeps_files_a_draft_still_needs(): void
+    public function test_a_file_that_leaves_the_page_stays_while_another_draft_needs_it(): void
     {
-        $old = $this->uploadPhoto();
-        $block = $this->block(BlockType::TextImage, ['image_path' => $old]);
-        $config = $this->open();
-        $revision = $this->save($config['revision'], $config['blocks'])->json('revision');
+        $photo = $this->uploadPhoto();
+        $this->block(BlockType::TextImage, ['image_path' => $photo]);
+        $this->block(BlockType::TextImage, page: BlockPage::About);
+        $about = $this->open(BlockPage::About);
+        $blocks = $about['blocks'];
+        $blocks[0]['image'] = $this->image($photo);
+        $revision = $this->save($about['revision'], $blocks, BlockPage::About)->assertOk()->json('revision');
 
-        app(PageBlocks::class)->delete($block);
+        $this->change(function (array $blocks): array {
+            $blocks[0]['image'] = null;
 
-        $this->assertFile($old);
-        $this->discard($revision)->assertOk();
-        $this->assertFile($old, false);
+            return $blocks;
+        })->assertOk();
+
+        $this->assertFile($photo);
+        $this->discard($revision, BlockPage::About)->assertOk();
+        $this->assertFile($photo, false);
+    }
+
+    public function test_a_photo_of_a_new_item_is_published_and_goes_away_with_it(): void
+    {
+        $this->block(BlockType::Columns);
+        $path = $this->uploadPhoto();
+
+        $this->change(function (array $blocks) use ($path): array {
+            $blocks[0]['items'][] = $this->newItem(['title' => 'Nieuw', 'image' => $this->image($path)]);
+
+            return $blocks;
+        })->assertOk();
+
+        $this->assertSame($path, EventBlockItem::sole()->image_path);
+        $this->assertFile($path);
+
+        $this->change(function (array $blocks): array {
+            $blocks[0]['items'] = [];
+
+            return $blocks;
+        })->assertOk();
+
+        $this->assertFile($path, false);
     }
 
     public function test_deleting_an_edition_removes_the_uploads_of_its_drafts(): void

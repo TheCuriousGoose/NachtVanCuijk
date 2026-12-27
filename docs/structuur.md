@@ -24,7 +24,7 @@ Dezelfde namen komen terug in de controllers, de form requests, de views van het
 | Service | Doet |
 | --- | --- |
 | `Content/EventPage` | een publieke pagina opbouwen uit blokken |
-| `Content/PageBlocks` | blokken maken, kopieren, verplaatsen, verbergen en verwijderen |
+| `Content/PageBlocks` | de standaardblokken, de kopie voor een nieuwe editie en het opruimen van fotos |
 | `Content/PageDrafts`, `Content/DraftBlocks` | het concept van de visuele editor en de controle ervan |
 | `Content/EditorConfig` | wat de editor in de browser over een pagina moet weten |
 | `Editions/CurrentEdition` | welke editie geldt, zie hieronder |
