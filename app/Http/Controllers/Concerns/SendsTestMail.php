@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Panel\Mail;
+namespace App\Http\Controllers\Concerns;
 
 use App\Services\Mail\MailSettings;
 use Illuminate\Http\RedirectResponse;

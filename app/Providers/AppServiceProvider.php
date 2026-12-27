@@ -42,6 +42,19 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('unsubscribe', fn (Request $request) => Limit::perMinute(10)
             ->by($request->path().'|'.$request->query('signature')));
 
+        // The views that show names, addresses or links of the organisation.
+        View::composer([
+            'components.blocks.signup-form',
+            'components.layouts.public',
+            'components.mail.*',
+            'components.public.footer',
+            'components.public.nav',
+            'mail.*',
+            'pages.unsubscribe',
+            'panel.participants.messages.show',
+        ], fn (ViewContract $view) => $view->with('site', app(SiteSettings::class)));
+        View::composer(['components.public.footer', 'components.public.nav'], fn (ViewContract $view) => $view->with('menu', app(SiteMenu::class)));
+
         // The menu of the panel shows how many messages are waiting and which edition is being worked on.
         View::composer('components.panel.nav', fn (ViewContract $view) => $view->with([
             'unreadMessages' => rescue(fn () => ContactMessage::query()->unread()->count(), 0, report: false),

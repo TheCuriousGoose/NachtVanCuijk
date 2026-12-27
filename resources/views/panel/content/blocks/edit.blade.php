@@ -141,7 +141,7 @@
             @endif
 
             <datalist id="pages">
-                @foreach (\App\Enums\SitePage::paths() as $path)
+                @foreach (\App\Enums\BlockPage::linkPaths() as $path)
                     <option value="{{ $path }}"></option>
                 @endforeach
             </datalist>

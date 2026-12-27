@@ -41,7 +41,7 @@
             @php
                 $image = $block->image() ?? $block->items->first(fn ($item) => filled($item->image_path))?->image();
                 $isHero = $block->type === BlockType::Hero;
-                $isFixed = app(\App\Support\Content\FixedBlocks::class)->isFixed($block->type);
+                $isFixed = $fixed->isFixed($block->type);
                 $name = $block->type->label().': '.$summary($block);
                 $firstMovable = $loop->first || $blocks[$loop->index - 1]->type === BlockType::Hero;
             @endphp

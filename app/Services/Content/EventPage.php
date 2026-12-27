@@ -86,7 +86,7 @@ class EventPage
             return DefaultBlocks::for($page)->toBase();
         }
 
-        $query = $event->blocks()->with('items')->forPage($page)->ordered();
+        $query = $event->pageBlocks($page);
 
         if (! $page->needsContent()) {
             return $query->visible()->get()->toBase();

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Panel\Content\BlockController;
+use App\Http\Controllers\Panel\Content\MenuColumnController;
 use App\Http\Controllers\Panel\Content\MenuController;
 use App\Http\Controllers\Panel\Content\PageController;
 use App\Http\Controllers\Panel\Content\SponsorController;
@@ -88,9 +89,9 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         Route::post('links/{menuItem}/visibility', 'visibility')->name('visibility');
         Route::put('button', 'button')->name('button');
         Route::put('copyright', 'copyright')->name('copyright');
-        Route::post('columns', 'storeColumn')->name('columns.store');
-        Route::put('columns/{menuColumn}', 'updateColumn')->name('columns.update');
-        Route::delete('columns/{menuColumn}', 'destroyColumn')->name('columns.destroy');
+        Route::post('columns', [MenuColumnController::class, 'store'])->name('columns.store');
+        Route::put('columns/{menuColumn}', [MenuColumnController::class, 'update'])->name('columns.update');
+        Route::delete('columns/{menuColumn}', [MenuColumnController::class, 'destroy'])->name('columns.destroy');
     });
 
     Route::resource('klaslokalen', ClassroomController::class)

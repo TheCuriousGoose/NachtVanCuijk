@@ -3,8 +3,8 @@
 namespace Tests\Feature\Panel\Mail;
 
 use App\Mail\TestMail;
-use App\Models\Mailing;
 use App\Models\MailOptOut;
+use App\Services\Mail\SchedulerHeartbeat;
 use Illuminate\Support\Facades\Mail;
 use Tests\Feature\Panel\PanelTestCase;
 
@@ -28,7 +28,7 @@ class MailSettingsTest extends PanelTestCase
             'mail.mailers.smtp.password' => 'zeer-geheim',
             'mail.from.address' => 'info@example.org',
         ]);
-        Mailing::recordSchedulerHeartbeat();
+        SchedulerHeartbeat::record();
 
         $this->get(route('panel.settings.index'))
             ->assertOk()

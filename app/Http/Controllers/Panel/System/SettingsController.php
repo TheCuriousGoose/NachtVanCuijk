@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Panel\System;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\System\SettingsRequest;
-use App\Models\Mailing;
 use App\Models\User;
 use App\Services\Mail\MailSettings;
+use App\Services\Mail\SchedulerHeartbeat;
 use App\Services\Settings\SiteSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -19,7 +19,7 @@ class SettingsController extends Controller
         return view('panel.system.settings.index', [
             'users' => User::query()->orderBy('username')->get(),
             'mail' => MailSettings::summary(),
-            'schedulerRun' => Mailing::lastSchedulerRun(),
+            'schedulerRun' => SchedulerHeartbeat::lastRun(),
         ]);
     }
 

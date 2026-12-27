@@ -1,4 +1,3 @@
-@inject('site', 'App\Services\Settings\SiteSettings')
 <x-mail.layout :title="$site->organisationName().' - Nieuw bericht via de website'">
     <x-mail.card>
         <p style="margin:0 0 16px;">Er is een bericht binnengekomen via de contactpagina.</p>

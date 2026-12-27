@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BlockPage;
 use App\Services\Editions\CurrentEdition;
 use App\Services\Settings\SiteSettings;
 use Database\Factories\EventFactory;
@@ -107,6 +108,16 @@ class Event extends Model
     public function blocks(): HasMany
     {
         return $this->hasMany(EventBlock::class);
+    }
+
+    /**
+     * The published blocks of one page in order, hidden ones too, with their items.
+     *
+     * @return HasMany<EventBlock, $this>
+     */
+    public function pageBlocks(BlockPage $page): HasMany
+    {
+        return $this->blocks()->with('items')->forPage($page)->ordered();
     }
 
     /** For example "7:00". */

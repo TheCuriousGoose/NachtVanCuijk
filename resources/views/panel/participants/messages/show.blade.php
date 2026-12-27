@@ -22,7 +22,7 @@
 
         <div class="message__actions">
             {{-- Encoded: an address may contain ? or &, which would add fields to the new mail. --}}
-            <x-button :href="'mailto:'.str_replace('%40', '@', rawurlencode($contactMessage->email)).'?subject='.rawurlencode('Re: je bericht aan de '.app(\App\Services\Settings\SiteSettings::class)->organisationName())" variant="small"><x-icon name="reply" /> Beantwoorden</x-button>
+            <x-button :href="'mailto:'.str_replace('%40', '@', rawurlencode($contactMessage->email)).'?subject='.rawurlencode('Re: je bericht aan de '.$site->organisationName())" variant="small"><x-icon name="reply" /> Beantwoorden</x-button>
             <form method="POST" action="{{ route('panel.messages.unread', $contactMessage->id) }}">
                 @csrf
                 <x-button variant="secondary small"><x-icon name="inbox" /> Markeer als ongelezen</x-button>

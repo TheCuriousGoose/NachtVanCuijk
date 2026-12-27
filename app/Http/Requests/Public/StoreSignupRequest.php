@@ -6,6 +6,7 @@ use App\Models\Classroom;
 use App\Models\Event;
 use App\Rules\Recaptcha;
 use App\Services\Editions\CurrentEdition;
+use App\Services\Participants\Signups;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -13,8 +14,6 @@ use Illuminate\Validation\Rule;
 
 class StoreSignupRequest extends FormRequest
 {
-    public const ALREADY_SIGNED_UP = 'Dit e-mailadres is al ingeschreven voor deze editie.';
-
     /** No control characters: names end up in the plain text mail. */
     private const SINGLE_LINE = 'not_regex:/[\x00-\x1F\x7F]/';
 
@@ -32,15 +31,6 @@ class StoreSignupRequest extends FormRequest
             ?? throw new HttpResponseException(to_route('signup.create'));
     }
 
-    /** Whether this address already has a signup for the current edition. */
-    public function isSignedUp(string $email): bool
-    {
-        // lower() keeps sqlite in line with the case-insensitive production databases.
-        return $this->currentEvent()->signups()
-            ->whereRaw('lower(email) = ?', [mb_strtolower($email)])
-            ->exists();
-    }
-
     protected function prepareForValidation(): void
     {
         $this->currentEvent();
@@ -54,8 +44,8 @@ class StoreSignupRequest extends FormRequest
             'last_name' => ['bail', 'required', 'string', 'max:255', self::SINGLE_LINE],
             'student_number' => ['bail', 'required', 'string', 'max:50', self::SINGLE_LINE],
             'email' => ['bail', 'required', 'string', 'email', 'max:255', function (string $attribute, mixed $value, Closure $fail): void {
-                if ($this->isSignedUp($value)) {
-                    $fail(self::ALREADY_SIGNED_UP);
+                if ($this->container->make(Signups::class)->emailTaken($this->currentEvent(), $value)) {
+                    $fail(Signups::DUPLICATE_EMAIL);
                 }
             }],
             'visitor' => ['required', Rule::in(['0', '1'])],

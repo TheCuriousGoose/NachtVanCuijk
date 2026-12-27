@@ -9,6 +9,8 @@ use App\Models\Mailing;
 use App\Models\MailingRecipient;
 use App\Models\MailOptOut;
 use App\Models\Signup;
+use App\Services\Mail\Audience;
+use App\Services\Mail\MailingSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +35,7 @@ class MailingSendingTest extends TestCase
     {
         $mailing = $this->draftFor('a@example.com', 'b@example.com', 'c@example.com');
 
-        $this->assertSame(3, $mailing->start());
+        $this->assertSame(3, app(MailingSender::class)->start($mailing));
 
         $this->assertSame('sync', config('queue.default'));
         $this->assertSame(['mailings'], DB::table('jobs')->pluck('queue')->all());
@@ -57,9 +59,9 @@ class MailingSendingTest extends TestCase
         $mailing = $this->draftFor('a@example.com', 'b@example.com');
         $staleCopy = Mailing::find($mailing->id);
 
-        $this->assertSame(2, $mailing->start());
-        $this->assertSame(0, $mailing->start());
-        $this->assertSame(0, $staleCopy->start());
+        $this->assertSame(2, app(MailingSender::class)->start($mailing));
+        $this->assertSame(0, app(MailingSender::class)->start($mailing));
+        $this->assertSame(0, app(MailingSender::class)->start($staleCopy));
 
         $this->assertSame(2, MailingRecipient::count());
         Queue::assertPushed(SendMailing::class, 1);
@@ -71,7 +73,7 @@ class MailingSendingTest extends TestCase
         Queue::fake();
         $mailing = Mailing::factory()->create();
 
-        $this->assertSame(0, $mailing->start());
+        $this->assertSame(0, app(MailingSender::class)->start($mailing));
 
         $this->assertSame(MailingStatus::Draft, $mailing->status);
         Queue::assertNothingPushed();
@@ -81,7 +83,7 @@ class MailingSendingTest extends TestCase
     {
         Queue::fake();
         $mailing = $this->draftFor('a@example.com');
-        $mailing->start();
+        app(MailingSender::class)->start($mailing);
 
         $this->signup($this->previous, 'later@example.com');
         $this->send($mailing);
@@ -103,7 +105,7 @@ class MailingSendingTest extends TestCase
     {
         Queue::fake();
         $mailing = $this->draftFor('a@example.com', 'b@example.com', 'c@example.com');
-        $mailing->start();
+        app(MailingSender::class)->start($mailing);
         $second = false;
 
         Event::listen(MessageSending::class, function () use ($mailing, &$second): void {
@@ -124,7 +126,7 @@ class MailingSendingTest extends TestCase
     {
         Queue::fake();
         $mailing = $this->draftFor('a@example.com', 'b@example.com');
-        $mailing->start();
+        app(MailingSender::class)->start($mailing);
         // The worker died between claiming and sending.
         $mailing->recipients()->where('email', 'a@example.com')->sole()->claim();
 
@@ -143,7 +145,7 @@ class MailingSendingTest extends TestCase
         $this->assertStringContainsString('mogelijk wel aangekomen', $stuck->error);
         $this->assertSame(MailingStatus::Sent, $mailing->fresh()->status);
 
-        $this->assertSame(1, $mailing->retryFailed());
+        $this->assertSame(1, app(MailingSender::class)->retryFailed($mailing));
         $this->assertSame(MailingStatus::Sending, $mailing->status);
         $this->assertNull($mailing->finished_at);
         $this->send($mailing);
@@ -156,12 +158,12 @@ class MailingSendingTest extends TestCase
     {
         Queue::fake();
         $mailing = $this->draftFor('a@example.com', 'b@example.com', 'c@example.com');
-        $mailing->start();
+        app(MailingSender::class)->start($mailing);
         $pause = true;
 
         Event::listen(MessageSending::class, function () use ($mailing, &$pause): void {
             if ($pause) {
-                Mailing::find($mailing->id)->pause();
+                app(MailingSender::class)->pause(Mailing::find($mailing->id));
             }
         });
 
@@ -176,9 +178,9 @@ class MailingSendingTest extends TestCase
         $this->assertCount(1, $this->sentTo());
 
         $pause = false;
-        $this->assertFalse($mailing->pause());
-        $this->assertTrue($mailing->resume());
-        $this->assertFalse($mailing->resume());
+        $this->assertFalse(app(MailingSender::class)->pause($mailing));
+        $this->assertTrue(app(MailingSender::class)->resume($mailing));
+        $this->assertFalse(app(MailingSender::class)->resume($mailing));
         $this->send($mailing);
 
         $this->assertSame(['a@example.com', 'b@example.com', 'c@example.com'], $this->sentTo());
@@ -190,7 +192,7 @@ class MailingSendingTest extends TestCase
     {
         Queue::fake();
         $mailing = $this->draftFor('a@example.com', 'bad@example.com', 'c@example.com');
-        $mailing->start();
+        app(MailingSender::class)->start($mailing);
         $broken = true;
 
         Event::listen(MessageSending::class, function (MessageSending $sending) use (&$broken): void {
@@ -208,7 +210,7 @@ class MailingSendingTest extends TestCase
         $this->assertSame(MailingStatus::Sent, $mailing->fresh()->status);
 
         $broken = false;
-        $this->assertSame(1, $mailing->retryFailed());
+        $this->assertSame(1, app(MailingSender::class)->retryFailed($mailing));
         $this->send($mailing);
 
         $this->assertSame(['a@example.com', 'c@example.com', 'bad@example.com'], $this->sentTo());
@@ -219,11 +221,11 @@ class MailingSendingTest extends TestCase
     {
         Queue::fake();
         $mailing = $this->draftFor('a@example.com', 'b@example.com');
-        $mailing->start();
-        $mailing->pause();
+        app(MailingSender::class)->start($mailing);
+        app(MailingSender::class)->pause($mailing);
         $mailing->recipients()->first()->markFailed('test');
 
-        $this->assertSame(1, $mailing->retryFailed());
+        $this->assertSame(1, app(MailingSender::class)->retryFailed($mailing));
 
         $this->assertSame(MailingStatus::Paused, $mailing->status);
         Queue::assertPushed(SendMailing::class, 1);
@@ -233,9 +235,9 @@ class MailingSendingTest extends TestCase
     {
         $mailing = Mailing::factory()->create();
 
-        $this->assertFalse($mailing->pause());
-        $this->assertFalse($mailing->resume());
-        $this->assertSame(0, $mailing->retryFailed());
+        $this->assertFalse(app(MailingSender::class)->pause($mailing));
+        $this->assertFalse(app(MailingSender::class)->resume($mailing));
+        $this->assertSame(0, app(MailingSender::class)->retryFailed($mailing));
         $this->assertSame(MailingStatus::Draft, $mailing->status);
     }
 
@@ -243,7 +245,7 @@ class MailingSendingTest extends TestCase
     {
         Queue::fake();
         $mailing = $this->draftFor('a@example.com', 'b@example.com');
-        $mailing->start();
+        app(MailingSender::class)->start($mailing);
 
         MailOptOut::add('A@example.com');
         $this->send($mailing);
@@ -259,7 +261,7 @@ class MailingSendingTest extends TestCase
         Queue::fake();
         $this->freezeSecond();
         $mailing = $this->draftFor('a@example.com', 'b@example.com', 'c@example.com', 'd@example.com', 'e@example.com');
-        $mailing->start();
+        app(MailingSender::class)->start($mailing);
 
         $this->send($mailing);
         $this->send($mailing);
@@ -295,12 +297,12 @@ class MailingSendingTest extends TestCase
 
         $mailing = Mailing::factory()->create();
 
-        $this->assertSame(2200, $mailing->audienceCount());
-        $this->assertSame(2200, $mailing->start());
+        $this->assertSame(2200, app(Audience::class)->count($mailing));
+        $this->assertSame(2200, app(MailingSender::class)->start($mailing));
         $this->assertSame(2200, $mailing->recipients()->count());
 
         $mailing->recipients()->update(['status' => 'failed']);
-        $this->assertSame(2200, $mailing->retryFailed());
+        $this->assertSame(2200, app(MailingSender::class)->retryFailed($mailing));
     }
 
     public function test_deleting_the_edition_keeps_the_mailing_without_an_audience(): void
@@ -313,7 +315,7 @@ class MailingSendingTest extends TestCase
         $empty->delete();
 
         $this->assertNull($mailing->fresh()->event_id);
-        $this->assertSame(0, $mailing->fresh()->audienceCount());
+        $this->assertSame(0, app(Audience::class)->count($mailing->fresh()));
     }
 
     public function test_a_duplicate_is_a_new_draft(): void
@@ -321,7 +323,7 @@ class MailingSendingTest extends TestCase
         Queue::fake();
         $mailing = $this->draftFor('a@example.com');
         $mailing->update(['button_label' => 'Inschrijven', 'button_url' => 'https://nachtvancuijk.nl']);
-        $mailing->start();
+        app(MailingSender::class)->start($mailing);
 
         $copy = $mailing->duplicate();
 
@@ -333,7 +335,7 @@ class MailingSendingTest extends TestCase
 
     private function send(Mailing $mailing): void
     {
-        (new SendMailing($mailing->id))->handle();
+        app()->call([new SendMailing($mailing->id), 'handle']);
     }
 
     /** What the scheduler runs every minute. */

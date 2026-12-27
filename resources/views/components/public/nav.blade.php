@@ -1,11 +1,9 @@
 @props(['overlay' => false])
-@inject('menu', 'App\Services\Settings\SiteMenu')
-@inject('settings', 'App\Services\Settings\SiteSettings')
 @php
     // Single source for the desktop and the small screen menu; changed in the panel under Menu en footer.
     $links = $menu->header();
     $button = $menu->button();
-    $name = $settings->chosen('organisation_name') ?? 'Nacht Van Cuijk';
+    $name = $site->chosen('organisation_name') ?? 'Nacht Van Cuijk';
 @endphp
 <header {{ $attributes->class(['public-nav', 'public-nav--overlay' => $overlay]) }}>
     <div class="public-nav__inner">

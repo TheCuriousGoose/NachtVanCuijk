@@ -1,16 +1,14 @@
 @props(['event' => null])
-@inject('menu', 'App\Services\Settings\SiteMenu')
-@inject('settings', 'App\Services\Settings\SiteSettings')
 @php
     // The footer shows where the given edition is, else the one on the website.
     $event ??= $activeEdition;
-    $locationName = $event?->location_label ?? $settings->locationName();
-    $locationAddress = $event?->address_label ?? $settings->locationAddress();
+    $locationName = $event?->location_label ?? $site->locationName();
+    $locationAddress = $event?->address_label ?? $site->locationAddress();
 @endphp
 <footer {{ $attributes->class(['public-footer']) }}>
     <div class="public-footer__inner">
         <div class="public-footer__brand">
-            <img class="public-footer__logo" src="{{ asset('images/home/logo.png') }}" width="720" height="208" loading="lazy" alt="{{ $settings->organisationName() }}">
+            <img class="public-footer__logo" src="{{ asset('images/home/logo.png') }}" width="720" height="208" loading="lazy" alt="{{ $site->organisationName() }}">
             <address class="public-footer__address">{{ $locationName }}<br>{{ $locationAddress }}</address>
         </div>
         @foreach ($menu->footer() as $column)
@@ -26,7 +24,7 @@
             </div>
         @endforeach
     </div>
-    @if (filled($settings->get('footer_copyright')))
-        <p class="public-footer__copyright">{{ $settings->get('footer_copyright') }}</p>
+    @if (filled($site->get('footer_copyright')))
+        <p class="public-footer__copyright">{{ $site->get('footer_copyright') }}</p>
     @endif
 </footer>

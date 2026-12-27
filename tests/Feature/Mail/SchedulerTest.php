@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Mail;
 
-use App\Models\Mailing;
+use App\Services\Mail\SchedulerHeartbeat;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel;
@@ -12,17 +12,17 @@ class SchedulerTest extends TestCase
 {
     public function test_the_heartbeat_tells_whether_the_scheduler_runs(): void
     {
-        $this->assertFalse(Mailing::schedulerRanRecently());
-        $this->assertNull(Mailing::lastSchedulerRun());
+        $this->assertFalse(SchedulerHeartbeat::ranRecently());
+        $this->assertNull(SchedulerHeartbeat::lastRun());
 
         $this->scheduled('mail-scheduler-heartbeat')->run($this->app);
 
-        $this->assertTrue(Mailing::schedulerRanRecently());
-        $this->assertNotNull(Mailing::lastSchedulerRun());
+        $this->assertTrue(SchedulerHeartbeat::ranRecently());
+        $this->assertNotNull(SchedulerHeartbeat::lastRun());
 
         $this->travel(6)->minutes();
 
-        $this->assertFalse(Mailing::schedulerRanRecently());
+        $this->assertFalse(SchedulerHeartbeat::ranRecently());
     }
 
     public function test_a_queue_worker_is_started_every_minute_without_overlapping(): void

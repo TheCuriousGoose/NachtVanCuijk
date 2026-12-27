@@ -48,6 +48,19 @@ class SignupFilterRequest extends FormRequest
         return array_filter($validated['return'] ?? [], fn ($value) => $value !== null && $value !== '');
     }
 
+    /**
+     * The list state a form sends back, including the edition a new signup goes to.
+     *
+     * @return array<string, string|int>
+     */
+    public static function returnFilters(Request $request, ?Event $edition): array
+    {
+        return array_filter(
+            self::listFilters($request) + ['event' => $edition?->getKey()],
+            fn ($value) => $value !== null && $value !== '',
+        );
+    }
+
     /** The edition the request points at, else the one the organiser works in. */
     public static function editionOf(Request $request): ?Event
     {

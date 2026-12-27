@@ -8,6 +8,7 @@ use App\Mail\MailingMail;
 use App\Models\Mailing;
 use App\Models\MailingRecipient;
 use App\Models\MailOptOut;
+use App\Services\Mail\MailingSender;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -46,7 +47,7 @@ class SendMailing implements ShouldQueue
         $this->onConnection('database')->onQueue('mailings');
     }
 
-    public function handle(): void
+    public function handle(MailingSender $sender): void
     {
         $mailing = Mailing::query()->find($this->mailingId);
 
@@ -54,7 +55,7 @@ class SendMailing implements ShouldQueue
             return;
         }
 
-        $mailing->failStaleClaims();
+        $sender->failStaleClaims($mailing);
 
         $perMinute = max(1, (int) config('mail.mailings.per_minute', 30));
         $deadline = now()->getTimestamp() + self::TIME_BUDGET;
@@ -70,7 +71,7 @@ class SendMailing implements ShouldQueue
             }
         }
 
-        $this->continueOrFinish($mailing, $perMinute);
+        $this->continueOrFinish($sender, $mailing, $perMinute);
     }
 
     /** @return bool false when the mailing was paused and nothing more may be sent */
@@ -110,12 +111,12 @@ class SendMailing implements ShouldQueue
         return true;
     }
 
-    private function continueOrFinish(Mailing $mailing, int $perMinute): void
+    private function continueOrFinish(MailingSender $sender, Mailing $mailing, int $perMinute): void
     {
         $pending = $mailing->recipients()->where('status', MailingRecipientStatus::Pending);
 
         if (! $pending->clone()->exists()) {
-            $mailing->finishWhenDone();
+            $sender->finishWhenDone($mailing);
 
             return;
         }

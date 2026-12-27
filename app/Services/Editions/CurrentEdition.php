@@ -5,6 +5,7 @@ namespace App\Services\Editions;
 use App\Models\Event;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
 /**
  * The one place that decides which edition is meant. The editions are read once per request or queued
@@ -43,6 +44,12 @@ class CurrentEdition
     public function all(): Collection
     {
         return $this->editions ??= Event::query()->latestFirst()->get();
+    }
+
+    /** @return SupportCollection<int, string> Every edition for a select, newest first. */
+    public function options(): SupportCollection
+    {
+        return $this->all()->toBase()->mapWithKeys(fn (Event $event) => [$event->getKey() => $event->select_label]);
     }
 
     /** After an edition was activated, saved or deleted. */

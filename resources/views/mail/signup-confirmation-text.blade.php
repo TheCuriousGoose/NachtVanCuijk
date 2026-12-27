@@ -1,5 +1,4 @@
 {{-- Plain text is not HTML: escaping would show "van &#039;t Hof". Names cannot contain line breaks. --}}
-@inject('site', 'App\Services\Settings\SiteSettings')
 <x-mail.text>
 Beste, {!! $name !!}
 

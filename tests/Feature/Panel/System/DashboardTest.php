@@ -5,8 +5,8 @@ namespace Tests\Feature\Panel\System;
 use App\Models\Classroom;
 use App\Models\CompetitionGame;
 use App\Models\Event;
-use App\Models\Mailing;
 use App\Models\Signup;
+use App\Services\Mail\SchedulerHeartbeat;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Panel\PanelTestCase;
@@ -260,7 +260,7 @@ class DashboardTest extends PanelTestCase
             ->assertSee('De planner loopt niet');
 
         config(['mail.default' => 'smtp']);
-        Mailing::recordSchedulerHeartbeat();
+        SchedulerHeartbeat::record();
 
         $this->get(route('panel.home'))
             ->assertDontSee('E-mail wordt niet echt verstuurd')

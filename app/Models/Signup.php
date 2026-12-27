@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Mail\SignupConfirmation;
 use Database\Factories\SignupFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -78,6 +80,55 @@ class Signup extends Model
     protected function fullName(): Attribute
     {
         return Attribute::get(fn () => trim("{$this->first_name} {$this->last_name}"));
+    }
+
+    /**
+     * The filters of the signup list, as validated by SignupFilterRequest.
+     *
+     * @param  Builder<Signup>  $query
+     * @param  array<string, mixed>  $filters
+     */
+    #[Scope]
+    protected function matching(Builder $query, array $filters): void
+    {
+        $flags = [
+            'visitor' => 'is_visitor',
+            'present' => 'is_present',
+            'snack_car' => 'wants_snack_car',
+            'snack_car_paid' => 'has_paid_snack_car',
+        ];
+
+        foreach ($flags as $filter => $column) {
+            if (isset($filters[$filter])) {
+                $query->where($column, (int) $filters[$filter]);
+            }
+        }
+
+        match ($filters['confirmation'] ?? null) {
+            'failed' => $query->whereNotNull('confirmation_failed_at'),
+            'sent' => $query->whereNotNull('confirmation_sent_at')->whereNull('confirmation_failed_at'),
+            'none' => $query->whereNull('confirmation_sent_at')->whereNull('confirmation_failed_at'),
+            default => null,
+        };
+
+        if (isset($filters['classroom_id'])) {
+            $query->where('classroom_id', (int) $filters['classroom_id']);
+        }
+
+        $search = trim((string) ($filters['search'] ?? ''));
+
+        if ($search === '') {
+            return;
+        }
+
+        // "!" as escape character works the same on sqlsrv, mysql and sqlite with an explicit ESCAPE clause.
+        $pattern = '%'.str_replace(['!', '%', '_', '['], ['!!', '!%', '!_', '!['], $search).'%';
+
+        $query->where(function (Builder $match) use ($pattern): void {
+            $match->whereRaw("first_name LIKE ? ESCAPE '!'", [$pattern])
+                ->orWhereRaw("last_name LIKE ? ESCAPE '!'", [$pattern])
+                ->orWhereRaw("email LIKE ? ESCAPE '!'", [$pattern]);
+        });
     }
 
     /** @return array<string, string> */

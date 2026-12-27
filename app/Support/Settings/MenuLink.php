@@ -2,7 +2,7 @@
 
 namespace App\Support\Settings;
 
-use App\Enums\SitePage;
+use App\Enums\BlockPage;
 use App\Rules\SafeLink;
 use App\Support\Content\EditionText;
 use Illuminate\Http\Request;
@@ -21,14 +21,14 @@ final readonly class MenuLink
     private function __construct(
         public string $url,
         public bool $external,
-        private ?SitePage $page = null,
+        private ?BlockPage $page = null,
     ) {}
 
     /** Null when the link leads nowhere: the site leaves it out then, and the panel says why. */
     public static function resolve(string $link): ?self
     {
         if (str_starts_with($link, 'page:')) {
-            $page = SitePage::tryFrom(substr($link, 5));
+            $page = BlockPage::fromLink(substr($link, 5));
 
             return $page !== null && Route::has($page->route()) ? new self(route($page->route()), false, $page) : null;
         }
@@ -61,12 +61,12 @@ final readonly class MenuLink
 
     public function isHome(): bool
     {
-        return $this->page === SitePage::Home;
+        return $this->page === BlockPage::Home;
     }
 
     public function isTerms(): bool
     {
-        return $this->page === SitePage::Terms;
+        return $this->page === BlockPage::Terms;
     }
 
     /** Why a stored link is left out, in words for the panel; null when it works. */
@@ -85,7 +85,7 @@ final readonly class MenuLink
     public static function describe(string $link): string
     {
         if (str_starts_with($link, 'page:')) {
-            return SitePage::tryFrom(substr($link, 5))?->label() ?? substr($link, 5);
+            return BlockPage::fromLink(substr($link, 5))?->label() ?? substr($link, 5);
         }
 
         return isset(self::FROM_SETTINGS[$link]) ? self::FROM_SETTINGS[$link].' (uit Instellingen)' : $link;
@@ -96,7 +96,7 @@ final readonly class MenuLink
     {
         $pages = [];
 
-        foreach (SitePage::cases() as $page) {
+        foreach (BlockPage::linkable() as $page) {
             $pages['page:'.$page->value] = $page->label();
         }
 

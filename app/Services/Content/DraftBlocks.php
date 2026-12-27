@@ -29,12 +29,6 @@ class DraftBlocks
 
     public function __construct(private FixedBlocks $fixed) {}
 
-    /** @return Collection<int, EventBlock> every published block of the page, hidden ones too, with items */
-    public function live(Event $event, BlockPage $page): Collection
-    {
-        return $event->blocks()->with('items')->forPage($page)->ordered()->get();
-    }
-
     /**
      * @param  iterable<EventBlock>  $blocks  saved blocks
      * @return list<array<string, mixed>>

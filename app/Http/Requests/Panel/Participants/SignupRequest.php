@@ -5,6 +5,7 @@ namespace App\Http\Requests\Panel\Participants;
 use App\Models\Classroom;
 use App\Models\Event;
 use App\Models\Signup;
+use App\Services\Participants\Signups;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -12,8 +13,6 @@ use Illuminate\Validation\Rule;
 /** The signup form for adding and editing by hand. The edition is the one of the list (new) or of the signup (edit). */
 class SignupRequest extends FormRequest
 {
-    public const DUPLICATE_EMAIL = 'Dit e-mailadres is al ingeschreven voor deze editie.';
-
     /** No control characters: names end up in plain text lists and mails. */
     private const SINGLE_LINE = 'not_regex:/[\x00-\x1F\x7F]/';
 
@@ -68,7 +67,7 @@ class SignupRequest extends FormRequest
                         ->exists();
 
                     if ($taken) {
-                        $fail(self::DUPLICATE_EMAIL);
+                        $fail(Signups::DUPLICATE_EMAIL);
                     }
                 },
             ],

@@ -73,17 +73,7 @@
     </form>
 
     <h2 class="settings__heading">Testmail</h2>
-    <p class="settings__fixed">Controleer na het opslaan hoe een mail eruitziet en of versturen werkt.</p>
-
-    <x-panel.mail-warnings />
-
-    <form class="panel-toolbar" method="POST" action="{{ route('panel.mail.test') }}">
-        @csrf
-        <x-form.field name="email" label="Stuur een testmail naar" required class="settings__test">
-            <x-form.input type="email" autocomplete="email" />
-        </x-form.field>
-        <x-button variant="secondary"><x-icon name="send" /> Testmail versturen</x-button>
-    </form>
+    <p class="settings__fixed">Controleer na het opslaan of versturen werkt: <a href="{{ route('panel.settings.index') }}">stuur een testmail bij E-mail</a>.</p>
 
     <h2 class="settings__heading">Wachtwoorden en sleutels</h2>
     <p class="settings__fixed">Deze staan in het bestand .env op de server en worden hier nooit getoond.</p>

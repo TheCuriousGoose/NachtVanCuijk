@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Models\Concerns\HasUploadedImage;
 use Database\Factories\CompetitionGameFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -36,6 +38,20 @@ class CompetitionGame extends Model
     public function events(): BelongsToMany
     {
         return $this->belongsToMany(Event::class)->withTimestamps();
+    }
+
+    /**
+     * The games of an edition: those it offers, and those with entries in it although it no longer
+     * offers them.
+     *
+     * @param  Builder<CompetitionGame>  $query
+     */
+    #[Scope]
+    protected function ofEdition(Builder $query, Event $edition): void
+    {
+        $query->where(fn (Builder $game) => $game
+            ->whereHas('events', fn (Builder $events) => $events->where('events.id', $edition->getKey()))
+            ->orWhereHas('signups', fn (Builder $signups) => $signups->where('signups.event_id', $edition->getKey())));
     }
 
     /** @return BelongsToMany<Signup, $this> */

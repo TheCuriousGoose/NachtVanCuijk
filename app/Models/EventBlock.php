@@ -49,6 +49,12 @@ class EventBlock extends Model
         return PageImage::for($this->image_path, $this->image_alt, $this->image_focus);
     }
 
+    /** @return list<string> the photo files of the block and its items */
+    public function imagePaths(): array
+    {
+        return array_values(array_filter([$this->image_path, ...$this->items->pluck('image_path')->all()]));
+    }
+
     /** @param  Builder<EventBlock>  $query */
     #[Scope]
     protected function visible(Builder $query): void

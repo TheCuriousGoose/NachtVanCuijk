@@ -1,4 +1,3 @@
-@inject('site', 'App\Services\Settings\SiteSettings')
 <x-mail.text>
 {!! $bodyText !!}
 @if ($buttonUrl !== null)

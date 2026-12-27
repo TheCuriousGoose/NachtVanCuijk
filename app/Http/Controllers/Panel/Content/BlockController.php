@@ -9,7 +9,6 @@ use App\Models\Event;
 use App\Models\EventBlock;
 use App\Services\Content\PageBlocks;
 use App\Services\Content\PageDrafts;
-use App\Support\Content\FixedBlocks;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -49,19 +48,13 @@ class BlockController extends Controller
         return $this->toPage($event, $block);
     }
 
-    public function visibility(Request $request, FixedBlocks $fixed, Event $event, EventBlock $block): RedirectResponse
+    public function visibility(Request $request, PageBlocks $pages, Event $event, EventBlock $block): RedirectResponse
     {
         $data = $request->validate(['visible' => ['required', 'boolean']]);
 
-        if ($block->type === BlockType::Hero) {
-            return $this->toPage($event, $block)->with('error', 'De openingsfoto blijft altijd zichtbaar.');
+        if (($refusal = $pages->setVisible($block, (bool) $data['visible'])) !== null) {
+            return $this->toPage($event, $block)->with('error', $refusal);
         }
-
-        if ($fixed->isFixed($block->type) && ! $data['visible']) {
-            return $this->toPage($event, $block)->with('error', 'Dit blok hoort vast bij deze pagina en blijft zichtbaar.');
-        }
-
-        $block->update(['is_visible' => (bool) $data['visible']]);
 
         return $this->toPage($event, $block)->with('success', $block->is_visible
             ? "Het blok \"{$block->type->label()}\" is weer zichtbaar."

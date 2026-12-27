@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** The public pages an organiser can build from blocks. */
+/** The public pages an organiser builds from blocks: the one list behind the website and its menus. */
 enum BlockPage: string
 {
     case Home = 'home';
@@ -36,6 +36,55 @@ enum BlockPage: string
             self::Confirmation => 'Bedankt',
             default => $this->label(),
         };
+    }
+
+    /** The route that shows the page. */
+    public function route(): string
+    {
+        return match ($this) {
+            self::Signup => 'signup.create',
+            self::Confirmation => 'signup.confirmation',
+            self::Competitions => 'competitions.create',
+            default => $this->value,
+        };
+    }
+
+    /** The routes on which this page counts as the current one, its sub pages included. */
+    public function activeRoutes(): string
+    {
+        return match ($this) {
+            self::Signup => 'signup.*',
+            self::Competitions => 'competitions.*',
+            default => $this->route(),
+        };
+    }
+
+    /**
+     * The pages to link to, in the order they are offered. The confirmation is not one: it only
+     * follows a signup.
+     *
+     * @return list<self>
+     */
+    public static function linkable(): array
+    {
+        return [self::Home, self::About, self::Signup, self::Competitions, self::Charity, self::Contact, self::Terms];
+    }
+
+    /** The page a menu link "page:<name>" stands for. */
+    public static function fromLink(string $name): ?self
+    {
+        $page = self::tryFrom($name);
+
+        return in_array($page, self::linkable(), true) ? $page : null;
+    }
+
+    /** @return list<string> the paths to suggest where an organiser types a link; home is just "/" */
+    public static function linkPaths(): array
+    {
+        return array_values(array_map(
+            fn (self $page) => route($page->route(), absolute: false),
+            array_filter(self::linkable(), fn (self $page) => $page !== self::Home),
+        ));
     }
 
     /**

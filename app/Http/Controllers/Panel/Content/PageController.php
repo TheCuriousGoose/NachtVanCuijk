@@ -10,6 +10,7 @@ use App\Services\Content\EventPage;
 use App\Services\Content\PageBlocks;
 use App\Services\Content\PageDrafts;
 use App\Services\Editions\CurrentEdition;
+use App\Support\Content\FixedBlocks;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -25,7 +26,7 @@ class PageController extends Controller
         return to_route('panel.pages.index', $editions->forPanel());
     }
 
-    public function index(PageBlocks $pages, PageDrafts $drafts, Event $event, BlockPage $page = BlockPage::Home): View
+    public function index(PageBlocks $pages, PageDrafts $drafts, FixedBlocks $fixed, Event $event, BlockPage $page = BlockPage::Home): View
     {
         $pages->ensure($event, $page);
 
@@ -33,7 +34,8 @@ class PageController extends Controller
             'event' => $event,
             'page' => $page,
             'hasDraft' => $drafts->hasDraft($event, $page),
-            'blocks' => $event->blocks()->with('items')->forPage($page)->ordered()->get(),
+            'blocks' => $event->pageBlocks($page)->get(),
+            'fixed' => $fixed,
             'types' => array_filter(BlockType::cases(), fn (BlockType $type) => $pages->canAdd($event, $page, $type)),
         ]);
     }

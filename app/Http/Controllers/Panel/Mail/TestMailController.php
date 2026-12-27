@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Panel\Mail;
 
+use App\Http\Controllers\Concerns\SendsTestMail;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\Mail\TestMailRequest;
 use App\Mail\TestMail;

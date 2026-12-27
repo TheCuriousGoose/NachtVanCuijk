@@ -5,6 +5,7 @@ namespace Tests\Feature\Mail;
 use App\Enums\MailingAudience;
 use App\Models\Mailing;
 use App\Models\MailOptOut;
+use App\Services\Mail\Audience;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -30,9 +31,9 @@ class AudienceTest extends TestCase
 
         $this->assertSame(
             [['email' => 'jan@example.com', 'first_name' => 'Jan'], ['email' => 'kim@example.com', 'first_name' => 'Kim']],
-            $mailing->audienceRecipients()->all(),
+            app(Audience::class)->recipients($mailing)->all(),
         );
-        $this->assertSame(2, $mailing->audienceCount());
+        $this->assertSame(2, app(Audience::class)->count($mailing));
     }
 
     public function test_previous_leaves_out_who_already_signed_up_for_the_current_edition(): void
@@ -107,13 +108,13 @@ class AudienceTest extends TestCase
             $mailing = Mailing::factory()->make(['audience' => $audience]);
 
             $this->assertSame(['jan@example.com'], $this->emails($mailing));
-            $this->assertSame(1, $mailing->audienceCount());
+            $this->assertSame(1, app(Audience::class)->count($mailing));
         }
     }
 
     /** @return list<string> */
     private function emails(Mailing $mailing): array
     {
-        return $mailing->audienceRecipients()->pluck('email')->sort()->values()->all();
+        return app(Audience::class)->recipients($mailing)->pluck('email')->sort()->values()->all();
     }
 }

@@ -4,27 +4,30 @@ namespace App\Http\Controllers\Panel\Mail;
 
 use App\Enums\MailingAudience;
 use App\Enums\MailingRecipientStatus;
+use App\Http\Controllers\Concerns\SendsTestMail;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\Mail\MailingRequest;
 use App\Http\Requests\Panel\Mail\TestMailRequest;
 use App\Mail\MailingMail;
-use App\Models\Event;
 use App\Models\Mailing;
 use App\Models\MailOptOut;
-use Closure;
+use App\Services\Editions\CurrentEdition;
+use App\Services\Mail\Audience;
+use App\Services\Mail\MailingSender;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /** Writing mailings and following how they went. Sending is in MailingDeliveryController. */
 class MailingController extends Controller
 {
-    use DescribesAudience, SendsTestMail;
+    use SendsTestMail;
 
     private const PER_PAGE = 25;
 
     private const NOT_A_DRAFT = 'Alleen een concept kan worden gewijzigd of verwijderd. Maak een kopie om de tekst opnieuw te gebruiken.';
+
+    public function __construct(private readonly Audience $audience, private readonly MailingSender $sender) {}
 
     public function index(): View
     {
@@ -56,10 +59,10 @@ class MailingController extends Controller
 
     public function show(Mailing $mailing): View
     {
-        $data = ['mailing' => $mailing, 'audience' => $this->describeAudience($mailing)];
+        $data = ['mailing' => $mailing, 'audience' => $this->audience->describe($mailing)];
 
         if ($mailing->isDraft()) {
-            $data['count'] = $mailing->audienceCount();
+            $data['count'] = $this->audience->count($mailing);
         } else {
             $data['counts'] = $mailing->recipientCounts();
             $data['failed'] = $mailing->recipients()
@@ -79,7 +82,7 @@ class MailingController extends Controller
 
     public function update(MailingRequest $request, Mailing $mailing): RedirectResponse
     {
-        if (! $this->whileDraft($mailing, fn (Mailing $draft) => $draft->update($request->mailing()))) {
+        if (! $this->sender->whileDraft($mailing, fn (Mailing $draft) => $draft->update($request->mailing()))) {
             return $this->refuse($mailing);
         }
 
@@ -88,7 +91,7 @@ class MailingController extends Controller
 
     public function destroy(Mailing $mailing): RedirectResponse
     {
-        if (! $this->whileDraft($mailing, fn (Mailing $draft) => $draft->delete())) {
+        if (! $this->sender->whileDraft($mailing, fn (Mailing $draft) => $draft->delete())) {
             return $this->refuse($mailing);
         }
 
@@ -111,29 +114,8 @@ class MailingController extends Controller
         return view('panel.mail.mailings.form', [
             'mailing' => $mailing,
             'audiences' => collect(MailingAudience::cases())->mapWithKeys(fn (MailingAudience $audience) => [$audience->value => $audience->label()]),
-            'editions' => Event::query()->latestFirst()->get()->mapWithKeys(fn (Event $event) => [$event->getKey() => $event->select_label]),
+            'editions' => app(CurrentEdition::class)->options(),
         ]);
-    }
-
-    /**
-     * Runs the change with the row locked, so that it cannot cross a start of the mailing.
-     *
-     * @param  Closure(Mailing): mixed  $change
-     * @return bool false when the mailing is no longer a draft
-     */
-    private function whileDraft(Mailing $mailing, Closure $change): bool
-    {
-        return DB::transaction(function () use ($mailing, $change): bool {
-            $current = Mailing::query()->lockForUpdate()->find($mailing->getKey());
-
-            if (! $current?->isDraft()) {
-                return false;
-            }
-
-            $change($current);
-
-            return true;
-        });
     }
 
     private function refuse(Mailing $mailing): RedirectResponse

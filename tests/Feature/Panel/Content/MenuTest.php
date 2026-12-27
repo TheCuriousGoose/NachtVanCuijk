@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Panel\Content;
 
-use App\Enums\SitePage;
+use App\Enums\BlockPage;
 use App\Models\Event;
 use App\Models\MenuColumn;
 use App\Models\MenuItem;
@@ -263,9 +263,9 @@ class MenuTest extends PanelTestCase
 
     public function test_one_list_of_pages_for_menus_and_link_suggestions(): void
     {
-        $this->assertSame(['/over-ons', '/inschrijven', '/competities', '/make-a-wish', '/contact', '/algemene-voorwaarden'], SitePage::paths());
+        $this->assertSame(['/over-ons', '/inschrijven', '/competities', '/make-a-wish', '/contact', '/algemene-voorwaarden'], BlockPage::linkPaths());
 
-        foreach (SitePage::cases() as $page) {
+        foreach (BlockPage::linkable() as $page) {
             $this->assertNotNull(MenuLink::resolve('page:'.$page->value), $page->value);
         }
     }

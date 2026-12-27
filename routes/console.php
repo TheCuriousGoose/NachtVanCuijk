@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Mailing;
+use App\Services\Mail\SchedulerHeartbeat;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -12,7 +12,7 @@ Artisan::command('inspire', function () {
 // The server only has to run `schedule:run` every minute (see docs/mail.md).
 
 // First, so that the panel can tell whether the scheduler runs at all.
-Schedule::call(fn () => Mailing::recordSchedulerHeartbeat())
+Schedule::call(fn () => SchedulerHeartbeat::record())
     ->name('mail-scheduler-heartbeat')
     ->everyMinute();
 

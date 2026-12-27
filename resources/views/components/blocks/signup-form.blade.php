@@ -7,7 +7,7 @@
     $inert = $editor->on || $preview;
     $classrooms = $data['classrooms'] ?? collect();
     $title = \App\Support\Content\EditionText::plain($block->title, $event);
-    $discord = app(\App\Services\Settings\SiteSettings::class)->link('discord');
+    $discord = $site->link('discord');
 @endphp
 <section{{ $editor->block($block) }} class="public-section public-section--page">
     <div class="public-section__inner public-section__inner--form">
@@ -60,7 +60,7 @@
                     <legend class="signup__legend">Deelname</legend>
                     <div class="signup__fields">
                         <x-form.field name="visitor" label="Bezoeker" required>
-                            <x-form.select data-visitor-select :options="['1' => 'Ik kom alleen even kijken', '0' => 'Ik doe mee aan '.(app(\App\Services\Settings\SiteSettings::class)->chosen('organisation_name') ?? 'Nacht Van Cuijk')]" />
+                            <x-form.select data-visitor-select :options="['1' => 'Ik kom alleen even kijken', '0' => 'Ik doe mee aan '.($site->chosen('organisation_name') ?? 'Nacht Van Cuijk')]" />
                         </x-form.field>
                         <x-form.field name="snack_car" :label="'Frietkar (€ '.number_format((float) $event->snack_car_price, 2, ',', '.').')'" required>
                             <x-form.select :options="['1' => 'Ja', '0' => 'Nee']" />

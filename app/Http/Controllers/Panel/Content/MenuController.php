@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Panel\Content;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\Content\MenuButtonRequest;
-use App\Http\Requests\Panel\Content\MenuColumnRequest;
 use App\Http\Requests\Panel\Content\MenuItemRequest;
 use App\Models\MenuColumn;
 use App\Models\MenuItem;
@@ -103,27 +102,6 @@ class MenuController extends Controller
         $this->settings->save(['footer_copyright' => (string) ($data['copyright'] ?? '')]);
 
         return $this->back('De tekst onderaan is opgeslagen.');
-    }
-
-    public function storeColumn(): RedirectResponse
-    {
-        return $this->menu->addColumn(null) === null
-            ? $this->back('Er passen geen kolommen meer bij.', 'error')
-            : $this->back('De kolom is toegevoegd. Zet er een link in, anders is er niets te zien.');
-    }
-
-    public function updateColumn(MenuColumnRequest $request, MenuColumn $menuColumn): RedirectResponse
-    {
-        $this->menu->renameColumn($menuColumn, $request->validated('heading'));
-
-        return $this->back('De kop is opgeslagen.');
-    }
-
-    public function destroyColumn(MenuColumn $menuColumn): RedirectResponse
-    {
-        $this->menu->deleteColumn($menuColumn);
-
-        return $this->back('De kolom is verwijderd.');
     }
 
     private function back(?string $message = null, string $type = 'success'): RedirectResponse

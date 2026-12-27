@@ -152,7 +152,7 @@ class PageBlocks
             $this->locked($block->event, function () use ($block, $attributes, $rows, $move): void {
                 // Read again: a retry after a deadlock must not think it has saved already.
                 $current = EventBlock::query()->with('items')->findOrFail($block->getKey());
-                $before = $this->imagesOf($current);
+                $before = $current->imagePaths();
                 $current->update($attributes);
                 $this->saveItems($current, $rows, $move);
                 $this->release($before);
@@ -192,6 +192,26 @@ class PageBlocks
         });
     }
 
+    /**
+     * Shows or hides a block.
+     *
+     * @return string|null why it cannot be hidden
+     */
+    public function setVisible(EventBlock $block, bool $visible): ?string
+    {
+        if ($block->type === BlockType::Hero) {
+            return 'De openingsfoto blijft altijd zichtbaar.';
+        }
+
+        if (! $visible && $this->fixed->isFixed($block->type)) {
+            return 'Dit blok hoort vast bij deze pagina en blijft zichtbaar.';
+        }
+
+        $block->update(['is_visible' => $visible]);
+
+        return null;
+    }
+
     /** @return EventBlock|null a copy right under the block, or null when there can be only one */
     public function duplicate(EventBlock $block): ?EventBlock
     {
@@ -228,7 +248,7 @@ class PageBlocks
                 return;
             }
 
-            $images = $this->imagesOf($current);
+            $images = $current->imagePaths();
             $current->delete();
             $this->renumber($event, $block->page);
             $this->release($images);
@@ -241,7 +261,7 @@ class PageBlocks
     public function imagesOfEvent(Event $event): array
     {
         return $event->blocks()->with('items')->get()
-            ->flatMap(fn (EventBlock $block) => $this->imagesOf($block))
+            ->flatMap(fn (EventBlock $block) => $block->imagePaths())
             ->merge(EventPageDraft::imagesOfEvent($event))
             ->unique()->values()->all();
     }
@@ -331,12 +351,6 @@ class PageBlocks
                 $item->update(['position' => $index + 1]);
             }
         }
-    }
-
-    /** @return list<string> */
-    private function imagesOf(EventBlock $block): array
-    {
-        return array_values(array_filter([$block->image_path, ...$block->items->pluck('image_path')->all()]));
     }
 
     private function saveCopy(EventBlock $block, Event $event): EventBlock

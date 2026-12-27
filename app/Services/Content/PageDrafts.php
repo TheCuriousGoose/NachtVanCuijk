@@ -47,7 +47,7 @@ class PageDrafts
         $this->pages->ensure($event, $page);
 
         return $this->pages->locked($event, function () use ($event, $page): array {
-            $live = $this->blocks->live($event, $page);
+            $live = $event->pageBlocks($page)->get();
             $base = $this->blocks->fingerprint($live);
             $draft = $this->findForWriting($event, $page);
 
@@ -76,7 +76,7 @@ class PageDrafts
     public function save(Event $event, BlockPage $page, int $revision, array $input, ?int $userId): EventPageDraft
     {
         return $this->pages->locked($event, function () use ($event, $page, $revision, $input, $userId): EventPageDraft {
-            $live = $this->blocks->live($event, $page);
+            $live = $event->pageBlocks($page)->get();
             $base = $this->blocks->fingerprint($live);
             $draft = $this->findForWriting($event, $page);
             $check = fn (): array => $this->blocks->check($input, $page, $live, $this->allowedImages($event, $draft), complete: false);
@@ -139,7 +139,7 @@ class PageDrafts
     public function publish(Event $event, BlockPage $page, int $revision, ?int $userId): array
     {
         return $this->pages->locked($event, function () use ($event, $page, $revision, $userId): array {
-            $live = $this->blocks->live($event, $page);
+            $live = $event->pageBlocks($page)->get();
             $draft = $this->findForWriting($event, $page);
 
             if (! $draft->hasDraft()) {
@@ -151,12 +151,12 @@ class PageDrafts
             $this->assertCurrent($draft, $revision, $this->blocks->fingerprint($live));
 
             $blocks = $this->blocks->check($draft->blocks(), $page, $live, $this->allowedImages($event, $draft), complete: true);
-            $before = $this->imagesOf($live);
+            $before = $live->flatMap->imagePaths()->unique()->values()->all();
             $previous = $draft->images();
 
             $this->apply($blocks, $event, $page, $live);
 
-            $published = $this->blocks->live($event, $page);
+            $published = $event->pageBlocks($page)->get();
             $this->finish($draft, $published, $userId);
             // Photos that left the page, and uploads that did not make it.
             $this->pages->release([...$before, ...$previous]);
@@ -175,7 +175,7 @@ class PageDrafts
     public function discard(Event $event, BlockPage $page, int $revision, ?int $userId): array
     {
         return $this->pages->locked($event, function () use ($event, $page, $revision, $userId): array {
-            $live = $this->blocks->live($event, $page);
+            $live = $event->pageBlocks($page)->get();
             $draft = $this->findForWriting($event, $page);
             $this->assertCurrent($draft, $revision);
             $previous = $draft->images();
@@ -200,7 +200,7 @@ class PageDrafts
     public function current(Event $event, BlockPage $page): Collection
     {
         $blocks = $this->find($event, $page)->first()?->blocks()
-            ?? $this->blocks->fromModels($this->blocks->live($event, $page));
+            ?? $this->blocks->fromModels($event->pageBlocks($page)->get());
 
         return $this->blocks->toModels($blocks, $event, $page);
     }
@@ -215,7 +215,7 @@ class PageDrafts
      */
     public function preview(Event $event, BlockPage $page, array $input): Collection
     {
-        $live = $this->blocks->live($event, $page);
+        $live = $event->pageBlocks($page)->get();
         $images = $this->allowedImages($event, $this->find($event, $page)->first());
 
         return $this->blocks->toModels($this->blocks->check($input, $page, $live, $images, complete: false), $event, $page);
@@ -364,15 +364,5 @@ class PageDrafts
             $model->image_alt = $data['image']['alt'] ?? null;
             $model->image_focus = $data['image']['focus'] ?? null;
         }
-    }
-
-    /**
-     * @param  Collection<int, EventBlock>  $blocks
-     * @return list<string>
-     */
-    private function imagesOf(Collection $blocks): array
-    {
-        return $blocks->flatMap(fn (EventBlock $block) => [$block->image_path, ...$block->items->pluck('image_path')])
-            ->filter()->unique()->values()->all();
     }
 }

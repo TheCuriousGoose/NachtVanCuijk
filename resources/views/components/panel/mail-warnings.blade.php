@@ -4,7 +4,7 @@
         E-mail wordt niet echt verstuurd: de mailer staat op "{{ config('mail.default') }}". Stel in <code>.env</code> een SMTP-server in (zie docs/mail.md).
     </x-alert>
 @endunless
-@unless (\App\Models\Mailing::schedulerRanRecently())
+@unless (\App\Services\Mail\SchedulerHeartbeat::ranRecently())
     <x-alert type="warning">
         De planner heeft de laatste 5 minuten niet gelopen: mailings blijven in de wachtrij staan. Zie docs/mail.md.
     </x-alert>
