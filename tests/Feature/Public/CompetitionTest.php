@@ -16,10 +16,10 @@ class CompetitionTest extends PublicTestCase
         $this->post('/competitions', ['email' => 'jan@example.com', 'games' => [$first->id, $second->id, $first->id]])
             ->assertRedirect(route('competitions.create'))
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('success', 'Je hebt je aangemeld voor de competitie!');
+            ->assertSessionHas('success', 'Je hebt je aangemeld voor Valorant en CS2!');
 
         $this->assertEqualsCanonicalizing([$first->id, $second->id], $signup->competitionGames()->pluck('competition_games.id')->all());
-        $this->get('/competitions')->assertSee('Je hebt je aangemeld voor de competitie!');
+        $this->get('/competitions')->assertSee('Je hebt je aangemeld voor Valorant en CS2!');
     }
 
     public function test_signing_up_twice_adds_no_duplicates_and_keeps_earlier_games(): void
@@ -93,11 +93,11 @@ class CompetitionTest extends PublicTestCase
         Signup::factory()->for($event)->create(['email' => 'jan@example.com']);
 
         $cases = [
-            [['games' => [$game->id]], 'email', 'Voer je email in'],
-            [['email' => 'fout', 'games' => [$game->id]], 'email', 'Voer een geldig Email adres in'],
-            [['email' => 'jan@example.com'], 'games', 'Selecteer minimaal 1 game'],
-            [['email' => 'jan@example.com', 'games' => []], 'games', 'Selecteer minimaal 1 game'],
-            [['email' => 'jan@example.com', 'games' => (string) $game->id], 'games', 'Selecteer minimaal 1 game'],
+            [['games' => [$game->id]], 'email', 'Vul je e-mailadres in'],
+            [['email' => 'fout', 'games' => [$game->id]], 'email', 'Vul een geldig e-mailadres in'],
+            [['email' => 'jan@example.com'], 'games', 'Kies minimaal 1 game'],
+            [['email' => 'jan@example.com', 'games' => []], 'games', 'Kies minimaal 1 game'],
+            [['email' => 'jan@example.com', 'games' => (string) $game->id], 'games', 'Kies minimaal 1 game'],
             [['email' => 'jan@example.com', 'games' => ['abc']], 'games.0', 'Deze game hoort niet bij deze editie'],
             [['email' => 'jan@example.com', 'games' => [[$game->id]]], 'games.0', 'Deze game hoort niet bij deze editie'],
             [['email' => 'jan@example.com', 'games' => [999999]], 'games.0', 'Deze game hoort niet bij deze editie'],
@@ -135,7 +135,7 @@ class CompetitionTest extends PublicTestCase
     {
         $this->currentEvent();
 
-        for ($attempt = 1; $attempt <= 30; $attempt++) {
+        for ($attempt = 1; $attempt <= 120; $attempt++) {
             $this->post('/competitions', [])->assertSessionHasErrors('email');
         }
 

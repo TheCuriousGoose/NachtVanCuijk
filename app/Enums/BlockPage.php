@@ -2,8 +2,9 @@
 
 namespace App\Enums;
 
-/** The public pages an organiser builds from blocks: the one list behind the website and its menus. */
-enum BlockPage: string
+use App\Support\Content\SitePage;
+
+enum BlockPage: string implements SitePage
 {
     case Home = 'home';
     case About = 'about';
@@ -13,6 +14,16 @@ enum BlockPage: string
     case Confirmation = 'confirmation';
     case Competitions = 'competitions';
     case Terms = 'terms';
+
+    public function key(): string
+    {
+        return $this->value;
+    }
+
+    public function path(): string
+    {
+        return route($this->route(), absolute: false);
+    }
 
     public function label(): string
     {
@@ -28,7 +39,6 @@ enum BlockPage: string
         };
     }
 
-    /** The title of the browser tab; the home page has only the name of the site. */
     public function title(): ?string
     {
         return match ($this) {
@@ -38,7 +48,6 @@ enum BlockPage: string
         };
     }
 
-    /** The route that shows the page. */
     public function route(): string
     {
         return match ($this) {
@@ -49,7 +58,6 @@ enum BlockPage: string
         };
     }
 
-    /** The routes on which this page counts as the current one, its sub pages included. */
     public function activeRoutes(): string
     {
         return match ($this) {
@@ -59,18 +67,12 @@ enum BlockPage: string
         };
     }
 
-    /**
-     * The pages to link to, in the order they are offered. The confirmation is not one: it only
-     * follows a signup.
-     *
-     * @return list<self>
-     */
+    /** @return list<self> */
     public static function linkable(): array
     {
         return [self::Home, self::About, self::Signup, self::Competitions, self::Charity, self::Contact, self::Terms];
     }
 
-    /** The page a menu link "page:<name>" stands for. */
     public static function fromLink(string $name): ?self
     {
         $page = self::tryFrom($name);
@@ -78,19 +80,15 @@ enum BlockPage: string
         return in_array($page, self::linkable(), true) ? $page : null;
     }
 
-    /** @return list<string> the paths to suggest where an organiser types a link; home is just "/" */
+    /** @return list<string> */
     public static function linkPaths(): array
     {
         return array_values(array_map(
-            fn (self $page) => route($page->route(), absolute: false),
+            fn (self $page) => $page->path(),
             array_filter(self::linkable(), fn (self $page) => $page !== self::Home),
         ));
     }
 
-    /**
-     * A page a visitor cannot do without: the forms, the confirmation and the terms. It shows the
-     * standard content when an edition has no blocks for it at all.
-     */
     public function needsContent(): bool
     {
         return in_array($this, [self::Signup, self::Confirmation, self::Competitions, self::Terms], true);

@@ -123,8 +123,8 @@ class CurrentEditionTest extends PanelTestCase
             ->assertDontSee('Er is geen actieve editie');
         $this->get(route('panel.pages.current'))->assertRedirect(route('panel.pages.index', $next));
 
-        foreach (['panel.signups.index', 'panel.competitions.index', 'panel.classrooms.index'] as $route) {
-            $this->get(route($route))->assertOk()->assertViewHas('edition', fn (Event $event) => $event->is($next));
+        foreach (['panel.signups.index' => 'edition', 'panel.competitions.index' => 'event', 'panel.classrooms.index' => 'edition'] as $route => $key) {
+            $this->get(route($route))->assertOk()->assertViewHas($key, fn (Event $event) => $event->is($next));
         }
 
         $this->assertTrue($active->is($this->editions()->active()));

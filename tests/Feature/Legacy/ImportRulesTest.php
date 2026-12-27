@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -247,18 +248,77 @@ class ImportRulesTest extends TestCase
             $table->string('Username');
             $table->string('UserPassword');
         });
+        $first = password_hash('first', PASSWORD_BCRYPT, ['cost' => 4]);
         $legacy->table('Users')->insert([
-            ['Username' => 'admin', 'UserPassword' => 'first-hash'],
-            ['Username' => 'Admin ', 'UserPassword' => 'second-hash'],
+            ['Username' => 'admin', 'UserPassword' => $first],
+            ['Username' => 'Admin ', 'UserPassword' => password_hash('second', PASSWORD_BCRYPT, ['cost' => 4])],
         ]);
         $legacy->table('Classrooms')->insert(['ClassroomId' => 12, 'ClassroomNumber' => 'a1.01', 'ClassroomLimit' => 99]);
         $legacy->table('SignUp')->where('PersonId', 107)->update(['StudentNumber' => str_repeat('9', 80)]);
 
         $this->import();
 
-        $this->assertSame(['first-hash'], User::pluck('password')->all());
+        $this->assertSame([$first], User::pluck('password')->all());
         $this->assertSame(20, Classroom::where('number', 'A1.01')->sole()->capacity);
         $this->assertSame(str_repeat('9', 50), Signup::where('email', 'kim@example.com')->sole()->student_number);
+    }
+
+    /** The signups of an imported edition are open only while its night is still to come. */
+    #[DataProvider('dates')]
+    public function test_signups_open_only_for_a_night_that_is_to_come(string $date, bool $open): void
+    {
+        $this->travelTo('2026-06-01 12:00:00');
+        $this->createOldTables('legacy');
+        $this->seedOldData('legacy');
+        DB::connection('legacy')->table('Date')->update(['NachtVanCuijkDate' => $date]);
+
+        $this->import();
+
+        $this->assertSame($open, Event::sole()->signups_open);
+        $this->assertTrue(Event::sole()->is_active);
+    }
+
+    /** @return array<string, array{string, bool}> */
+    public static function dates(): array
+    {
+        return ['past' => ['2026-05-31T17:00:00', false], 'future' => ['2026-12-04T17:00:00', true]];
+    }
+
+    public function test_a_password_that_is_no_bcrypt_hash_is_skipped_and_reported(): void
+    {
+        $this->createOldTables('legacy');
+        $this->seedOldData('legacy');
+        $legacy = DB::connection('legacy');
+        $legacy->table('Users')->insert(['Username' => 'plain', 'UserPassword' => md5('secret')]);
+        Log::spy();
+
+        $this->import();
+
+        $this->assertNull(User::where('username', 'plain')->first());
+        Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context = []) => str_contains($message, 'not a bcrypt hash')
+            && $context === ['username' => 'plain']);
+    }
+
+    public function test_a_stored_password_that_is_no_bcrypt_hash_refuses_the_login_without_an_error(): void
+    {
+        DB::table('users')->insert(['name' => 'oud', 'username' => 'oud', 'password' => md5('secret')]);
+
+        $this->post(route('panel.login'), ['username' => 'oud', 'password' => 'secret'])
+            ->assertRedirect()->assertSessionHasErrors();
+        $this->assertGuest();
+    }
+
+    public function test_a_sponsor_link_without_a_scheme_gets_https(): void
+    {
+        $this->createOldTables('legacy');
+        $this->seedOldData('legacy');
+        $sponsors = DB::connection('legacy')->table('Sponsors');
+        $sponsors->where('SponsorName', 'Ubisoft')->update(['SponsorWeblink' => 'www.ubisoft.com/nl']);
+
+        $this->import();
+
+        $this->assertSame('https://www.ubisoft.com/nl', Sponsor::where('name', 'Ubisoft')->sole()->website_url);
+        $this->assertNull(Sponsor::where('name', 'Unicenter')->sole()->website_url);
     }
 
     public function test_a_table_without_its_essential_column_is_not_skipped_silently(): void

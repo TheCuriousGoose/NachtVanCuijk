@@ -1,5 +1,5 @@
 .panel-nav {
-    position: sticky;
+    position: var(--panel-nav-position, sticky);
     top: 0;
     z-index: 20;
     background-color: var(--color-nav);
@@ -136,7 +136,6 @@
         flex: none;
     }
 
-    /* Website, e-mail and logout sit at the bottom, away from the panel sections. */
     .panel-nav__group {
         margin-top: auto;
     }

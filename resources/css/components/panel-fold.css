@@ -1,0 +1,17 @@
+/* Details somebody rarely needs, folded away. */
+.panel-fold {
+    margin-bottom: var(--space-4);
+}
+
+.panel-fold__toggle {
+    min-height: var(--control-height);
+    color: var(--color-accent);
+    font-weight: 600;
+    line-height: var(--control-height);
+    cursor: pointer;
+}
+
+.panel-fold__text {
+    margin: 0;
+    overflow-wrap: anywhere;
+}

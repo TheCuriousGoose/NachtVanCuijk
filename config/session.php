@@ -34,6 +34,9 @@ return [
 
     'lifetime' => (int) env('SESSION_LIFETIME', 30),
 
+    // Longer for organisers: see EnsureSeparatePanelSession.
+    'panel_lifetime' => (int) env('SESSION_PANEL_LIFETIME', 720),
+
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
     /*

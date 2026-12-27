@@ -2,9 +2,13 @@
 
 namespace Tests\Feature\Mail;
 
+use App\Enums\BlockPage;
 use App\Mail\MailingMail;
+use App\Models\HiddenEventPage;
 use App\Models\MailingRecipient;
 use App\Models\MailOptOut;
+use App\Services\Participants\Signups;
+use App\Services\Settings\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -56,6 +60,36 @@ class UnsubscribeTest extends TestCase
         $this->get($url)->assertSee('Je bent uitgeschreven');
     }
 
+    public function test_a_link_of_a_deleted_signup_says_so_and_stores_no_placeholder(): void
+    {
+        $url = MailingMail::unsubscribeUrl($this->recipient);
+        app(Signups::class)->delete($this->signup($this->current, 'jan@example.com'));
+
+        $this->post($url)->assertOk();
+        $this->assertSame([], MailOptOut::pluck('email')->all());
+
+        $this->get($url)->assertOk()
+            ->assertSee('Je gegevens zijn al verwijderd')
+            ->assertSee('href="'.route('contact').'"', false)
+            ->assertDontSee('method="post"', false)
+            ->assertDontSee('verwijderd.invalid');
+        $this->post($url)->assertOk()
+            ->assertSee('Je gegevens zijn al verwijderd')
+            ->assertDontSee('Je bent uitgeschreven');
+
+        $this->assertSame([], MailOptOut::pluck('email')->all());
+    }
+
+    public function test_without_a_contact_page_the_mail_address_is_offered(): void
+    {
+        $url = MailingMail::unsubscribeUrl($this->recipient);
+        app(Signups::class)->delete($this->signup($this->current, 'jan@example.com'));
+        HiddenEventPage::create(['event_id' => $this->current->getKey(), 'page' => BlockPage::Contact->value]);
+
+        $this->get($url)->assertOk()
+            ->assertSee('href="mailto:'.app(SiteSettings::class)->publicEmail().'"', false);
+    }
+
     public function test_unsigned_and_altered_links_are_refused(): void
     {
         $other = MailingRecipient::factory()->create(['email' => 'kim@example.com']);
@@ -72,6 +106,15 @@ class UnsubscribeTest extends TestCase
         }
 
         $this->assertSame(0, MailOptOut::count());
+    }
+
+    public function test_parameters_of_mail_and_ad_tools_do_not_break_the_link(): void
+    {
+        $url = MailingMail::unsubscribeUrl($this->recipient).'&utm_source=mail&utm_medium=email&utm_campaign=x&gclid=1&fbclid=2';
+
+        $this->get($url)->assertOk();
+        $this->post($url)->assertOk();
+        $this->assertSame(1, MailOptOut::count());
     }
 
     public function test_the_link_stays_valid_behind_another_host_or_https(): void

@@ -1,11 +1,5 @@
-/* The form of the contact page: the shared fields, one column, two side by side where there is room. */
 .public-contact__intro {
     margin-bottom: var(--space-6);
-}
-
-.public-contact__alert {
-    margin-bottom: var(--space-5);
-    scroll-margin-top: 8rem;
 }
 
 .public-contact__form {
@@ -42,7 +36,6 @@
     white-space: nowrap;
 }
 
-/* The topics below the form sit closer to it. */
 .public-contact + .public-columns {
     padding-top: 0;
 }

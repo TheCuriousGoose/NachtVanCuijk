@@ -2,19 +2,12 @@
 
 namespace App\Models;
 
-use App\Enums\BlockPage;
+use App\Casts\PageKeyCast;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/**
- * What the visual editor has not published yet for one page of an edition. Changed only through
- * App\Services\Content\PageDrafts.
- *
- * content holds: "blocks" (null when there is no draft), "base" (fingerprint of the live blocks
- * the draft started from) and "uploads" (photo files uploaded in the editor of this page).
- */
 #[Fillable(['event_id', 'page', 'content', 'revision', 'updated_by'])]
 class EventPageDraft extends Model
 {
@@ -24,7 +17,7 @@ class EventPageDraft extends Model
         return $this->belongsTo(Event::class);
     }
 
-    /** @return list<array<string, mixed>>|null the blocks of the draft, null when there is none */
+    /** @return list<array<string, mixed>>|null */
     public function blocks(): ?array
     {
         return $this->content['blocks'] ?? null;
@@ -41,7 +34,7 @@ class EventPageDraft extends Model
         return $this->content['uploads'] ?? [];
     }
 
-    /** @return list<string> every photo this draft needs */
+    /** @return list<string> */
     public function images(): array
     {
         $images = $this->uploads();
@@ -57,14 +50,13 @@ class EventPageDraft extends Model
         return array_values(array_unique(array_filter($images)));
     }
 
-    /** Whether any draft needs this file, so that it must not be deleted. */
     public static function uses(string $path): bool
     {
         // The content is written with unescaped slashes, so a path stands in it as it is.
         return static::query()->where('content', 'like', "%{$path}%")->exists();
     }
 
-    /** @return list<string> every photo of the drafts of an edition, to release after deleting it */
+    /** @return list<string> */
     public static function imagesOfEvent(Event $event): array
     {
         return static::query()->where('event_id', $event->getKey())->get()
@@ -86,7 +78,7 @@ class EventPageDraft extends Model
     {
         return [
             'event_id' => 'integer',
-            'page' => BlockPage::class,
+            'page' => PageKeyCast::class,
             'revision' => 'integer',
             'updated_by' => 'integer',
         ];

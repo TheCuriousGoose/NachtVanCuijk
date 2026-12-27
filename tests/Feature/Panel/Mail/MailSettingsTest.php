@@ -38,7 +38,7 @@ class MailSettingsTest extends PanelTestCase
             ->assertDontSee('zeer-geheim')
             ->assertDontSee('loginnaam')
             ->assertDontSee('niet echt verstuurd')
-            ->assertDontSee('De planner heeft de laatste 5 minuten niet gelopen');
+            ->assertDontSee('Mailings worden nu niet verstuurd');
     }
 
     public function test_a_mailer_that_delivers_nothing_and_a_missing_scheduler_are_warned_about(): void
@@ -47,8 +47,8 @@ class MailSettingsTest extends PanelTestCase
             config(['mail.default' => $mailer]);
 
             $this->get(route('panel.settings.index'))
-                ->assertSee('E-mail wordt niet echt verstuurd')
-                ->assertSee('De planner heeft de laatste 5 minuten niet gelopen')
+                ->assertSee('E-mails komen nu niet aan')
+                ->assertSee('Mailings worden nu niet verstuurd')
                 ->assertSee('Heeft nog niet gelopen');
         }
     }

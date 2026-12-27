@@ -60,11 +60,11 @@ class RedirectTest extends PublicTestCase
 
     public function test_every_sitemap_url_exists(): void
     {
-        $sitemap = simplexml_load_file(public_path('sitemap.xml'));
+        $response = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
         $paths = [];
 
-        foreach ($sitemap->url as $url) {
-            $this->assertStringStartsWith('https://nachtvancuijk.nl/', (string) $url->loc);
+        foreach (simplexml_load_string($response->getContent())->url as $url) {
+            $this->assertStringStartsWith(config('app.url').'/', (string) $url->loc);
             $paths[] = parse_url((string) $url->loc, PHP_URL_PATH);
         }
 
@@ -73,5 +73,12 @@ class RedirectTest extends PublicTestCase
         foreach ($paths as $path) {
             $this->get($path)->assertOk();
         }
+    }
+
+    public function test_the_robots_file_names_the_sitemap(): void
+    {
+        $this->get('/robots.txt')->assertOk()
+            ->assertSee('Sitemap: '.config('app.url')."/sitemap.xml\n", false)
+            ->assertSee("User-agent: *\n", false);
     }
 }

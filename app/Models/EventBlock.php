@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-use App\Enums\BlockPage;
+use App\Casts\PageKeyCast;
 use App\Enums\BlockType;
 use App\Enums\ImageFocus;
+use App\Support\Content\SitePage;
 use App\Support\Images\PageImage;
 use Database\Factories\EventBlockFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -15,10 +16,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * One block of a page of an edition. The visual editor changes it through
- * App\Services\Content\PageDrafts, which keeps the positions of a page 1, 2, 3 and so on.
- */
 #[Fillable([
     'event_id', 'page', 'type', 'position', 'is_visible', 'title', 'body',
     'button_label', 'button_url', 'image_path', 'image_alt', 'image_focus',
@@ -49,7 +46,7 @@ class EventBlock extends Model
         return PageImage::for($this->image_path, $this->image_alt, $this->image_focus);
     }
 
-    /** @return list<string> the photo files of the block and its items */
+    /** @return list<string> */
     public function imagePaths(): array
     {
         return array_values(array_filter([$this->image_path, ...$this->items->pluck('image_path')->all()]));
@@ -71,9 +68,9 @@ class EventBlock extends Model
 
     /** @param  Builder<EventBlock>  $query */
     #[Scope]
-    protected function forPage(Builder $query, BlockPage $page): void
+    protected function forPage(Builder $query, SitePage $page): void
     {
-        $query->where('page', $page->value);
+        $query->where('page', $page->key());
     }
 
     /** @return array<string, string> */
@@ -81,7 +78,7 @@ class EventBlock extends Model
     {
         return [
             'event_id' => 'integer',
-            'page' => BlockPage::class,
+            'page' => PageKeyCast::class,
             'type' => BlockType::class,
             'position' => 'integer',
             'is_visible' => 'boolean',

@@ -7,6 +7,7 @@ use App\Models\CompetitionGame;
 use App\Models\Event;
 use App\Models\Signup;
 use App\Services\Mail\SchedulerHeartbeat;
+use App\Services\Settings\SiteSettings;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Panel\PanelTestCase;
@@ -28,7 +29,7 @@ class DashboardTest extends PanelTestCase
             ->assertSee('Welkom, justin.')
             ->assertSee('Er is nog geen editie.')
             ->assertSee(route('panel.events.create'))
-            ->assertDontSee('Aanmeldingen per dag');
+            ->assertDontSee('Inschrijvingen per dag');
     }
 
     public function test_an_edition_without_signups_or_classrooms(): void
@@ -37,7 +38,7 @@ class DashboardTest extends PanelTestCase
 
         $this->get(route('panel.home'))
             ->assertOk()
-            ->assertSee('Nog geen aanmeldingen.')
+            ->assertSee('Nog geen inschrijvingen.')
             ->assertSee('Nog geen klaslokalen.')
             ->assertSee('Deze editie heeft nog geen games.')
             ->assertSee('0 deelnemers, 0 bezoekers')
@@ -74,7 +75,7 @@ class DashboardTest extends PanelTestCase
             // 12 places; the full room has none left, the other has 8.
             ->assertSee('van 12 plekken in 3 lokalen')
             ->assertSee('33% bezet')
-            ->assertSee('17% van de aanmeldingen is binnen')
+            ->assertSee('17% van de inschrijvingen is binnen')
             ->assertSee('€ 15,00')
             ->assertSee('3 besteld, 1 betaald')
             ->assertSeeInOrder(['1.01', '2 / 2 vol', '2.01', '2 / 10', '3.01', '0 / 0'])
@@ -88,7 +89,7 @@ class DashboardTest extends PanelTestCase
 
         $this->get(route('panel.home'))
             ->assertSee('1 deelnemer, 0 bezoekers')
-            ->assertSee('1 aanmelding op 3 feb.');
+            ->assertSee('1 inschrijving op 3 feb.');
     }
 
     public function test_an_overfull_room_and_fifteen_rooms(): void
@@ -247,7 +248,7 @@ class DashboardTest extends PanelTestCase
         $this->signups($edition, 1, ['confirmation_sent_at' => now()]);
 
         $this->get(route('panel.home'))
-            ->assertSee('Bij 2 aanmeldingen is de bevestigingsmail mislukt.')
+            ->assertSee('Bij 2 inschrijvingen is de bevestigingsmail mislukt.')
             ->assertSee(e(route('panel.signups.index', ['event' => $edition->id, 'confirmation' => 'failed'])), false);
     }
 
@@ -256,19 +257,19 @@ class DashboardTest extends PanelTestCase
         $this->current();
 
         $this->get(route('panel.home'))
-            ->assertSee('E-mail wordt niet echt verstuurd (mailer')
-            ->assertSee('De planner loopt niet');
+            ->assertSee('E-mails komen nu niet aan')
+            ->assertSee('Mailings worden nu niet verstuurd');
 
         config(['mail.default' => 'smtp']);
         SchedulerHeartbeat::record();
 
         $this->get(route('panel.home'))
-            ->assertDontSee('E-mail wordt niet echt verstuurd')
-            ->assertDontSee('De planner loopt niet');
+            ->assertDontSee('E-mails komen nu niet aan')
+            ->assertDontSee('Mailings worden nu niet verstuurd');
 
         $this->travel(6)->minutes();
 
-        $this->get(route('panel.home'))->assertSee('De planner loopt niet');
+        $this->get(route('panel.home'))->assertSee('Mailings worden nu niet verstuurd');
     }
 
     public function test_names_are_escaped(): void
@@ -334,5 +335,19 @@ class DashboardTest extends PanelTestCase
         DB::disableQueryLog();
 
         return count(DB::getQueryLog());
+    }
+
+    public function test_it_warns_when_contact_messages_are_mailed_to_nobody(): void
+    {
+        $this->current();
+        $warning = 'Niemand krijgt een e-mail bij een bericht van de contactpagina.';
+
+        config(['mail.contact.address' => null]);
+        $this->app->forgetScopedInstances();
+        $this->get(route('panel.home'))->assertSee($warning);
+
+        app(SiteSettings::class)->save(['contact_addresses' => 'balie@example.test']);
+        $this->app->forgetScopedInstances();
+        $this->get(route('panel.home'))->assertDontSee($warning);
     }
 }

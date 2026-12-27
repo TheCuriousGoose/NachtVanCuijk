@@ -85,7 +85,7 @@ class ClassroomController extends Controller
             $deleted ? 'success' : 'error',
             $deleted
                 ? "Klaslokaal {$classroom->number} is verwijderd."
-                : "Klaslokaal {$classroom->number} heeft aanmeldingen en kan daarom niet worden verwijderd.",
+                : "Klaslokaal {$classroom->number} heeft inschrijvingen en kan daarom niet worden verwijderd.",
         );
     }
 

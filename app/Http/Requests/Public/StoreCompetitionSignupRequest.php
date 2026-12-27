@@ -23,7 +23,6 @@ class StoreCompetitionSignupRequest extends FormRequest
         return true;
     }
 
-    /** The signup of the current edition that belongs to the submitted address. */
     public function signup(): Signup
     {
         return $this->signup;
@@ -31,7 +30,6 @@ class StoreCompetitionSignupRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        // Without an edition there are no competitions; the page says so.
         $this->event = $this->container->make(CurrentEdition::class)->active()
             ?? throw new HttpResponseException(to_route('competitions.create'));
     }
@@ -52,7 +50,6 @@ class StoreCompetitionSignupRequest extends FormRequest
                 }
             }],
             'games' => ['bail', 'required', 'array'],
-            // Only games of the current edition can be chosen.
             'games.*' => ['bail', 'integer', Rule::in($this->event->competitionGames()->pluck('competition_games.id')->all())],
             'g-recaptcha-response' => [new Recaptcha],
         ];
@@ -62,10 +59,11 @@ class StoreCompetitionSignupRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Voer je email in',
-            'email.email' => 'Voer een geldig Email adres in',
-            'games.required' => 'Selecteer minimaal 1 game',
-            'games.array' => 'Selecteer minimaal 1 game',
+            'email.required' => 'Vul je e-mailadres in',
+            'email.email' => 'Vul een geldig e-mailadres in',
+            'email.max' => 'Vul een geldig e-mailadres in',
+            'games.required' => 'Kies minimaal 1 game',
+            'games.array' => 'Kies minimaal 1 game',
             'games.*' => 'Deze game hoort niet bij deze editie',
         ];
     }

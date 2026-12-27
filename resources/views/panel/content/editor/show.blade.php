@@ -1,12 +1,10 @@
-{{-- The visual page editor: the real page in the middle, a bar above it and a panel beside it. Without the panel menu. --}}
 @php
-    use App\Enums\BlockPage;
-
-    $current = $page instanceof BlockPage ? $page : BlockPage::from($page);
+    $label = $pageNames[$page->key()];
+    $live = $config['isActive'];
+    $publish = $live ? 'Op de website zetten' : 'Opslaan voor deze editie';
     $icons = [
         'arrow-up', 'arrow-down', 'bold', 'link', 'heading', 'list', 'chevron-up', 'chevron-down', 'copy', 'external-link', 'eye', 'eye-off',
         'grip-vertical', 'image', 'image-plus', 'info', 'lock', 'plus', 'sliders-horizontal', 'trash-2', 'triangle-alert', 'x',
-        // One per kind of block.
         'armchair', 'columns-3', 'gamepad-2', 'heart-handshake', 'history', 'images', 'layout-list', 'list-ordered', 'mail',
         'megaphone', 'panel-top', 'star', 'clipboard-pen', 'clipboard-check', 'trophy', 'file-text',
     ];
@@ -18,16 +16,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $current->label() }} bewerken - Panel - Nacht van Cuijk</title>
+    <title>{{ $label }} bewerken - Panel - Nacht van Cuijk</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('images/panel/logo.ico') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap">
     @vite(['resources/css/editor.css', 'resources/js/editor/main.js'])
     <noscript><style>.editor-bar, .editor-main { display: none; }</style></noscript>
 </head>
-<body class="editor" data-editor-loading data-editor-key="{{ $event->getKey() }}:{{ $current->value }}" data-editor-login="{{ route('panel.login') }}">
-    <h1 class="editor-sr-only">Pagina {{ $current->label() }} bewerken, {{ $event->select_label }}</h1>
+<body class="editor" data-editor-loading data-editor-key="{{ $event->getKey() }}:{{ $page->key() }}" data-editor-login="{{ route('panel.login') }}">
+    <h1 class="editor-sr-only">Pagina {{ $label }} bewerken, {{ $event->select_label }}</h1>
 
     <noscript>
         <p class="editor__noscript">Om een pagina te bewerken is JavaScript nodig. Zet het aan in je browser en laad deze pagina opnieuw. <a href="{{ route('panel.pages.index', $event) }}">Terug naar Pagina's</a></p>
@@ -41,14 +36,17 @@
             <label class="editor-bar__page">
                 <span class="editor-sr-only">Welke pagina</span>
                 <select class="form-input editor-bar__select" data-editor-pages>
-                    @foreach (BlockPage::cases() as $choice)
-                        <option value="{{ $config['urls']['pages'][$choice->value] ?? route('panel.editor.show', [$event, $choice->value]) }}" @selected($choice === $current)>{{ $choice->label() }}</option>
+                    @foreach ($pageNames as $key => $name)
+                        <option value="{{ $config['urls']['pages'][$key] }}" @selected($key === $page->key())>{{ $name }}</option>
                     @endforeach
                 </select>
             </label>
-            @unless ($config['isActive'])
-                <span class="panel-badge panel-badge--warning editor-bar__inactive" title="{{ $event->select_label }} is niet de actieve editie.">Nog niet op de website</span>
+            @unless ($live)
+                <span class="panel-badge editor-bar__inactive" title="{{ $event->select_label }} is niet de editie op de website.">Editie van {{ $event->formatted_date }}</span>
             @endunless
+            @if ($hidden)
+                <span class="panel-badge panel-badge--warning editor-bar__inactive" title="Bezoekers zien deze pagina niet. Dat verander je bij Pagina's.">Verborgen</span>
+            @endif
         </div>
 
         <div class="editor-bar__group editor-bar__group--tools">
@@ -66,7 +64,9 @@
         <div class="editor-bar__group editor-bar__group--end">
             <p class="editor-bar__state" role="status" data-editor-state></p>
             <a class="button button--secondary button--small editor-bar__preview" href="{{ $config['urls']['preview'] }}" target="_blank" rel="noopener" data-editor-preview>Voorbeeld</a>
-            <button type="button" class="button button--small editor-bar__publish" data-editor-publish title="Zet je wijzigingen op de website">Bijwerken</button>
+            <button type="button" class="button button--small editor-bar__publish" data-editor-publish>
+                <span class="editor-bar__wide">{{ $publish }}</span><span class="editor-bar__narrow">{{ $live ? 'Publiceren' : 'Opslaan' }}</span>
+            </button>
             <details class="editor-menu" data-editor-menu>
                 <summary class="button button--quiet button--small editor-icon-button" aria-label="Meer" title="Meer"><x-icon name="ellipsis" /></summary>
                 <div class="editor-menu__list">
@@ -157,7 +157,6 @@
 
     <input type="file" accept="image/jpeg,image/png,image/webp" data-editor-file hidden>
 
-    {{-- The script copies these, so that the icons come from one place. --}}
     @foreach ($icons as $name)
         <template data-editor-icon="{{ $name }}"><x-icon :name="$name" /></template>
     @endforeach

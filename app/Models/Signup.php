@@ -52,7 +52,7 @@ class Signup extends Model
     }
 
     /**
-     * Sends the confirmation mail and records how it went. A mail problem never throws.
+     * Never throws.
      *
      * @return bool whether the mail server accepted it
      */
@@ -61,7 +61,7 @@ class Signup extends Model
         try {
             Mail::to([['email' => $this->email, 'name' => $this->full_name]])->send(new SignupConfirmation($this));
         } catch (Throwable $exception) {
-            // Mail server messages often quote the address, so only the type is logged.
+            // Mail server messages quote the address, so only the type is logged.
             Log::error('Signup confirmation mail failed.', [
                 'signup_id' => $this->getKey(),
                 'exception' => $exception::class,
@@ -83,8 +83,6 @@ class Signup extends Model
     }
 
     /**
-     * The filters of the signup list, as validated by SignupFilterRequest.
-     *
      * @param  Builder<Signup>  $query
      * @param  array<string, mixed>  $filters
      */
@@ -115,20 +113,25 @@ class Signup extends Model
             $query->where('classroom_id', (int) $filters['classroom_id']);
         }
 
-        $search = trim((string) ($filters['search'] ?? ''));
+        $words = preg_split('/\s+/u', trim((string) ($filters['search'] ?? '')), 8, PREG_SPLIT_NO_EMPTY) ?: [];
 
-        if ($search === '') {
-            return;
+        foreach ($words as $word) {
+            // "!" as escape character works on sqlsrv, mysql and sqlite.
+            $pattern = '%'.str_replace(['!', '%', '_', '['], ['!!', '!%', '!_', '!['], $word).'%';
+
+            $query->where(function (Builder $match) use ($pattern): void {
+                foreach (['first_name', 'last_name', 'email', 'student_number'] as $column) {
+                    $match->orWhereRaw("{$column} LIKE ? ESCAPE '!'", [$pattern]);
+                }
+            });
         }
+    }
 
-        // "!" as escape character works the same on sqlsrv, mysql and sqlite with an explicit ESCAPE clause.
-        $pattern = '%'.str_replace(['!', '%', '_', '['], ['!!', '!%', '!_', '!['], $search).'%';
-
-        $query->where(function (Builder $match) use ($pattern): void {
-            $match->whereRaw("first_name LIKE ? ESCAPE '!'", [$pattern])
-                ->orWhereRaw("last_name LIKE ? ESCAPE '!'", [$pattern])
-                ->orWhereRaw("email LIKE ? ESCAPE '!'", [$pattern]);
-        });
+    /** @param  Builder<Signup>  $query */
+    #[Scope]
+    protected function byName(Builder $query): void
+    {
+        $query->orderByRaw('lower(first_name), lower(last_name)')->orderBy('id');
     }
 
     /** @return array<string, string> */

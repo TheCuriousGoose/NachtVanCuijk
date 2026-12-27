@@ -88,4 +88,18 @@ class MessageTest extends PanelTestCase
 
         $this->assertNull($message->fresh()->read_at);
     }
+
+    public function test_a_message_can_be_marked_as_answered_and_back(): void
+    {
+        $message = ContactMessage::factory()->create();
+        $this->actingAs($this->panelUser());
+
+        $this->post(route('panel.messages.answered', $message), ['answered' => '1'])->assertSessionHas('success');
+        $this->assertNotNull($message->fresh()->answered_at);
+        $this->get(route('panel.messages.index'))->assertSee('Beantwoord');
+
+        $this->post(route('panel.messages.answered', $message), ['answered' => '0']);
+        $this->assertNull($message->fresh()->answered_at);
+        $this->get(route('panel.messages.index'))->assertDontSee('Beantwoord');
+    }
 }

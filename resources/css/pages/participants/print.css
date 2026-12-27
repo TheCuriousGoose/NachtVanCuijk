@@ -1,0 +1,111 @@
+.print__sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.print__sort-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
+}
+
+.print__sort-link[aria-current=true] {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.print__edition {
+    margin-bottom: var(--space-2);
+    font-weight: 600;
+}
+
+.print__scroll {
+    overflow-x: auto;
+}
+
+.print__table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--color-surface);
+}
+
+.print__heading,
+.print__cell,
+.print__group {
+    padding: var(--space-1) var(--space-2);
+    border-bottom: var(--border) solid var(--color-line);
+    text-align: left;
+    overflow-wrap: break-word;
+}
+
+.print__heading {
+    font-size: var(--font-size-small);
+    vertical-align: bottom;
+}
+
+.print__heading--box,
+.print__cell--box {
+    width: 4rem;
+    text-align: center;
+}
+
+.print__group {
+    padding-top: var(--space-4);
+    border-bottom-width: 0.125rem;
+}
+
+.print__box {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 0.09375rem solid currentcolor;
+    border-radius: 0.125rem;
+    line-height: 1.1rem;
+    vertical-align: middle;
+}
+
+@media screen and (max-width: 29.99em) {
+    .print__heading--number,
+    .print__cell--number {
+        display: none;
+    }
+}
+
+@media print {
+    .panel-nav,
+    .panel-layout__skip,
+    .panel-page-header,
+    .print__sort {
+        display: none;
+    }
+
+    .panel-layout {
+        display: block;
+        background-color: #fff;
+        color: #000;
+    }
+
+    .panel-layout__content {
+        padding: 0;
+    }
+
+    .print__table {
+        font-size: 10pt;
+    }
+
+    .print__head {
+        display: table-header-group;
+    }
+
+    .print__row {
+        break-inside: avoid;
+    }
+
+    .print__group {
+        break-after: avoid;
+    }
+}

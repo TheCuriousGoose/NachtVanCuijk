@@ -12,10 +12,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-/**
- * Panel users. Adding, changing a password and deleting need the current password of the logged in user
- * (checked by the form requests) and are throttled by the routes.
- */
 class UserController extends Controller
 {
     public function edit(User $user): View
@@ -26,8 +22,7 @@ class UserController extends Controller
     public function store(UserRequest $request): RedirectResponse
     {
         $user = DB::transaction(function () use ($request): User {
-            // Locking every user serialises adds and deletes. The username is checked again after the lock:
-            // a simultaneous add may have taken it since the form request validated.
+            // Locking every user serialises adds and deletes, so the name is checked again.
             User::query()->lockForUpdate()->get(['id']);
 
             if (User::query()->where('username', $request->string('username')->toString())->exists()) {
@@ -40,13 +35,19 @@ class UserController extends Controller
         return to_route('panel.settings.index')->with('success', "Gebruiker {$user->username} is toegevoegd.");
     }
 
-    /** Ends the other sessions of this user too: AuthenticateSession compares the password hash on every request. */
     public function password(UserPasswordRequest $request, User $user): RedirectResponse
     {
-        $user->update(['password' => $request->string('password')->toString()]);
+        // AuthenticateSession keeps the hash of the logged in instance, so that one must change.
+        $own = $user->is($request->user());
+        ($own ? $request->user() : $user)->update(['password' => $request->string('password')->toString()]);
 
-        return to_route('panel.settings.index')
-            ->with('success', "Wachtwoord van {$user->username} is gewijzigd. Andere sessies van deze gebruiker zijn afgemeld.");
+        if ($own) {
+            $request->session()->regenerate();
+        }
+
+        return to_route('panel.settings.index')->with('success', $own
+            ? 'Je wachtwoord is gewijzigd. Je blijft hier ingelogd; op andere apparaten ben je afgemeld.'
+            : "Wachtwoord van {$user->username} is gewijzigd. Die gebruiker moet opnieuw inloggen.");
     }
 
     public function destroy(DeleteUserRequest $request, User $user): RedirectResponse

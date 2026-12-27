@@ -1,8 +1,8 @@
-@props(['page', 'event', 'blocks', 'data', 'preview' => false, 'title' => null])
+@props(['page', 'event', 'blocks', 'data', 'preview' => false, 'title' => null, 'description' => null])
 @php
     $layout = \App\Support\Content\BlockLayout::of($blocks);
 @endphp
-<x-layouts.public :title="$title" :event="$event" :preview="$preview" :overlay="$layout['overlay']">
+<x-layouts.public :title="$title" :description="$description" :event="$event" :preview="$preview" :overlay="$layout['overlay']">
     @if (! $layout['headed'])
         <h1 class="visually-hidden">{{ $title ?? 'Nacht van Cuijk' }}</h1>
     @endif

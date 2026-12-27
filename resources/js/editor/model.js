@@ -233,7 +233,7 @@ export function createItem() {
     return { key: newKey(), id: null, title: null, body: null, icon: null, link_label: null, link_url: null, image: null };
 }
 
-export function createBlock(type) {
+export function createBlock(type, heroTitle = null) {
     const count = Math.min(STARTERS[type.type] ?? 0, type.maxItems ?? 0);
 
     return {
@@ -242,7 +242,7 @@ export function createBlock(type) {
         type: type.type,
         visible: true,
         fixed: Boolean(type.fixed),
-        title: type.type === 'hero' ? 'Nacht van Cuijk' : null,
+        title: type.type === 'hero' ? heroTitle : null,
         body: null,
         button_label: null,
         button_url: null,

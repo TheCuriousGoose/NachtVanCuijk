@@ -24,6 +24,8 @@ Dezelfde namen komen terug in de controllers, de form requests, de views van het
 | Service | Doet |
 | --- | --- |
 | `Content/EventPage` | een publieke pagina opbouwen uit blokken |
+| `Content/PageService` | de ene lijst van pagina's (vast en eigen): zoeken, maken, aanpassen, verbergen, prullenbak |
+| `Content/PageListQuery`, `Content/PageLinkRewriter` | de regels van de lijst in het panel, en links die meegaan met een nieuw adres |
 | `Content/PageBlocks` | de standaardblokken, de kopie voor een nieuwe editie en het opruimen van fotos |
 | `Content/PageDrafts`, `Content/DraftBlocks` | het concept van de visuele editor en de controle ervan |
 | `Content/EditorConfig` | wat de editor in de browser over een pagina moet weten |
@@ -34,13 +36,16 @@ Dezelfde namen komen terug in de controllers, de form requests, de views van het
 | `Mail/MailingSender` | de enige plek waar de status van een mailing verandert |
 | `Mail/SchedulerHeartbeat` | of de planner draait |
 | `Mail/MailSettings` | hoe mail verstuurd wordt |
-| `Participants/Signups` | aanmeldingen opslaan, met de vergrendelingen voor volle lokalen en dubbele adressen |
-| `Participants/SignupFigures` | de cijfers van het dashboard |
+| `Participants/Signups` | inschrijvingen opslaan en verwijderen, met de vergrendelingen voor volle lokalen en dubbele adressen |
+| `Participants/CheckInService` | aan de deur: binnen en betaald afvinken, ook met twee tegelijk |
+| `Participants/CompetitionService` | wie bij welke game meedoet |
+| `Participants/SignupListQuery`, `Participants/SignupCsvExporter` | de lijst om af te drukken en het CSV-bestand |
+| `Participants/SignupStatistics` | de cijfers van het dashboard |
 | `Settings/SiteSettings`, `Settings/SiteMenu` | instellingen, menu en footer |
-| `System/Attention` | de aandachtspunten op het dashboard |
+| `System/DashboardWarnings` | de aandachtspunten op het dashboard |
 
-- **Support** (`app/Support`) is kleine hulpcode zonder eigen toestand: `Content`, `Images`, `Settings` en `Legacy` (de import uit de oude database).
-- **Enums**: `BlockPage` is de ene lijst van publieke paginas, ook voor het menu en de linksuggesties.
+- **Support** (`app/Support`) is kleine hulpcode zonder eigen toestand: `Content`, `Events` (agendabestand en routelink), `Images`, `Settings`, `Signups` (de bevestiging na het inschrijven) en `Legacy` (de import uit de oude database).
+- **Enums**: `BlockPage` zijn de vaste pagina's; eigen pagina's zijn `App\Models\Page`. Beide zijn een `App\Support\Content\SitePage`, en blokken en concepten noemen een pagina bij haar `key()`.
 
 ## De editie
 

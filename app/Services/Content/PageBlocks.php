@@ -7,22 +7,19 @@ use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\EventBlockItem;
 use App\Models\EventPageDraft;
+use App\Models\HiddenEventPage;
 use App\Services\Images\ImageUploads;
 use App\Support\Content\DefaultBlocks;
+use App\Support\Content\SitePage;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
-/**
- * The blocks of an edition outside the visual editor: the standard content, the copy for a new
- * edition and the photo files. Every change locks the edition, so that two people working at once
- * cannot mix up a page.
- */
 class PageBlocks
 {
     public function __construct(private ImageUploads $uploads) {}
 
-    /** @param  list<BlockPage>|null  $pages  all pages when not given */
+    /** @param  list<BlockPage>|null  $pages */
     public function createDefaults(Event $event, ?array $pages = null): void
     {
         $this->locked($event, function () use ($event, $pages): void {
@@ -34,14 +31,9 @@ class PageBlocks
         });
     }
 
-    /**
-     * A page with a form or the terms never stands empty: gives the edition the standard blocks when
-     * it has none for the page, or the form when only that is missing. Visitors see the same either
-     * way; this makes the panel show what they see.
-     */
-    public function ensure(Event $event, BlockPage $page): void
+    public function ensure(Event $event, SitePage $page): void
     {
-        if (! $page->needsContent() || ! $this->lacksContent($event, $page)) {
+        if (! $page instanceof BlockPage || ! $page->needsContent() || ! $this->lacksContent($event, $page)) {
             return;
         }
 
@@ -61,13 +53,13 @@ class PageBlocks
         });
     }
 
-    /**
-     * Gives the new edition its own copy of every page. The photo files are shared until one of
-     * the two gets another photo. An edition without blocks gives the standard content.
-     */
     public function copy(Event $from, Event $to): void
     {
         $this->locked($to, function () use ($from, $to): void {
+            foreach (HiddenEventPage::query()->where('event_id', $from->getKey())->pluck('page') as $page) {
+                HiddenEventPage::query()->firstOrCreate(['event_id' => $to->getKey(), 'page' => $page]);
+            }
+
             $blocks = $from->blocks()->with('items')->orderBy('page')->ordered()->get();
 
             if ($blocks->isEmpty()) {
@@ -82,7 +74,7 @@ class PageBlocks
         });
     }
 
-    /** @return list<string> Every image of the pages and drafts of an edition, to release after deleting it. */
+    /** @return list<string> */
     public function imagesOfEvent(Event $event): array
     {
         return $event->blocks()->with('items')->get()
@@ -91,12 +83,7 @@ class PageBlocks
             ->unique()->values()->all();
     }
 
-    /**
-     * Deletes uploaded files that no block, item or draft of the visual editor needs any more,
-     * after the surrounding transaction is committed. Bundled files in public/images stay.
-     *
-     * @param  iterable<string|null>  $paths
-     */
+    /** @param  iterable<string|null>  $paths */
     public function release(iterable $paths): void
     {
         $paths = collect($paths)->filter()->unique()->values();
@@ -154,7 +141,7 @@ class PageBlocks
     }
 
     /** @return Builder<EventBlock> */
-    private function onPage(Event $event, BlockPage $page): Builder
+    private function onPage(Event $event, SitePage $page): Builder
     {
         return EventBlock::query()->where('event_id', $event->getKey())->forPage($page);
     }

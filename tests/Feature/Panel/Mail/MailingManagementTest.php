@@ -408,4 +408,22 @@ class MailingManagementTest extends PanelTestCase
         Queue::assertNothingPushed();
         Mail::assertNothingSent();
     }
+
+    public function test_the_button_accepts_a_page_of_the_website(): void
+    {
+        config(['app.url' => 'https://nacht.example.test/']);
+
+        $this->post(route('panel.mailings.store'), $this->input(['button_label' => 'Inschrijven', 'button_url' => '/inschrijven']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('https://nacht.example.test/inschrijven', Mailing::query()->sole()->button_url);
+    }
+
+    public function test_the_button_does_not_accept_another_site_as_a_path(): void
+    {
+        foreach (['//elsewhere.example', '/\\elsewhere.example', 'javascript:alert(1)', 'inschrijven'] as $url) {
+            $this->post(route('panel.mailings.store'), $this->input(['button_label' => 'Ga', 'button_url' => $url]))
+                ->assertSessionHasErrors('button_url');
+        }
+    }
 }

@@ -346,7 +346,14 @@ export function createSidebar(app, root) {
         const [min, max] = moveRange(blocks);
 
         if (isHero(block)) {
-            return h('p', { class: 'editor-note' }, icon('lock'), h('span', {}, 'De openingsfoto staat altijd bovenaan. Je kunt hem aanpassen, niet verplaatsen of weghalen.'));
+            if (app.config.heroFixed) {
+                return h('p', { class: 'editor-note' }, icon('lock'), h('span', {}, 'De openingsfoto staat altijd bovenaan. Je kunt hem aanpassen, niet verplaatsen of weghalen.'));
+            }
+
+            return h('div', { class: 'editor-actions' },
+                h('div', { class: 'editor-row' },
+                    action('block-delete', 'Verwijderen', 'trash-2', () => app.removeBlock(block.key), { variant: 'danger small' })),
+                h('p', { class: 'editor-note' }, icon('lock'), h('span', {}, 'De openingsfoto staat altijd bovenaan.')));
         }
 
         const fixed = isFixed(block, type);
@@ -391,7 +398,9 @@ export function createSidebar(app, root) {
                 h('ul', { class: 'editor-tips' },
                     h('li', {}, 'Met de knop + voeg je een nieuw blok toe.'),
                     h('li', {}, 'Vergissing? Gebruik "Ongedaan maken" (Ctrl+Z).'),
-                    h('li', {}, 'Bezoekers zien niets tot je op "Bijwerken" klikt.')),
+                    h('li', {}, app.config.isActive
+                        ? 'Bezoekers zien niets tot je op "Op de website zetten" klikt.'
+                        : 'Deze editie staat niet op de website. Bewaar je werk met "Opslaan voor deze editie".')),
                 placeholders(),
             ];
         }

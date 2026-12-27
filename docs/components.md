@@ -81,7 +81,7 @@ Vormgeving: rust gaat voor. Geen kaders of banden rond inhoud; het patroon staat
 ## Layouts
 
 ### `<x-layouts.public>`
-Props: `title` (wordt "{title} - Nacht Van Cuijk"), `description` (meta/OG, standaard de oude tekst), `overlay` (de header ligt over de openingsfoto), `event` (editie voor het adres in de footer; zonder deze prop de huidige), `preview` (voorbeeldbalk en `noindex`, voor het panel). Overige attributen komen op `<body>`. Stacks: `head`, `scripts`. Bevat de skip-link en `<main id="main">`: zet zelf geen `<main>` in de pagina.
+Props: `title` (wordt "{title} - Nacht Van Cuijk"), `description` (meta/OG; de pagina's van de site geven hun eigen omschrijving mee), `overlay` (de header ligt over de openingsfoto), `event` (editie voor het adres in de footer; zonder deze prop de huidige), `preview` (voorbeeldbalk en `noindex`, voor het panel). Overige attributen komen op `<body>`. Stacks: `head`, `scripts`. Bevat de skip-link en `<main id="main">`: zet zelf geen `<main>` in de pagina.
 
 ```blade
 <x-layouts.public title="Contact" description="Neem contact op.">
@@ -104,6 +104,8 @@ Prop: `title`. Gecentreerd met panel-logo, zonder navigatie.
 ```
 
 ## Pagina's uit blokken
+
+Eigen pagina's (`/{slug}`, de laatste route als fallback) en oude adressen daarvan gaan door `Public\CustomPageController`; `/sitemap.xml` en `/robots.txt` door `Public\SitemapController`, dus zonder bestanden in `public/`. De webserver moet die twee aan PHP doorgeven.
 
 `App\Services\Content\EventPage` levert een pagina: alleen de zichtbare blokken, in volgorde, en alleen de gegevens die die blokken nodig hebben. De publieke controllers gebruiken de huidige editie; het panel toont een voorbeeld van elke editie:
 
@@ -310,12 +312,12 @@ Prop: `title` (de `<h1>`). De slot is de actieregel rechts.
 ```
 
 ### `<x-panel.table>`
-Props: `headers` (strings of `['label' => ..., 'class' => ...]`), `paginator` (toont aantal resultaten en paginering met behoud van filters), `empty`, `stack` (op smalle schermen wordt elke rij een kaart), `label` (naam van het scrollgebied). Zonder rijen in de slot verschijnt `empty`.
+Props: `headers` (strings of `['label' => ..., 'class' => ...]`), `paginator` (toont aantal resultaten en paginering met behoud van filters), `empty`, `stack` (op smalle schermen wordt elke rij een kaart; `stack="wide"` doet dat tot en met 64em), `noun` (woord bij het aantal), `label` (naam van het scrollgebied, dat alleen opzij schuift). Zonder rijen in de slot verschijnt `empty`.
 
-Rijen schrijf je zelf met `panel-table__row` en `panel-table__cell` (`--center` om te centreren); bij `stack` krijgt elke cel `data-label`. Een gestapelde tabel heeft onder 48em geen eigen scrollvak: de pagina scrolt. De aanmeldingenlijst maakt daar van elke rij een compacte kaart met eigen elementclasses (`signups__row`, `signups__cell--*`, in `css/pages/participants/signups.css`). Kopklasse: `panel-table__heading--center`.
+Rijen schrijf je zelf met `panel-table__row` en `panel-table__cell` (`--center` om te centreren); bij `stack` krijgt elke cel `data-label`. Een gestapelde tabel heeft onder 48em geen eigen scrollvak: de pagina scrolt. De inschrijvingenlijst maakt daar van elke rij een compacte kaart met eigen elementclasses (`signups__row`, `signups__cell--*`, in `css/pages/participants/signups.css`). Kopklasse: `panel-table__heading--center`.
 
 ```blade
-<x-panel.table stack label="Aanmeldingen" :headers="['Voornaam']" :paginator="$signups">
+<x-panel.table stack label="Inschrijvingen" :headers="['Voornaam']" :paginator="$signups">
     @foreach ($signups as $signup)
         <tr class="panel-table__row">
             <td class="panel-table__cell" data-label="Voornaam">{{ $signup->first_name }}</td>
@@ -381,7 +383,7 @@ Prop: `tone` (`neutral`, `success`, `warning`). Altijd met tekst, kleur is niet 
 - `App\Services\Settings\SiteMenu`: de tabellen `menu_items` en `menu_columns`. `App\Support\Settings\MenuLink` zet een opgeslagen link (`page:about`, `/pad`, `https://...`, `{discord}`) om in een adres, of in niets als de pagina niet bestaat.
 - `App\Enums\BlockPage` is de ene lijst van pagina's, ook voor het menu en de linksuggesties bij blokken. Een nieuwe publieke pagina voeg je daar toe.
 - Beide services zijn `scoped` (een keer lezen per verzoek). Wijzigen gaat via de service; `forget()` is de ene plek om te legen, ook voor een latere cache over verzoeken heen. In een test met meer verzoeken: `$this->app->forgetScopedInstances()`.
-- `<x-panel.tabs>` (`tabs`: label => `[url, current]`) toont tabbladen; `<x-panel.settings-tabs>` zijn die van Instellingen. `<x-panel.menu-items>` en `<x-panel.menu-target>` horen bij Menu en footer.
+- `<x-panel.tabs>` (`tabs`: label => `[url, current]`) toont tabbladen; `<x-panel.settings-tabs>` zijn die van Instellingen. `<x-panel.menu-items>` en `<x-panel.menu-target>` horen bij Menu en footer. `<x-panel.other-event-notice>` (`event`, `route`) zegt dat een lijst niet over de editie gaat waarin je werkt.
 
 ## Mail
 

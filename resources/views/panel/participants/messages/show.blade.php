@@ -3,6 +3,8 @@
         <x-button :href="route('panel.messages.index')" variant="quiet small"><x-icon name="arrow-left" /> Alle berichten</x-button>
     </x-panel.page-header>
 
+    <x-alert type="success" :message="session('success')" />
+
     <article class="message">
         <dl class="message__meta">
             <dt class="message__term">Van</dt>
@@ -11,18 +13,26 @@
             <dd class="message__value">{{ $contactMessage->email }}</dd>
             <dt class="message__term">Ontvangen</dt>
             <dd class="message__value">{{ $contactMessage->created_at?->translatedFormat('j F Y, H:i') }}</dd>
+            @if ($contactMessage->answered_at)
+                <dt class="message__term">Beantwoord</dt>
+                <dd class="message__value">{{ $contactMessage->answered_at->translatedFormat('j F Y, H:i') }}</dd>
+            @endif
             @if ($contactMessage->event)
                 <dt class="message__term">Editie</dt>
                 <dd class="message__value">{{ $contactMessage->event->select_label }}</dd>
             @endif
         </dl>
 
-        {{-- The line breaks of the sender are kept by the style, so nothing needs to be unescaped. --}}
         <p class="message__body">{{ $contactMessage->message }}</p>
 
         <div class="message__actions">
             {{-- Encoded: an address may contain ? or &, which would add fields to the new mail. --}}
             <x-button :href="'mailto:'.str_replace('%40', '@', rawurlencode($contactMessage->email)).'?subject='.rawurlencode('Re: je bericht aan de '.$site->organisationName())" variant="small"><x-icon name="reply" /> Beantwoorden</x-button>
+            <form method="POST" action="{{ route('panel.messages.answered', $contactMessage->id) }}">
+                @csrf
+                <input type="hidden" name="answered" value="{{ $contactMessage->answered_at ? 0 : 1 }}">
+                <x-button variant="secondary small">@if ($contactMessage->answered_at)Toch niet beantwoord @else<x-icon name="check" /> Markeer als beantwoord @endif</x-button>
+            </form>
             <form method="POST" action="{{ route('panel.messages.unread', $contactMessage->id) }}">
                 @csrf
                 <x-button variant="secondary small"><x-icon name="inbox" /> Markeer als ongelezen</x-button>

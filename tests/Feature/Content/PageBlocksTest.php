@@ -111,6 +111,6 @@ class PageBlocksTest extends ContentTestCase
             $this->assertFileExists(ImageUploads::absolutePath($file));
         }
 
-        $this->assertCount(3, Storage::disk('public')->allFiles());
+        $this->assertCount(4, Storage::disk('public')->allFiles());
     }
 }

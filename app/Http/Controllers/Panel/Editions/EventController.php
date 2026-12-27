@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
-/** The editions of the Nacht van Cuijk. */
 class EventController extends Controller
 {
     public function index(): View
@@ -22,7 +21,6 @@ class EventController extends Controller
         ]);
     }
 
-    /** A new edition starts with the price, location and games of the latest one. */
     public function create(Editions $editions, CurrentEdition $current): View
     {
         $latest = $editions->latest();
@@ -78,7 +76,6 @@ class EventController extends Controller
         return to_route('panel.events.index')->with('success', "{$name} is verwijderd.");
     }
 
-    /** Opens the signup for this edition. The confirmation step is part of the page that posts here. */
     public function activate(Event $event): RedirectResponse
     {
         $event->activate();
@@ -86,7 +83,7 @@ class EventController extends Controller
         $redirect = to_route('panel.events.index')->with('success', "{$event->select_label} is nu de actieve editie.");
 
         if ($event->hasPassed()) {
-            $redirect->with('warning', "Let op: {$event->select_label} ligt in het verleden. Nieuwe aanmeldingen komen nu bij deze editie.");
+            $redirect->with('warning', "Let op: {$event->select_label} ligt in het verleden. Nieuwe inschrijvingen komen nu bij deze editie.");
         }
 
         return $redirect;

@@ -11,14 +11,10 @@ use App\Models\EventBlock;
 use App\Models\EventBlockItem;
 use App\Support\Content\BlockRules;
 use App\Support\Content\FixedBlocks;
+use App\Support\Content\SitePage;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Validator;
 
-/**
- * The blocks of a page as the visual editor knows them: arrays with a "key" that stays the same
- * while editing. Turns published blocks into that form, checks what a browser sends back, and makes
- * unsaved models of it to render. Nothing here writes.
- */
 class DraftBlocks
 {
     public const MAX_BLOCKS = 100;
@@ -30,7 +26,7 @@ class DraftBlocks
     public function __construct(private FixedBlocks $fixed) {}
 
     /**
-     * @param  iterable<EventBlock>  $blocks  saved blocks
+     * @param  iterable<EventBlock>  $blocks
      * @return list<array<string, mixed>>
      */
     public function fromModels(iterable $blocks): array
@@ -52,25 +48,20 @@ class DraftBlocks
         return $result;
     }
 
-    /** Changes when anything of the published page changes, but not when it is saved unchanged. */
     public function fingerprint(Collection $live): string
     {
         return sha1(json_encode($this->fromModels($live), JSON_THROW_ON_ERROR));
     }
 
     /**
-     * Checks blocks sent by the browser and returns them in the stored form. Ids, types, photo
-     * paths and links are never taken on trust.
-     *
      * @param  array<mixed>  $input
-     * @param  Collection<int, EventBlock>  $live  the published blocks of this page of this edition
-     * @param  list<string>  $images  the photo paths that may be used
-     * @param  bool  $complete  true when publishing: required texts must be there, empty new items are left out
+     * @param  Collection<int, EventBlock>  $live
+     * @param  list<string>  $images
      * @return list<array<string, mixed>>
      *
      * @throws DraftInvalid
      */
-    public function check(array $input, BlockPage $page, Collection $live, array $images, bool $complete): array
+    public function check(array $input, SitePage $page, Collection $live, array $images, bool $complete): array
     {
         if (! array_is_list($input) || count($input) > self::MAX_BLOCKS) {
             throw new DraftInvalid(['blocks' => ['Er staan te veel blokken op deze pagina.']]);
@@ -154,7 +145,7 @@ class DraftBlocks
         }
 
         foreach ($live as $block) {
-            if ($block->type === BlockType::Hero && ! isset($ids[$block->id])) {
+            if ($block->type === BlockType::Hero && $page instanceof BlockPage && ! isset($ids[$block->id])) {
                 $errors['blocks'] = ['De openingsfoto kun je aanpassen, niet verwijderen.'];
             }
         }
@@ -173,12 +164,10 @@ class DraftBlocks
     }
 
     /**
-     * Unsaved models of checked blocks, to render them. "editor_key" is the key of the editor.
-     *
      * @param  list<array<string, mixed>>  $blocks
      * @return Collection<int, EventBlock>
      */
-    public function toModels(array $blocks, Event $event, BlockPage $page): Collection
+    public function toModels(array $blocks, Event $event, SitePage $page): Collection
     {
         return new Collection(array_map(function (array $data, int $index) use ($event, $page): EventBlock {
             $block = (new EventBlock)->forceFill([
@@ -285,12 +274,9 @@ class DraftBlocks
     }
 
     /**
-     * The texts of a block or item. Fields the type does not use keep their stored value, and a text
-     * that was not changed stays exactly as it is stored.
-     *
      * @param  array<string, mixed>  $raw
      * @param  list<string>  $names
-     * @param  list<string>  $fields  the fields of the type
+     * @param  list<string>  $fields
      * @param  array<string, list<string>>  $errors
      * @return array<string, ?string>
      */
@@ -363,7 +349,6 @@ class DraftBlocks
         $validator = Validator::make($data, $rules, $messages, BlockRules::attributes());
 
         foreach ($validator->errors()->messages() as $field => $found) {
-            // Everything about the photo is shown at the photo.
             $name = str_starts_with($field, 'image_') ? 'image' : $field;
             $errors[$prefix.$name] ??= [$found[0]];
         }
@@ -382,7 +367,7 @@ class DraftBlocks
 
     /**
      * @param  list<string>  $names
-     * @return array<string, ?string> as stored
+     * @return array<string, ?string>
      */
     private function values(EventBlock|EventBlockItem $model, array $names): array
     {
@@ -407,9 +392,9 @@ class DraftBlocks
     }
 
     /**
-     * @param  array<string, mixed>  $data  a checked block or item
+     * @param  array<string, mixed>  $data
      * @param  list<string>  $names
-     * @return array<string, mixed> the columns of the model
+     * @return array<string, mixed>
      */
     private function columns(array $data, array $names): array
     {

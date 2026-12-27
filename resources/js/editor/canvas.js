@@ -488,6 +488,10 @@ export function createCanvas(app, frame) {
 
         if (isHero(block)) {
             parts.push(h('span', { document: doc, class: 'editor-toolbar__note' }, icon('lock', doc), 'Staat altijd bovenaan'));
+
+            if (!app.config.heroFixed) {
+                parts.push(tool('delete', 'Verwijderen', 'trash-2', () => app.removeBlock(block.key)));
+            }
         } else {
             const handle = tool('drag', 'Slepen om te verplaatsen', 'grip-vertical', () => {});
             handle.classList.add('editor-tool--handle');

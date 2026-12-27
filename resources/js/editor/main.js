@@ -119,7 +119,7 @@ function start(config) {
         },
 
         insert(type, index) {
-            const block = createBlock(type);
+            const block = createBlock(type, config.heroTitle);
             pendingFocus = { blockKey: block.key };
             app.change((blocks) => insertBlock(blocks, block, index));
             app.select(block.key);
@@ -173,7 +173,7 @@ function start(config) {
                 return;
             }
 
-            if (isHero(block) || isFixed(block, app.type(block.type))) {
+            if ((isHero(block) && config.heroFixed) || isFixed(block, app.type(block.type))) {
                 announce('Dit blok hoort vast bij deze pagina en kan niet weg.');
 
                 return;
@@ -291,7 +291,7 @@ function start(config) {
 
             if (key === 's') {
                 event.preventDefault();
-                app.saver.retry().then((ok) => ok && toast('Concept opgeslagen. Nog niet op de website: daarvoor is "Bijwerken".', { duration: 4000 }));
+                app.saver.retry().then((ok) => ok && toast(`Concept opgeslagen. ${config.isActive ? 'Nog niet op de website' : 'Nog niet bij de editie'}: daarvoor is "${publishWord}".`, { duration: 4000 }));
 
                 return true;
             }
@@ -473,11 +473,14 @@ function start(config) {
 
     /* Saving, publishing, discarding ------------------------------------------------------------ */
 
+    const drafted = () => (config.isActive ? 'Concept opgeslagen, nog niet op de website' : 'Alleen als concept bewaard');
+    const publishWord = config.isActive ? 'Op de website zetten' : 'Opslaan voor deze editie';
+
     const STATES = {
-        clean: () => (app.saver.hasDraft ? 'Concept opgeslagen, nog niet op de website' : 'Gelijk aan de website'),
+        clean: () => (app.saver.hasDraft ? drafted() : (config.isActive ? 'Gelijk aan de website' : 'Opgeslagen voor deze editie')),
         pending: () => 'Wijzigingen…',
         saving: () => 'Opslaan…',
-        saved: () => 'Concept opgeslagen, nog niet op de website',
+        saved: () => drafted(),
         offline: () => 'Geen verbinding: nog niet opgeslagen',
         error: () => 'Opslaan lukt niet, we proberen het opnieuw',
         invalid: () => 'Niet opgeslagen: zie de melding',
@@ -567,7 +570,7 @@ function start(config) {
         if (!flushed) {
             setBusy(false);
             status(app.saver.status);
-            toast('Niet bijgewerkt: je werk kon eerst niet worden opgeslagen.', { tone: 'error' });
+            toast(`${config.isActive ? 'Niet op de website gezet' : 'Niet opgeslagen'}: je werk kon eerst niet worden bewaard.`, { tone: 'error' });
 
             return;
         }
@@ -575,7 +578,7 @@ function start(config) {
         if (!app.saver.hasDraft) {
             setBusy(false);
             status('clean');
-            toast('Er is niets veranderd: de website is al bijgewerkt.');
+            toast('Er is niets veranderd.');
 
             return;
         }
@@ -598,7 +601,7 @@ function start(config) {
             app.canvas.render(0);
             updated();
             status('clean');
-            toast(response.data.message ?? (config.isActive ? 'Bijgewerkt: je wijzigingen staan op de website.' : 'Bijgewerkt. Deze editie staat nog niet op de website.'), { tone: 'success' });
+            toast(response.data.message ?? (config.isActive ? 'De wijzigingen staan op de website.' : 'Opgeslagen voor deze editie.'), { tone: 'success' });
 
             return;
         }
@@ -612,7 +615,7 @@ function start(config) {
                 errors = [{ blockKey: null, path: '', message: response.data.message ?? 'Niet alles is ingevuld.' }];
             }
 
-            showErrors('Nog niet bijgewerkt. Pas dit eerst aan:');
+            showErrors(`${config.isActive ? 'Nog niet op de website gezet' : 'Nog niet opgeslagen'}. Pas dit eerst aan:`);
             app.canvas.refresh();
             app.sidebar.refresh();
             const first = errors.find((error) => error.blockKey);
@@ -625,7 +628,7 @@ function start(config) {
         } else if (isLoggedOut(response.status)) {
             app.saver.loggedOutNow();
         } else {
-            toast('Bijwerken is niet gelukt. Je concept is bewaard; probeer het zo nog eens.', { tone: 'error' });
+            toast('Dat is niet gelukt. Je concept is bewaard; probeer het zo nog eens.', { tone: 'error' });
         }
     }
 
@@ -636,7 +639,7 @@ function start(config) {
 
         const sure = await confirm({
             title: 'Concept weggooien?',
-            text: 'Alle wijzigingen sinds de laatste keer "Bijwerken" verdwijnen. Dit kan niet ongedaan worden gemaakt.',
+            text: `Alle wijzigingen sinds de laatste keer "${publishWord}" verdwijnen. Dit kan niet ongedaan worden gemaakt.`,
             label: 'Weggooien',
             danger: true,
         });

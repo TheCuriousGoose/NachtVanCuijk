@@ -1,11 +1,15 @@
 @php
-    // The extra filters start folded on a phone; an active one must stay in sight.
     $filtersActive = collect(['present', 'snack_car_paid', 'visitor', 'classroom_id', 'snack_car', 'confirmation'])
         ->contains(fn ($name) => filled(request()->query($name)));
 @endphp
-<x-layouts.panel title="Aanmeldingen">
-    <x-panel.page-header title="Aanmeldingen">
-        <x-button :href="route('panel.signups.create', ['return' => $back])" variant="small"><x-icon name="plus" /> Nieuwe aanmelding</x-button>
+<x-layouts.panel title="Inschrijvingen">
+    <x-panel.page-header title="Inschrijvingen">
+        <x-button :href="route('panel.signups.create', ['return' => $back])" variant="small"><x-icon name="plus" /> Nieuwe inschrijving</x-button>
+        <x-button :href="route('panel.check-in.index')" variant="secondary small"><x-icon name="user-check" /> Aan de deur</x-button>
+        @if ($edition)
+            <x-button :href="route('panel.signups.print', ['event' => $edition->id])" variant="quiet small"><x-icon name="printer" /> Afdrukken</x-button>
+            <x-button :href="route('panel.signups.export', ['event' => $edition->id])" variant="quiet small" download><x-icon name="download" /> Exporteren (CSV)</x-button>
+        @endif
     </x-panel.page-header>
 
     @if ($errors->has('filters'))
@@ -18,15 +22,21 @@
         <x-alert>Er is nog geen editie aangemaakt.</x-alert>
     @endif
 
+    <x-panel.other-event-notice :event="$otherEvent" route="panel.signups.index" />
+
     <form class="signups__filters" method="GET" action="{{ route('panel.signups.index') }}">
-        @if ($editions->isNotEmpty())
-            <div class="signups__edition">
-                <x-panel.filter-select name="event" label="Editie:" :options="$editions" :all="false" :selected="$edition?->getKey()" class="signups__edition-field" />
-            </div>
+        @if ($otherEvent)
+            <input type="hidden" name="event" value="{{ $otherEvent->id }}">
         @endif
-        <x-form.field name="search" label="Zoek op naam of email:" variant="small" class="signups__search">
-            <x-form.input type="search" variant="small" :value="request()->query('search')" placeholder="Voer naam of email in..." />
-        </x-form.field>
+        <div class="signups__bar">
+            <x-form.field name="search" label="Zoek op naam, e-mail of leerlingnummer" variant="small" class="signups__search">
+                <x-form.input type="search" variant="small" :value="request()->query('search')" />
+            </x-form.field>
+            <x-button variant="secondary small">Zoek</x-button>
+            @if ($filtersActive || filled(request()->query('search')))
+                <x-button :href="route('panel.signups.index', array_filter(['event' => $otherEvent?->id]))" variant="quiet small">Filters wissen</x-button>
+            @endif
+        </div>
         <details class="signups__more" @if ($filtersActive) open @endif>
             <summary class="signups__more-toggle">Filters</summary>
             <div class="signups__more-fields">
@@ -36,20 +46,15 @@
                 <x-panel.filter-select name="classroom_id" label="Klaslokaal:" :options="$classrooms->pluck('number', 'id')" />
                 <x-panel.filter-select name="snack_car" label="Frietkar:" :options="['1' => 'Frietkar', '0' => 'Geen frietkar']" />
                 <x-panel.filter-select name="confirmation" label="Bevestigingsmail:" :options="['sent' => 'Verstuurd', 'failed' => 'Mislukt', 'none' => 'Niet verstuurd']" />
+                <x-button variant="secondary small">Pas filters toe</x-button>
             </div>
         </details>
-        <div class="signups__actions">
-            <x-button variant="secondary small">Laat zien</x-button>
-            <x-button :href="route('panel.signups.index', array_filter(['event' => $edition?->getKey()]))" variant="quiet small">Filters wissen</x-button>
-        </div>
     </form>
 
-    <x-panel.table stack label="Aanmeldingen" empty="Geen aanmeldingen gevonden." empty-icon="users" :paginator="$signups"
-        :headers="['Id', 'Naam', ['label' => 'Aanwezig', 'class' => 'panel-table__heading--center'], ['label' => 'Frietkar betaald', 'class' => 'panel-table__heading--center'], 'Klaslokaal', 'Bezoeker', 'Frietkar', 'Studentennummer', 'Acties']">
+    <x-panel.table stack="wide" label="Inschrijvingen" empty="Geen inschrijvingen gevonden." empty-icon="users" :paginator="$signups" :noun="['inschrijving', 'inschrijvingen']"
+        :headers="['Naam', ['label' => 'Aanwezig', 'class' => 'panel-table__heading--center'], ['label' => 'Frietkar betaald', 'class' => 'panel-table__heading--center'], 'Klaslokaal', 'Bezoeker', 'Frietkar', 'Leerlingnummer', 'Acties']">
         @foreach ($signups as $signup)
-            {{-- A table row on wide screens, a compact card on a phone (pages/panel-signups.css). --}}
             <tr class="panel-table__row signups__row">
-                <td class="panel-table__cell signups__cell signups__cell--id" data-label="Id">{{ $signups->firstItem() + $loop->index }}</td>
                 <td class="panel-table__cell signups__cell signups__cell--name" data-label="Naam">
                     <span class="signups__name">{{ $signup->full_name }}</span>
                     <span class="signups__email" title="{{ $signup->email }}">{{ $signup->email }}</span>
@@ -82,7 +87,7 @@
                         <span class="signups__narrow">{{ $signup->wants_snack_car ? 'Frietkar' : 'Geen frietkar' }}</span>
                     </x-panel.badge>
                 </td>
-                <td class="panel-table__cell signups__cell signups__cell--number" data-label="Studentennummer"><span class="signups__narrow">Nr. </span>{{ $signup->student_number }}</td>
+                <td class="panel-table__cell signups__cell signups__cell--number" data-label="Leerlingnummer"><span class="signups__narrow">Nr. </span>{{ $signup->student_number }}</td>
                 <td class="panel-table__cell signups__cell signups__cell--actions" data-label="Acties">
                     <div class="panel-actions">
                         <x-button :href="route('panel.signups.edit', ['signup' => $signup->id, 'return' => $back])" variant="quiet small">Bewerken</x-button>

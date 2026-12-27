@@ -35,6 +35,10 @@ uploads succeed but the images do not show.
 
 ## Managing the site
 
+In production set `APP_URL` to the address of the site (scheme and host): every link is built from it. A visit to the
+same host with or without `www` is redirected there permanently; a request for any other host is refused with a 400.
+So both names need DNS and a certificate.
+
 Editions, opening and closing signups, games, sponsors and the timeline are managed in the panel (`/panel`).
 Organisers can read how in [docs/edities.md](docs/edities.md) (editions) and [docs/paginas.md](docs/paginas.md) (texts and
 photos of the website), both in Dutch. Developers find the layout of the code in

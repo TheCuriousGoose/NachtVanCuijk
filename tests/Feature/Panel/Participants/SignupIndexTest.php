@@ -43,7 +43,7 @@ class SignupIndexTest extends PanelTestCase
         $this->assertSame(['Nieuw'], $this->firstNames($this->list()));
     }
 
-    public function test_an_older_edition_can_be_chosen(): void
+    public function test_an_older_edition_can_be_looked_at(): void
     {
         $current = $this->activeEvent();
         $older = Event::factory()->create(['starts_at' => now()->subYear(), 'is_active' => false]);
@@ -54,7 +54,9 @@ class SignupIndexTest extends PanelTestCase
         $response = $this->list(['event' => $older->getKey()]);
 
         $this->assertSame(['Vorig'], $this->firstNames($response));
-        $response->assertSee('<option value="'.$older->getKey().'" selected>', false);
+        $response->assertSee('Je bekijkt '.$older->select_label.', niet de editie waarin je werkt.')
+            ->assertSee('<input type="hidden" name="event" value="'.$older->getKey().'">', false);
+        $this->list()->assertDontSee('Je bekijkt ');
     }
 
     public function test_unknown_edition_redirects_with_a_message(): void
@@ -145,7 +147,7 @@ class SignupIndexTest extends PanelTestCase
         $this->assertSame([], $this->list(['search' => '!'])->viewData('signups')->pluck('id')->all());
     }
 
-    public function test_results_are_paginated_in_stable_order_with_row_numbers_continuing(): void
+    public function test_results_are_paginated_in_stable_order(): void
     {
         $event = $this->activeEvent();
         for ($i = 0; $i < 30; $i++) {
@@ -158,8 +160,7 @@ class SignupIndexTest extends PanelTestCase
         $page->assertOk();
         $this->assertSame(30, $page->viewData('signups')->total());
         $this->assertSame(26, $page->viewData('signups')->firstItem());
-        $this->assertSame('26', $this->xpathTexts($page, '//td[@data-label="Id"]')[0]);
-        $this->assertStringContainsString('30 resultaten', $page->getContent());
+        $this->assertStringContainsString('30 inschrijvingen', $page->getContent());
     }
 
     public function test_extra_filters_are_open_only_when_one_is_active(): void
@@ -179,7 +180,7 @@ class SignupIndexTest extends PanelTestCase
 
         $this->assertSame(['Jan Smit'], $this->xpathTexts($page, '//span[@class="signups__name"]'));
         $this->assertSame(['jan@example.test'], $this->xpathTexts($page, '//span[@class="signups__email"][@title="jan@example.test"]'));
-        $this->assertStringContainsString('4711', $this->xpathTexts($page, '//td[@data-label="Studentennummer"]')[0]);
+        $this->assertStringContainsString('4711', $this->xpathTexts($page, '//td[@data-label="Leerlingnummer"]')[0]);
     }
 
     public function test_pagination_links_keep_the_filters(): void
@@ -271,5 +272,35 @@ class SignupIndexTest extends PanelTestCase
         $nodes = (new \DOMXPath($document))->query($query);
 
         return array_map(fn ($node) => trim($node->textContent ?: $node->nodeValue), iterator_to_array($nodes, false));
+    }
+
+    public function test_search_takes_several_words_and_the_student_number(): void
+    {
+        $event = $this->activeEvent();
+        $mila = $this->signup($event, ['first_name' => 'Mila', 'last_name' => 'de Vries', 'student_number' => '2201']);
+        $this->signup($event, ['first_name' => 'Mila', 'last_name' => 'Bos', 'student_number' => '2202']);
+
+        foreach (['mila de vries', 'Vries  Mila', '2201', 'mila 2201'] as $search) {
+            $this->assertSame([$mila->getKey()], $this->list(['search' => $search])->viewData('signups')->pluck('id')->all(), $search);
+        }
+
+        $this->assertSame([], $this->list(['search' => 'mila jansen'])->viewData('signups')->pluck('id')->all());
+    }
+
+    public function test_the_list_is_sorted_by_name_without_an_id_column(): void
+    {
+        $event = $this->activeEvent();
+        $this->signup($event, ['first_name' => 'zoe', 'last_name' => 'Bos']);
+        $this->signup($event, ['first_name' => 'Anna', 'last_name' => 'Smit']);
+        $this->signup($event, ['first_name' => 'anna', 'last_name' => 'Kok']);
+
+        $page = $this->list();
+
+        $this->assertSame(['anna Kok', 'Anna Smit', 'zoe Bos'], $this->xpathTexts($page, '//span[@class="signups__name"]'));
+        $this->assertSame([], $this->xpathTexts($page, '//td[@data-label="Id"]'));
+        $page->assertSee('3 inschrijvingen')
+            ->assertSee(route('panel.check-in.index'))
+            ->assertSee(route('panel.signups.print', ['event' => $event->getKey()]))
+            ->assertSee(route('panel.signups.export', ['event' => $event->getKey()]));
     }
 }

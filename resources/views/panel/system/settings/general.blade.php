@@ -75,12 +75,14 @@
     <h2 class="settings__heading">Testmail</h2>
     <p class="settings__fixed">Controleer na het opslaan of versturen werkt: <a href="{{ route('panel.settings.index') }}">stuur een testmail bij E-mail</a>.</p>
 
-    <h2 class="settings__heading">Wachtwoorden en sleutels</h2>
-    <p class="settings__fixed">Deze staan in het bestand .env op de server en worden hier nooit getoond.</p>
-    <dl class="settings__mail">
-        @foreach ($secrets as $term => $isSet)
-            <dt class="settings__term">{{ $term }}</dt>
-            <dd class="settings__value">{{ $isSet ? 'Ingesteld' : 'Niet ingesteld' }}</dd>
-        @endforeach
-    </dl>
+    <details class="panel-fold">
+        <summary class="panel-fold__toggle">Technisch: wachtwoorden en sleutels</summary>
+        <p class="settings__fixed">Deze staan in het bestand .env op de server en worden hier nooit getoond.</p>
+        <dl class="settings__mail">
+            @foreach ($secrets as $term => $isSet)
+                <dt class="settings__term">{{ $term }}</dt>
+                <dd class="settings__value">{{ $isSet ? 'Ingesteld' : 'Niet ingesteld' }}</dd>
+            @endforeach
+        </dl>
+    </details>
 </x-layouts.panel>

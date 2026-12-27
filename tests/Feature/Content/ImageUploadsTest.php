@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class ImageUploadsTest extends ContentTestCase
 {
-    public function test_a_large_photo_is_stored_in_three_widths(): void
+    public function test_a_large_photo_is_stored_with_narrower_copies(): void
     {
         $path = app(ImageUploads::class)->store(UploadedFile::fake()->image('groot.jpg', 3000, 2000), 'blocks');
 
@@ -23,7 +23,7 @@ class ImageUploadsTest extends ContentTestCase
             $sizes[$width] = array_slice(getimagesize(ImageUploads::absolutePath($file)), 0, 2);
         }
 
-        $this->assertSame([900 => [900, 600], 1600 => [1600, 1067], 2200 => [2200, 1467]], $sizes);
+        $this->assertSame([480 => [480, 320], 900 => [900, 600], 1600 => [1600, 1067], 2200 => [2200, 1467]], $sizes);
 
         app(ImageUploads::class)->delete($path, 'blocks');
         $this->assertSame([], Storage::disk('public')->allFiles());
@@ -34,7 +34,22 @@ class ImageUploadsTest extends ContentTestCase
         $path = app(ImageUploads::class)->store(UploadedFile::fake()->image('klein.png', 640, 360), 'blocks');
 
         $this->assertStringContainsString('-640x360.', $path);
-        $this->assertCount(1, Storage::disk('public')->allFiles());
+        $this->assertSame([480, 640], array_keys(ImageUploads::widths($path, 640)));
+        $this->assertCount(2, Storage::disk('public')->allFiles());
+    }
+
+    public function test_a_photo_is_read_when_the_real_path_of_the_upload_is_refused(): void
+    {
+        $photo = UploadedFile::fake()->image('avatar.png', 640, 360);
+        $upload = new class($photo->getPathname(), 'avatar.png', null, null, true) extends UploadedFile
+        {
+            public function getRealPath(): string|false
+            {
+                return false;
+            }
+        };
+
+        $this->assertStringContainsString('-640x360.', app(ImageUploads::class)->store($upload, 'blocks'));
     }
 
     /** @return array<string, array{int}> */

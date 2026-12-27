@@ -1,11 +1,18 @@
-{{-- Why a mail may never arrive. Renders nothing when all is well. --}}
 @unless (\App\Services\Mail\MailSettings::delivers())
     <x-alert type="warning">
-        E-mail wordt niet echt verstuurd: de mailer staat op "{{ config('mail.default') }}". Stel in <code>.env</code> een SMTP-server in (zie docs/mail.md).
+        E-mails komen nu niet aan: de website verstuurt ze niet echt. Vraag dit aan wie de server beheert.
+        <details class="panel-fold">
+            <summary class="panel-fold__toggle">Technische uitleg</summary>
+            <p class="panel-fold__text">De mailer staat op "{{ config('mail.default') }}". Stel in <code>.env</code> een SMTP-server in (zie docs/mail.md).</p>
+        </details>
     </x-alert>
 @endunless
 @unless (\App\Services\Mail\SchedulerHeartbeat::ranRecently())
     <x-alert type="warning">
-        De planner heeft de laatste 5 minuten niet gelopen: mailings blijven in de wachtrij staan. Zie docs/mail.md.
+        Mailings worden nu niet verstuurd: de planner op de server draait niet. Vraag dit aan wie de server beheert.
+        <details class="panel-fold">
+            <summary class="panel-fold__toggle">Technische uitleg</summary>
+            <p class="panel-fold__text">De planner (<code>php artisan schedule:run</code>, elke minuut) heeft de laatste 5 minuten niet gelopen. Alleen een queue-worker is niet genoeg. Lokaal start <code>php artisan dev</code> de planner mee. Zie docs/mail.md.</p>
+        </details>
     </x-alert>
 @endunless

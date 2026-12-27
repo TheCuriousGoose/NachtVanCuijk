@@ -155,7 +155,7 @@ class DraftFlowTest extends EditorTestCase
         $this->block();
 
         $this->change(fn (array $blocks) => $blocks)->assertOk()
-            ->assertJsonPath('message', 'Opgeslagen. Deze editie staat nog niet op de website.');
+            ->assertJsonPath('message', 'Opgeslagen voor deze editie.');
     }
 
     public function test_discarding_returns_to_the_published_page(): void
@@ -271,7 +271,7 @@ class DraftFlowTest extends EditorTestCase
     public function test_the_pages_screen_leads_to_the_editor_and_marks_a_draft(): void
     {
         $this->block();
-        $marked = 'Niet-gepubliceerde wijzigingen';
+        $marked = 'Concept: niet-gepubliceerde wijzigingen';
 
         $this->get(route('panel.pages.index', $this->event))
             ->assertSee(route('panel.editor.show', [$this->event, 'home']))

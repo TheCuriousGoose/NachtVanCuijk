@@ -5,7 +5,7 @@
     <x-alert type="success" :message="session('success')" />
     <x-alert type="error" :message="session('error')" />
 
-    <x-panel.table stack label="Panelgebruikers" empty="Geen gebruikers." empty-icon="users" :headers="['Gebruikersnaam', 'Acties']">
+    <x-panel.table stack label="Gebruikers" empty="Geen gebruikers." empty-icon="users" :headers="['Gebruikersnaam', 'Acties']">
         @foreach ($users as $user)
             <tr class="panel-table__row">
                 <td class="panel-table__cell" data-label="Gebruikersnaam">{{ $user->username }}</td>
@@ -42,14 +42,27 @@
 
     <x-panel.mail-warnings />
 
+    @php
+        $technical = ['Mailer', 'Server', 'Mailings per minuut'];
+    @endphp
     <dl class="settings__mail">
-        @foreach ($mail as $term => $value)
+        @foreach (\Illuminate\Support\Arr::except($mail, $technical) as $term => $value)
             <dt class="settings__term">{{ $term }}</dt>
             <dd class="settings__value">{{ $value }}</dd>
         @endforeach
-        <dt class="settings__term">Planner</dt>
-        <dd class="settings__value">{{ $schedulerRun ? 'Liep voor het laatst op '.$schedulerRun->format('d-m-Y H:i') : 'Heeft nog niet gelopen' }}</dd>
     </dl>
+
+    <details class="panel-fold">
+        <summary class="panel-fold__toggle">Technische gegevens</summary>
+        <dl class="settings__mail">
+            @foreach (\Illuminate\Support\Arr::only($mail, $technical) as $term => $value)
+                <dt class="settings__term">{{ $term }}</dt>
+                <dd class="settings__value">{{ $value }}</dd>
+            @endforeach
+            <dt class="settings__term">Planner</dt>
+            <dd class="settings__value">{{ $schedulerRun ? 'Liep voor het laatst op '.$schedulerRun->format('d-m-Y H:i') : 'Heeft nog niet gelopen' }}</dd>
+        </dl>
+    </details>
 
     <form class="panel-toolbar" method="POST" action="{{ route('panel.mail.test') }}">
         @csrf

@@ -8,33 +8,30 @@ use App\Models\Event;
 use App\Services\Editions\CurrentEdition;
 use App\Services\Mail\MailSettings;
 use App\Services\Mail\SchedulerHeartbeat;
+use App\Services\Settings\SiteSettings;
 use Illuminate\Support\Collection;
 
-/**
- * What an organiser should look at, each with a link to where it can be solved.
- *
- * @phpstan-type Item array{text: string, url: string, link: string}
- */
-class Attention
+/** @phpstan-type Item array{text: string, url: string, link: string} */
+class DashboardWarnings
 {
-    public function __construct(private readonly CurrentEdition $editions) {}
+    public function __construct(
+        private readonly CurrentEdition $editions,
+        private readonly SiteSettings $settings,
+    ) {}
 
     /**
-     * About the edition on the dashboard.
-     *
-     * @param  Collection<int, Classroom>  $classrooms  with their occupancy in this edition
+     * @param  Collection<int, Classroom>  $classrooms
      * @return list<Item>
      */
-    public function edition(Event $edition, Collection $classrooms, int $failedMails): array
+    public function forEvent(Event $edition, Collection $classrooms, int $failedMails): array
     {
         $active = $this->editions->active();
         $items = [];
 
-        // The checks on dates and signups are about the edition on the website, not one that is being prepared.
+        // Dates and signups are only checked for the edition on the website.
         if ($active === null) {
             $items[] = $this->item('Er is geen actieve editie: de website toont geen datum en niemand kan zich inschrijven.', 'panel.events.index', 'Naar edities');
         } elseif (! $edition->is($active)) {
-            // The switcher says that this one is not on the website.
         } elseif ($edition->hasPassed()) {
             $items[] = $this->item(
                 $edition->signups_open ? 'De actieve editie is voorbij en de inschrijving staat nog open.' : 'De actieve editie is voorbij.',
@@ -51,14 +48,14 @@ class Attention
 
         if ($failedMails > 0) {
             $items[] = $this->item(
-                $failedMails === 1 ? 'Bij 1 aanmelding is de bevestigingsmail mislukt.' : "Bij {$failedMails} aanmeldingen is de bevestigingsmail mislukt.",
+                $failedMails === 1 ? 'Bij 1 inschrijving is de bevestigingsmail mislukt.' : "Bij {$failedMails} inschrijvingen is de bevestigingsmail mislukt.",
                 'panel.signups.index',
                 'Bekijk ze',
                 ['event' => $edition->getKey(), 'confirmation' => 'failed'],
             );
         }
 
-        // A room with capacity 0 is out of use, not full, unless someone is still in it.
+        // Capacity 0 is a room out of use, not a full one.
         $full = $classrooms->filter(fn (Classroom $classroom) => $classroom->isFull() && ($classroom->capacity > 0 || $classroom->signups_count > 0));
 
         if ($full->isNotEmpty()) {
@@ -68,7 +65,7 @@ class Attention
         return $items;
     }
 
-    /** @return list<Item> Messages nobody has read yet and mail problems, whatever the edition. */
+    /** @return list<Item> */
     public function general(): array
     {
         $items = [];
@@ -78,12 +75,16 @@ class Attention
             $items[] = $this->item($unread === 1 ? 'Er is 1 ongelezen bericht.' : "Er zijn {$unread} ongelezen berichten.", 'panel.messages.index', 'Naar berichten');
         }
 
+        if ($this->settings->contactAddresses() === []) {
+            $items[] = $this->item('Niemand krijgt een e-mail bij een bericht van de contactpagina. Ze staan alleen bij Berichten.', 'panel.settings.general', 'Adres invullen');
+        }
+
         if (! MailSettings::delivers()) {
-            $items[] = $this->item('E-mail wordt niet echt verstuurd (mailer "'.config('mail.default').'").', 'panel.settings.index', 'Naar e-mail');
+            $items[] = $this->item('E-mails komen nu niet aan: de website verstuurt ze niet echt.', 'panel.settings.index', 'Meer uitleg');
         }
 
         if (! SchedulerHeartbeat::ranRecently()) {
-            $items[] = $this->item('De planner loopt niet: mailings blijven in de wachtrij staan.', 'panel.settings.index', 'Naar e-mail');
+            $items[] = $this->item('Mailings worden nu niet verstuurd: de planner op de server draait niet.', 'panel.settings.index', 'Meer uitleg');
         }
 
         return $items;

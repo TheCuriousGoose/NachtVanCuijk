@@ -55,7 +55,8 @@ trait MigratesOldDatabase
             $event->blocks()->get()->countBy(fn (EventBlock $block) => $block->page->value)->sortKeys()->all(),
         );
         $this->assertTrue($event->is_active);
-        $this->assertTrue($event->signups_open);
+        // That night has been: the site must not take signups for it again.
+        $this->assertFalse($event->signups_open);
 
         $this->assertSame(5, $event->signups()->count());
         // The old site never asked for consent to send mail.

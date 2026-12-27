@@ -49,7 +49,7 @@ class SignupManagementTest extends PanelTestCase
 
         $this->get(route('panel.signups.create', ['return' => ['event' => $older->getKey()]]))
             ->assertOk()
-            ->assertSee('Deze aanmelding hoort bij '.$older->select_label, false)
+            ->assertSee('Deze inschrijving hoort bij '.$older->select_label, false)
             ->assertSee('name="return[event]" value="'.$older->getKey().'"', false);
     }
 
@@ -221,7 +221,7 @@ class SignupManagementTest extends PanelTestCase
         $signup = $this->signup($this->edition, ['first_name' => 'Mila', 'last_name' => 'Bos']);
 
         $this->get(route('panel.signups.edit', $signup))
-            ->assertSee('De aanmelding van Mila Bos wordt verwijderd, inclusief de competitie-inschrijvingen.', false);
+            ->assertSee('De inschrijving van Mila Bos wordt verwijderd, met de competitie-inschrijvingen. Ook naam en e-mailadres bij verzonden mailings worden gewist.', false);
     }
 
     public function test_return_filters_are_validated_and_no_free_redirect_is_followed(): void
@@ -247,5 +247,34 @@ class SignupManagementTest extends PanelTestCase
         $this->put(route('panel.signups.save', $signup), [])->assertRedirect(route('panel.login'));
         $this->delete(route('panel.signups.destroy', $signup))->assertRedirect(route('panel.login'));
         $this->assertNotNull(Signup::query()->find($signup->getKey()));
+    }
+
+    public function test_the_games_of_a_signup_can_be_set_and_cleared(): void
+    {
+        [$quiz, $race] = CompetitionGame::factory()->count(2)->create();
+        $this->edition->competitionGames()->attach([$quiz->getKey(), $race->getKey()]);
+        $signup = $this->signup($this->edition);
+
+        $this->get(route('panel.signups.edit', $signup))->assertSee('name="games[]"', false);
+
+        $this->put(route('panel.signups.save', $signup), $this->form(['games' => [(string) $race->getKey()]]))->assertSessionHasNoErrors();
+        $this->assertSame([$race->getKey()], $signup->competitionGames()->pluck('competition_games.id')->all());
+
+        $this->put(route('panel.signups.save', $signup), $this->form())->assertSessionHasNoErrors();
+        $this->assertSame(1, $signup->competitionGames()->count());
+
+        $this->put(route('panel.signups.save', $signup), $this->form(['games' => '']))->assertSessionHasNoErrors();
+        $this->assertSame(0, $signup->competitionGames()->count());
+    }
+
+    public function test_a_game_of_another_edition_cannot_be_picked(): void
+    {
+        $foreign = CompetitionGame::factory()->create();
+        Event::factory()->create(['starts_at' => now()->subYear()])->competitionGames()->attach($foreign);
+
+        $this->post(route('panel.signups.store'), $this->form(['games' => [(string) $foreign->getKey()]]))
+            ->assertSessionHasErrors(['games.0' => 'Deze game hoort niet bij deze editie.']);
+
+        $this->assertSame(0, Signup::query()->count());
     }
 }

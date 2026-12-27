@@ -2,10 +2,8 @@
 
 namespace App\Enums;
 
-/**
- * The kinds of blocks a page is built from. fields() and itemFields() name the columns of
- * event_blocks and event_block_items that the type uses.
- */
+use App\Support\Content\SitePage;
+
 enum BlockType: string
 {
     case Hero = 'hero';
@@ -51,7 +49,6 @@ enum BlockType: string
         };
     }
 
-    /** One line for the "Blok toevoegen" picker. */
     public function description(): string
     {
         return match ($this) {
@@ -87,7 +84,7 @@ enum BlockType: string
         };
     }
 
-    /** @return list<string> Empty when the type has no items. */
+    /** @return list<string> */
     public function itemFields(): array
     {
         return match ($this) {
@@ -96,7 +93,6 @@ enum BlockType: string
             // The title of a photo is the caption under it.
             self::Photos => ['title', ...self::IMAGE],
             self::Columns => ['title', 'body', ...self::IMAGE, 'link_label', 'link_url'],
-            // The one item is the text used instead once many people have signed up.
             self::CallToAction => ['title', 'body'],
             default => [],
         };
@@ -114,17 +110,11 @@ enum BlockType: string
         };
     }
 
-    /**
-     * A fixed block holds the working part of a page, such as a form: the page where it is allowed has
-     * exactly one, always visible. It can be moved and its texts changed. Read through
-     * App\Support\Content\FixedBlocks.
-     */
     public function isFixed(): bool
     {
         return in_array($this, [self::SignupForm, self::ConfirmationSummary, self::CompetitionForm], true);
     }
 
-    /** What the button says when its text is left empty, for the blocks that always have one. */
     public function buttonFallback(): ?string
     {
         return match ($this) {
@@ -135,13 +125,13 @@ enum BlockType: string
         };
     }
 
-    /** At most one of these a page. */
+    // At most one of these a page.
     public function isSingle(): bool
     {
         return in_array($this, [self::Hero, self::Competitions, self::Places, self::Sponsors, self::Timeline, self::ContactForm], true);
     }
 
-    public function allowedOn(BlockPage $page): bool
+    public function allowedOn(SitePage $page): bool
     {
         $fixed = match ($this) {
             self::SignupForm => BlockPage::Signup,
@@ -154,6 +144,11 @@ enum BlockType: string
             return $page === $fixed;
         }
 
+        // The contact form only posts from its own page.
+        if (! $page instanceof BlockPage) {
+            return $this !== self::ContactForm;
+        }
+
         // Around a form and on the terms only calm blocks.
         if ($page->needsContent()) {
             return in_array($this, $page === BlockPage::Terms
@@ -162,7 +157,7 @@ enum BlockType: string
         }
 
         return match ($this) {
-            // A hero cannot be removed again, so only the pages that start with a photo get one.
+            // A standard page cannot lose its hero, so only those that start with a photo get one.
             self::Hero => $page === BlockPage::Home || $page === BlockPage::About,
             self::Sponsors => $page !== BlockPage::Charity,
             self::ContactForm => $page === BlockPage::Contact,

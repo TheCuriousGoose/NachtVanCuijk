@@ -70,10 +70,10 @@
 
         @if ($failed->total() > 0)
             <h2 class="mailing__heading">Mislukt</h2>
-            <x-panel.table stack label="Mislukte mails" :paginator="$failed" :headers="['Email', 'Reden']">
+            <x-panel.table stack label="Mislukte mails" :paginator="$failed" :headers="['E-mail', 'Reden']">
                 @foreach ($failed as $recipient)
                     <tr class="panel-table__row">
-                        <td class="panel-table__cell" data-label="Email">{{ $recipient->email }}</td>
+                        <td class="panel-table__cell" data-label="E-mail">{{ $recipient->email }}</td>
                         <td class="panel-table__cell" data-label="Reden">{{ $recipient->error }}</td>
                     </tr>
                 @endforeach

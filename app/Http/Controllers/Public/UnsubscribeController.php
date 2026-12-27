@@ -2,25 +2,49 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Enums\BlockPage;
 use App\Http\Controllers\Controller;
 use App\Models\MailingRecipient;
 use App\Models\MailOptOut;
+use App\Services\Content\PageService;
+use App\Services\Participants\Signups;
 use Illuminate\Contracts\View\View;
 
-/** Reached through the signed link in a mailing; no login. */
 class UnsubscribeController extends Controller
 {
-    /** Never opts out by itself: mail scanners open links too. */
+    // Never opts out by itself: mail scanners open links too.
     public function show(MailingRecipient $recipient): View
     {
+        if ($this->isWiped($recipient)) {
+            return $this->wipedPage();
+        }
+
         return view('pages.unsubscribe', ['done' => MailOptOut::covers($recipient->email)]);
     }
 
-    /** The button on the page, and the one-click request of mail programs (RFC 8058: no redirect). */
+    // Also the one-click request of mail programs (RFC 8058: answer 200, no redirect).
     public function store(MailingRecipient $recipient): View
     {
+        if ($this->isWiped($recipient)) {
+            return $this->wipedPage();
+        }
+
         MailOptOut::add($recipient->email);
 
         return view('pages.unsubscribe', ['done' => true]);
+    }
+
+    // The signup was deleted: what is left is a placeholder, not the reader's address.
+    private function isWiped(MailingRecipient $recipient): bool
+    {
+        return str_ends_with($recipient->email, Signups::ANONYMOUS_DOMAIN);
+    }
+
+    private function wipedPage(): View
+    {
+        return view('pages.unsubscribe', [
+            'wiped' => true,
+            'contactUrl' => app(PageService::class)->isOnWebsite(BlockPage::Contact) ? route('contact') : null,
+        ]);
     }
 }

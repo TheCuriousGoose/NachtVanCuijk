@@ -9,7 +9,6 @@
     font-weight: 600;
 }
 
-/* What the organisation knows you by: name and classroom. */
 .confirmation__details {
     display: flex;
     flex-direction: column;
@@ -34,6 +33,31 @@
     color: var(--color-accent);
 }
 
+.confirmation__value--small {
+    font-size: var(--font-size-lead);
+    font-weight: 600;
+    line-height: var(--line-text);
+}
+
+.confirmation__warning {
+    color: var(--color-error);
+    font-weight: 600;
+}
+
 .confirmation__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
     margin-top: var(--space-6);
+}
+
+.confirmation__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }

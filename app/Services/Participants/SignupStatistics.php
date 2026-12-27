@@ -7,12 +7,11 @@ use App\Models\Event;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
-/** The numbers about the signups of one edition. */
-class SignupFigures
+class SignupStatistics
 {
     private const DAYS_IN_CHART = 30;
 
-    /** @return array<string, int> Counted by the database in one query. */
+    /** @return array<string, int> */
     public function totals(Event $edition): array
     {
         $row = $edition->signups()->toBase()->selectRaw(
@@ -24,15 +23,11 @@ class SignupFigures
             sum(case when confirmation_failed_at is not null then 1 else 0 end) as mail_failed'
         )->first();
 
-        // A sum over no rows is null, and some drivers return numbers as strings.
+        // A sum over no rows is null, and some SQL drivers return numbers as strings.
         return array_map(intval(...), (array) $row);
     }
 
-    /**
-     * How the previous edition stood the same number of days before its start.
-     *
-     * @return array{difference: int, days: int}|string|null null without a previous edition, a sentence when it cannot be compared
-     */
+    /** @return array{difference: int, days: int}|string|null a sentence when it cannot be compared */
     public function comparison(Event $edition, int $total): array|string|null
     {
         $previous = Event::query()->where('starts_at', '<', $edition->starts_at)->latestFirst()->first();
@@ -41,7 +36,7 @@ class SignupFigures
             return null;
         }
 
-        // Rounded: a day on which the clock changes is not exactly 24 hours.
+        // Rounded: a day with a clock change is not 24 hours.
         $days = max(0, (int) round(today()->diffInDays($edition->starts_at->copy()->startOfDay(), false)));
         $startDay = $previous->starts_at->copy()->endOfDay();
 
@@ -52,7 +47,6 @@ class SignupFigures
             [$startDay->copy()->subDays($days), $startDay],
         )->first();
 
-        // On or after the start day the final numbers are compared, which needs no history.
         if ($days === 0) {
             return ['difference' => $total - (int) $row->total, 'days' => 0];
         }
@@ -65,11 +59,7 @@ class SignupFigures
         return ['difference' => $total - (int) $row->by_then, 'days' => $days];
     }
 
-    /**
-     * The last days with signups, or up to today for an edition that is still coming.
-     *
-     * @return array{points: list<array{label: string, value: int}>, earlier: int}
-     */
+    /** @return array{points: list<array{label: string, value: int}>, earlier: int} */
     public function perDay(Event $edition): array
     {
         // sqlsrv has no date() function, and a cast to date gives sqlite only the year.
@@ -93,7 +83,6 @@ class SignupFigures
         $points = [];
 
         for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
-            // Dutch short months end in a period ("3 feb."), which reads badly inside a sentence.
             $points[] = ['label' => rtrim($date->translatedFormat('j M'), '.'), 'value' => $counts[$date->format('Y-m-d')] ?? 0];
         }
 
@@ -103,7 +92,7 @@ class SignupFigures
         ];
     }
 
-    /** @return Collection<int, CompetitionGame> The games of the edition with their entries_count, most entries first. */
+    /** @return Collection<int, CompetitionGame> */
     public function entriesPerGame(Event $edition): Collection
     {
         return CompetitionGame::query()

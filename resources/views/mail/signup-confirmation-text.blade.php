@@ -1,14 +1,20 @@
-{{-- Plain text is not HTML: escaping would show "van &#039;t Hof". Names cannot contain line breaks. --}}
+{{-- Unescaped: plain text is not HTML. Names cannot hold line breaks. --}}
 <x-mail.text>
-Beste, {!! $name !!}
+Beste {!! $name !!},
 
 Bedankt dat je je hebt ingeschreven voor de {!! $site->organisationName() !!}!
 
 Graag zien wij jou op {{ $date }} vanaf {{ $time }} uur op {!! $address !!}.@if ($classroom !== null) In lokaal {!! $classroom !!}.@endif
 
-@if ($snackCarPrice !== null)
 
-Heb je gekozen voor de frietkar van € {{ $snackCarPrice }}? Neem dit dan contant mee als je gaat inchecken!
+{!! $snackCar !!}
+
+@if ($calendarUrl !== null)
+Zet in je agenda: {!! $calendarUrl !!}
+@endif
+Route naar de locatie: {!! $routeUrl !!}
+@if ($competitionsUrl !== null)
+Aanmelden voor competities: {!! $competitionsUrl !!}
 @endif
 
 Met vriendelijke groeten,
@@ -16,6 +22,6 @@ Team {!! $site->organisationName() !!}
 @if ($site->link('discord') !== null)
 
 Voor meer over {!! $site->organisationName() !!}:
-Join onze discord: {!! $site->link('discord') !!}
+Kom naar onze Discord: {!! $site->link('discord') !!}
 @endif
 </x-mail.text>

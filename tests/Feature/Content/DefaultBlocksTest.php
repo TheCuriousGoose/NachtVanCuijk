@@ -56,7 +56,8 @@ class DefaultBlocksTest extends ContentTestCase
         }
 
         preg_match_all('/\{[^}]*\}/', $text, $found);
-        $this->assertSame([], array_diff(array_unique($found[0]), array_keys(EditionText::PLACEHOLDERS)));
+        // The call to action block fills the number of signups itself.
+        $this->assertSame([], array_diff(array_unique($found[0]), array_keys(EditionText::PLACEHOLDERS), ['{aanmeldingen}']));
     }
 
     public function test_the_migration_gives_existing_editions_the_pages(): void

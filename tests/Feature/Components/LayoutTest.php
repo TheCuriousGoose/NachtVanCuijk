@@ -15,7 +15,7 @@ class LayoutTest extends ComponentTestCase
         $this->assertXpathCount(1, '//meta[@name="description"][@content="Korte & krachtig"]', $html);
         $this->assertXpathCount(1, '//meta[@property="og:title"][@content="Over ons - Nacht Van Cuijk"]', $html);
         $this->assertXpathCount(1, '//meta[@property="og:url"][@content="'.url()->current().'"]', $html);
-        $this->assertXpathCount(1, '//meta[@property="og:image"][@content="'.asset('images/logo.png').'"]', $html);
+        $this->assertXpathCount(1, '//meta[@property="og:image"][@content="'.asset('images/share.jpg').'"]', $html);
         $this->assertXpathCount(1, '//link[@rel="canonical"][@href="'.url()->current().'"]', $html);
         $this->assertXpathCount(1, '//link[@rel="icon"][@href="'.asset('images/logo.ico').'"]', $html);
         $this->assertXpathCount(1, '//body/div[@class="public-layout"]/footer', $html);
@@ -70,14 +70,14 @@ class LayoutTest extends ComponentTestCase
         session()->put('_token', 'token-123');
 
         $html = $this->render(<<<'BLADE'
-            <x-layouts.panel title="Aanmeldingen">
+            <x-layouts.panel title="Inschrijvingen">
                 <p id="content">x</p>
                 @push('head') <meta name="extra-head" content="1"> @endpush
                 @push('scripts') <script src="/extra.js"></script> @endpush
             </x-layouts.panel>
         BLADE);
 
-        $this->assertSame(['Aanmeldingen - Panel - Nacht van Cuijk'], $this->texts('//head/title', $html));
+        $this->assertSame(['Inschrijvingen - Beheer - Nacht van Cuijk'], $this->texts('//head/title', $html));
         $this->assertXpathCount(1, '//meta[@name="csrf-token"][@content="token-123"]', $html);
         $this->assertXpathCount(1, '//link[@rel="icon"][@href="'.asset('images/panel/logo.ico').'"]', $html);
         $this->assertXpathCount(1, '//body[@class="panel-layout"]/header[@class="panel-nav"]', $html);

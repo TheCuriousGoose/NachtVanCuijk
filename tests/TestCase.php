@@ -3,10 +3,22 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Http\Request;
 use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
+    /**
+     * A test that acts as production leaves the trusted hosts on the request class, which outlives
+     * the application of that test.
+     */
+    protected function tearDown(): void
+    {
+        Request::setTrustedHosts([]);
+
+        parent::tearDown();
+    }
+
     /** Runs before RefreshDatabase and DatabaseMigrations touch any database. */
     protected function setUpTraits()
     {

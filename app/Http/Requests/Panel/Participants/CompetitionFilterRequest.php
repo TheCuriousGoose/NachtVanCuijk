@@ -18,6 +18,7 @@ class CompetitionFilterRequest extends FormRequest
     {
         return [
             'event' => ['nullable', 'bail', 'integer', 'exists:events,id'],
+            'game' => ['nullable', 'bail', 'integer'],
         ];
     }
 

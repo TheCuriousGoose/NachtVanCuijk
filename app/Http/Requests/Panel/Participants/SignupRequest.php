@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Panel\Participants;
 
 use App\Models\Classroom;
+use App\Models\CompetitionGame;
 use App\Models\Event;
 use App\Models\Signup;
 use App\Services\Participants\Signups;
@@ -10,10 +11,9 @@ use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** The signup form for adding and editing by hand. The edition is the one of the list (new) or of the signup (edit). */
 class SignupRequest extends FormRequest
 {
-    /** No control characters: names end up in plain text lists and mails. */
+    /** Names end up in plain text mails. */
     private const SINGLE_LINE = 'not_regex:/[\x00-\x1F\x7F]/';
 
     private ?Event $edition = null;
@@ -25,7 +25,6 @@ class SignupRequest extends FormRequest
         return true;
     }
 
-    /** Null when there is no edition to add the signup to. */
     public function edition(): ?Event
     {
         if (! $this->resolved) {
@@ -54,12 +53,12 @@ class SignupRequest extends FormRequest
             'email' => [
                 'bail', 'required', 'string', 'email', 'max:255',
                 function (string $attribute, mixed $value, Closure $fail) use ($edition, $ignore, $signup): void {
-                    // Imported data can hold duplicates: an unchanged address (ignoring case) is not a new duplicate.
+                    // Imported data holds duplicates: an unchanged address is not a new one.
                     if ($signup instanceof Signup && mb_strtolower((string) $signup->email) === mb_strtolower((string) $value)) {
                         return;
                     }
 
-                    // lower() keeps sqlite in line with the case-insensitive production databases.
+                    // lower() keeps sqlite case-insensitive like the production databases.
                     $taken = Signup::query()
                         ->where('event_id', $edition?->getKey())
                         ->whereRaw('lower(email) = ?', [mb_strtolower((string) $value)])
@@ -80,7 +79,16 @@ class SignupRequest extends FormRequest
             'is_present' => ['sometimes', 'boolean'],
             'has_paid_snack_car' => ['sometimes', 'boolean'],
             'override_full' => ['sometimes', 'boolean'],
+            // The form sends "games" empty when every box is off; without the field the entries stay.
+            'games' => ['sometimes', 'nullable', 'array'],
+            'games.*' => ['bail', 'integer', Rule::in($this->games($edition))],
         ];
+    }
+
+    /** @return array<int, int> */
+    private function games(?Event $event): array
+    {
+        return $event ? CompetitionGame::query()->ofEdition($event)->pluck('id')->all() : [];
     }
 
     /** @return array<string, string> */
@@ -96,6 +104,7 @@ class SignupRequest extends FormRequest
             'snack_car.*' => 'Maak een keuze voor de frietkar.',
             'classroom_id.required_if' => 'Kies een lokaal voor een deelnemer.',
             'classroom_id.*' => 'Kies een lokaal uit de lijst.',
+            'games.*' => 'Deze game hoort niet bij deze editie.',
         ];
     }
 }

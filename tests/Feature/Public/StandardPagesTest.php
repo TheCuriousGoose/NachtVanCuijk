@@ -57,10 +57,11 @@ class StandardPagesTest extends PublicTestCase
         }
 
         if (str_starts_with($state, 'confirmation')) {
-            $this->withSession([
-                'signup_confirmation' => $event->id,
-                'signup_ticket' => ['name' => 'Jan Jansen', 'classroom' => $state === 'confirmation-visitor' ? null : '1.19C'],
-            ]);
+            $visitor = $state === 'confirmation-visitor';
+            $this->withSession(['signup_ticket' => [
+                'event' => $event->id, 'name' => 'Jan Jansen', 'classroom' => $visitor ? null : '1.19C',
+                'email' => 'jan@example.com', 'snack_car' => ! $visitor, 'mailed' => true, 'at' => now()->getTimestamp(),
+            ]]);
         }
 
         $url = match (strtok($state, '-')) {

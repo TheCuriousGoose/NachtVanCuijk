@@ -11,6 +11,7 @@ use App\Models\Event;
 use App\Models\MailOptOut;
 use App\Models\Signup;
 use App\Services\Editions\CurrentEdition;
+use App\Services\Participants\CompetitionService;
 use App\Services\Participants\Signups;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -21,19 +22,22 @@ class SignupController extends Controller
 {
     private const PER_PAGE = 25;
 
-    public function __construct(private Signups $signups, private CurrentEdition $editions) {}
+    public function __construct(
+        private Signups $signups,
+        private CurrentEdition $editions,
+        private CompetitionService $competitions,
+    ) {}
 
     public function index(SignupFilterRequest $request): View
     {
         $filters = $request->validated();
         $edition = isset($filters['event']) ? Event::find((int) $filters['event']) : $this->editions->forPanel();
 
-        // A missing edition gives where event_id IS NULL, which matches nothing.
         $signups = Signup::query()
             ->where('event_id', $edition?->getKey())
             ->with('classroom')
             ->matching($filters)
-            ->orderBy('id')
+            ->byName()
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
@@ -41,8 +45,8 @@ class SignupController extends Controller
             'signups' => $signups,
             'edition' => $edition,
             'editions' => $this->editions->options(),
+            'otherEvent' => $edition && ! $edition->is($this->editions->forPanel()) ? $edition : null,
             'classrooms' => Classroom::query()->orderBy('number')->get(),
-            // The list state that the add, edit and delete pages return to.
             'back' => array_filter($filters + ['event' => $edition?->getKey()], fn ($value) => $value !== null && $value !== ''),
         ]);
     }
@@ -55,6 +59,7 @@ class SignupController extends Controller
             'signup' => new Signup,
             'edition' => $edition,
             'classrooms' => $this->signups->classroomChoices($edition),
+            'games' => $this->competitions->games($edition),
             'back' => SignupFilterRequest::returnFilters($request, $edition),
         ]);
     }
@@ -64,13 +69,13 @@ class SignupController extends Controller
         $edition = $request->edition();
 
         if ($edition === null) {
-            return to_route('panel.signups.index')->with('error', 'Er is geen editie om een aanmelding aan toe te voegen.');
+            return to_route('panel.signups.index')->with('error', 'Er is geen editie om een inschrijving aan toe te voegen.');
         }
 
         $signup = $this->signups->add($edition, $request->validated());
 
         return to_route('panel.signups.index', SignupFilterRequest::listFilters($request))
-            ->with('success', "Aanmelding van {$signup->full_name} is toegevoegd.");
+            ->with('success', "Inschrijving van {$signup->full_name} is toegevoegd.");
     }
 
     public function edit(Request $request, Signup $signup): View
@@ -80,6 +85,7 @@ class SignupController extends Controller
             'edition' => $signup->event,
             'optedOut' => MailOptOut::covers($signup->email),
             'classrooms' => $this->signups->classroomChoices($signup->event),
+            'games' => $this->competitions->games($signup->event),
             'back' => SignupFilterRequest::returnFilters($request, $signup->event),
         ]);
     }
@@ -89,17 +95,16 @@ class SignupController extends Controller
         $this->signups->change($signup, $request->validated());
 
         return to_route('panel.signups.index', SignupFilterRequest::listFilters($request))
-            ->with('success', "Aanmelding van {$signup->full_name} is opgeslagen.");
+            ->with('success', "Inschrijving van {$signup->full_name} is opgeslagen.");
     }
 
-    /** The competition entries go with the signup (foreign key cascade). */
     public function destroy(Request $request, Signup $signup): RedirectResponse
     {
         $name = $signup->full_name;
-        $signup->delete();
+        $this->signups->delete($signup);
 
         return to_route('panel.signups.index', SignupFilterRequest::listFilters($request))
-            ->with('success', "Aanmelding van {$name} is verwijderd.");
+            ->with('success', "Inschrijving van {$name} is verwijderd.");
     }
 
     public function update(UpdateSignupRequest $request, Signup $signup): JsonResponse

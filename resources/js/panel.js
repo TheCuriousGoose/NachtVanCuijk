@@ -1,15 +1,30 @@
 import './nav';
 import './classroom';
+import './check-in';
 
-// Checkboxes rendered by <x-panel.toggle> save themselves with a PATCH request.
 const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
-const failureMessage = (status) => {
-    if (status === 401 || status === 419) {
-        return 'Sessie verlopen. Ververs de pagina.';
+// Messages that are on the page at load are not announced by themselves.
+const live = document.querySelector('[data-live]');
+const flash = document.querySelector('.alert');
+
+if (live && flash) {
+    window.setTimeout(() => {
+        live.textContent = flash.textContent.trim();
+    }, 500);
+}
+
+const showFailure = (element, status) => {
+    if (status !== 401 && status !== 419) {
+        element.textContent = 'Opslaan mislukt.';
+
+        return;
     }
 
-    return 'Opslaan mislukt.';
+    const reload = document.createElement('a');
+    reload.href = window.location.href;
+    reload.textContent = 'Opnieuw laden';
+    element.replaceChildren('Niet opgeslagen: je sessie is verlopen. ', reload);
 };
 
 const save = async (checkbox) => {
@@ -35,11 +50,11 @@ const save = async (checkbox) => {
         // A followed redirect (for example to the login page) did not save anything.
         if (!response.ok || response.redirected) {
             checkbox.checked = !checkbox.checked;
-            status.textContent = failureMessage(response.status);
+            showFailure(status, response.status);
         }
     } catch {
         checkbox.checked = !checkbox.checked;
-        status.textContent = failureMessage(0);
+        showFailure(status, 0);
     } finally {
         checkbox.disabled = false;
 
@@ -48,6 +63,11 @@ const save = async (checkbox) => {
         }
     }
 };
+
+document.querySelectorAll('[data-print]').forEach((button) => {
+    button.hidden = false;
+    button.addEventListener('click', () => window.print());
+});
 
 document.addEventListener('change', (event) => {
     if (event.target.matches('input[data-toggle-url]')) {

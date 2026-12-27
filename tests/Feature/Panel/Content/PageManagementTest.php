@@ -82,7 +82,7 @@ class PageManagementTest extends PanelTestCase
         }
 
         $this->assertSame(count(BlockPage::cases()), substr_count($html, $this->badge('success', 'Op de website')));
-        $this->assertStringNotContainsString('Niet-gepubliceerde wijzigingen', $html);
+        $this->assertStringNotContainsString('Concept: niet-gepubliceerde wijzigingen', $html);
     }
 
     public function test_a_page_with_unpublished_changes_says_so(): void
@@ -92,12 +92,12 @@ class PageManagementTest extends PanelTestCase
         $opened = $drafts->open($event, BlockPage::About);
 
         // Only opening the editor is no change.
-        $this->get(route('panel.pages.index', $event))->assertDontSee('Niet-gepubliceerde wijzigingen');
+        $this->get(route('panel.pages.index', $event))->assertDontSee('Concept: niet-gepubliceerde wijzigingen');
 
         $drafts->save($event, BlockPage::About, $opened['revision'], $opened['blocks'], null);
 
         $html = $this->get(route('panel.pages.index', $event))->getContent();
-        $this->assertSame(1, substr_count($html, $this->badge('warning', 'Niet-gepubliceerde wijzigingen')));
+        $this->assertSame(1, substr_count($html, $this->badge('warning', 'Concept: niet-gepubliceerde wijzigingen')));
         $this->assertSame(count(BlockPage::cases()) - 1, substr_count($html, $this->badge('success', 'Op de website')));
     }
 

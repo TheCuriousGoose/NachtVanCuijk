@@ -1,2 +1,2 @@
 import './nav';
-import './classroom';
+import './submit-once';

@@ -5,9 +5,12 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "test:js": "node --test \"resources/js/editor/tests/*.test.mjs\""
+        "test:js": "node --test \"resources/js/tests/*.test.mjs\" \"resources/js/editor/tests/*.test.mjs\""
     },
     "devDependencies": {
+        "@fontsource/dela-gothic-one": "^6.0.0",
+        "@fontsource/figtree": "^6.0.0",
+        "@fontsource/montserrat": "^6.0.1",
         "concurrently": "^10.0.3",
         "laravel-vite-plugin": "^3.1",
         "vite": "^8.0.0"

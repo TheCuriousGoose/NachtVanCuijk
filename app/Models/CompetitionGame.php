@@ -20,6 +20,16 @@ class CompetitionGame extends Model
 
     use HasUploadedImage;
 
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        // SQL Server returns counts as text.
+        return [
+            'players_count' => 'integer',
+            'entries_count' => 'integer',
+        ];
+    }
+
     public function imageColumn(): string
     {
         return 'image_path';

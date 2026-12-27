@@ -45,7 +45,7 @@ class FormPagesTest extends PublicTestCase
         $this->get('/signup')->assertOk()->assertSee('action="'.route('signup.store').'"', false);
         $this->get('/competitions')->assertOk()->assertSee('action="'.route('competitions.store').'"', false)->assertSee('Valorant');
         $this->get('/terms')->assertOk()->assertSee('<h2>1. Tickets</h2>', false)->assertSee('<br />', false);
-        $this->withSession(['signup_confirmation' => $event->id, 'signup_ticket' => ['name' => 'Jan Jansen', 'classroom' => null]])
+        $this->withSession(['signup_ticket' => ['event' => $event->id, 'name' => 'Jan Jansen', 'classroom' => null, 'at' => now()->getTimestamp()]])
             ->get('/signup/confirmation')->assertOk()->assertSee('Jan Jansen')->assertSee('Bezoeker');
         $this->assertSame(0, EventBlock::count());
     }
@@ -120,7 +120,7 @@ class FormPagesTest extends PublicTestCase
         $this->gameFor($event);
         Classroom::factory()->create();
         $this->actingAs(User::factory()->create());
-        $this->withSession(['signup_confirmation' => $event->id, 'signup_ticket' => ['name' => 'Echte Bezoeker', 'classroom' => '9.99']]);
+        $this->withSession(['signup_ticket' => ['event' => $event->id, 'name' => 'Echte Bezoeker', 'classroom' => '9.99', 'at' => now()->getTimestamp()]]);
 
         foreach (['signup' => 'signup.store', 'competitions' => 'competitions.store', 'contact' => 'contact.store'] as $page => $route) {
             $this->get(route('panel.pages.preview', [$event, $page]))->assertOk()

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureCanonicalHost;
 use App\Http\Middleware\RequireEdition;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,8 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustHosts(at: fn () => EnsureCanonicalHost::trustedHosts(), subdomains: false);
+        $middleware->append(EnsureCanonicalHost::class);
+
         $middleware->alias(['panel.edition' => RequireEdition::class]);
-        // Guests go to the panel login; logged in users on the login page go to the panel home.
         $middleware->redirectGuestsTo(fn () => route('panel.login'));
         $middleware->redirectUsersTo(fn () => route('panel.home'));
     })
@@ -31,9 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // Too many or too large photos in one go. PHP drops the whole request before the session
-        // starts, so the panel gets its own page instead of a redirect with a message; the visual
-        // editor, which asks for JSON, gets the message as JSON.
+        // PHP drops a too large request before the session starts, so no redirect with a message.
         $exceptions->render(fn (PostTooLargeException $exception, Request $request) => match (true) {
             ! $request->is('panel/*') => null,
             $request->expectsJson() => response()->json(['message' => 'Dit is te groot om te versturen. Kies een kleinere foto.'], 413),

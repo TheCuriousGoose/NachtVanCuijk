@@ -239,7 +239,7 @@ class ClassroomManagementTest extends PanelTestCase
 
         $this->delete(route('panel.classrooms.destroy', $classroom))
             ->assertRedirect(route('panel.classrooms.index'))
-            ->assertSessionHas('error', 'Klaslokaal 1.19C heeft aanmeldingen en kan daarom niet worden verwijderd.');
+            ->assertSessionHas('error', 'Klaslokaal 1.19C heeft inschrijvingen en kan daarom niet worden verwijderd.');
 
         $this->assertModelExists($classroom);
         $this->assertSame($classroom->id, $signup->refresh()->classroom_id);

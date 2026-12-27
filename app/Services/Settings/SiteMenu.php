@@ -9,13 +9,8 @@ use App\Support\Settings\MenuLink;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
-/**
- * The menu on top and the footer. Everything is read and changed here, once per request (the
- * container binding is scoped).
- */
 class SiteMenu
 {
-    /** Including Home, which only shows on phones. */
     public const int HEADER_MAX = 7;
 
     public const int COLUMN_MAX = 3;
@@ -27,19 +22,19 @@ class SiteMenu
 
     public function __construct(private SiteSettings $settings) {}
 
-    /** @return Collection<int, MenuItem> every link of the menu on top, hidden ones too */
+    /** @return Collection<int, MenuItem> */
     public function headerItems(): Collection
     {
         return $this->rows()['header'];
     }
 
-    /** @return Collection<int, MenuColumn> every footer column with all its links */
+    /** @return Collection<int, MenuColumn> */
     public function columns(): Collection
     {
         return $this->rows()['columns'];
     }
 
-    /** @return list<array{label: string, link: MenuLink}> what visitors see on top */
+    /** @return list<array{label: string, link: MenuLink}> */
     public function header(): array
     {
         return $this->shown($this->headerItems());
@@ -53,7 +48,6 @@ class SiteMenu
         foreach ($this->columns() as $column) {
             $links = $this->shown($column->items);
 
-            // A column without anything to show leaves no gap.
             if ($links !== []) {
                 $columns[] = ['heading' => $column->heading, 'links' => $links];
             }
@@ -62,7 +56,7 @@ class SiteMenu
         return $columns;
     }
 
-    /** @return array{label: string, link: MenuLink}|null the purple button, when it is on and leads somewhere */
+    /** @return array{label: string, link: MenuLink}|null */
     public function button(): ?array
     {
         $label = trim($this->settings->get('header_button_label'));
@@ -80,7 +74,14 @@ class SiteMenu
             : $column->items()->count() >= self::COLUMN_LINKS_MAX;
     }
 
-    /** Adds a link at the end of the menu on top, or of a footer column. */
+    public function neighbour(MenuItem $item): ?MenuItem
+    {
+        $items = $this->siblings($item->menu_column_id)->orderBy('position')->orderBy('id')->get()->values();
+        $at = $items->search(fn (MenuItem $other) => $other->is($item));
+
+        return $at === false ? null : ($items->get($at + 1) ?? $items->get($at - 1));
+    }
+
     public function add(string $label, string $link, ?MenuColumn $column): MenuItem
     {
         return $this->change(fn () => MenuItem::create([
@@ -103,7 +104,6 @@ class SiteMenu
         $this->change(fn () => $item->delete());
     }
 
-    /** One place up or down among its neighbours; nothing happens at the end. */
     public function move(MenuItem $item, string $direction): void
     {
         $this->change(function () use ($item, $direction): void {
@@ -137,7 +137,6 @@ class SiteMenu
         $this->change(fn () => $column->update(['heading' => $heading]));
     }
 
-    /** The links of the column go with it. */
     public function deleteColumn(MenuColumn $column): void
     {
         $this->change(function () use ($column): void {
@@ -146,7 +145,6 @@ class SiteMenu
         });
     }
 
-    /** The one place to clear after a change; a cache across requests belongs here too. */
     public function forget(): void
     {
         $this->rows = null;
@@ -168,8 +166,6 @@ class SiteMenu
     }
 
     /**
-     * Visible links that lead somewhere.
-     *
      * @param  Collection<int, MenuItem>  $items
      * @return list<array{label: string, link: MenuLink}>
      */

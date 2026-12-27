@@ -10,8 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** A message a visitor sent with the form on the contact page. */
-#[Fillable(['event_id', 'name', 'email', 'message', 'read_at'])]
+#[Fillable(['event_id', 'name', 'email', 'message', 'read_at', 'answered_at'])]
 class ContactMessage extends Model
 {
     /** @use HasFactory<ContactMessageFactory> */
@@ -33,6 +32,6 @@ class ContactMessage extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['read_at' => 'datetime'];
+        return ['read_at' => 'datetime', 'answered_at' => 'datetime'];
     }
 }

@@ -14,7 +14,7 @@ class PanelComponentTest extends ComponentTestCase
         $html = $this->render('<x-panel.nav />');
 
         $this->assertSame(
-            ['Home', 'Aanmeldingen', 'Berichten', 'Competitie', 'Edities', "Pagina's", 'Menu en footer', 'Klaslokalen', 'Games', 'Sponsors', 'Tijdlijn', 'Mailings', 'Instellingen', 'Naar NVC Website', 'Naar Email'],
+            ['Home', 'Aan de deur', 'Inschrijvingen', 'Berichten', 'Competities', 'Edities', "Pagina's", 'Menu en footer', 'Klaslokalen', 'Games', 'Sponsors', 'Tijdlijn', 'Mailings', 'Instellingen', 'Naar NVC Website', 'Naar Email'],
             $this->texts('//a[@class="panel-nav__link"]', $html),
         );
         $this->assertXpathCount(1, '//a[@aria-current="page"][@href="'.route('panel.signups.index').'"]', $html);
@@ -176,5 +176,14 @@ class PanelComponentTest extends ComponentTestCase
         $html = $this->render('<x-panel.confirm id="d" action="/x" method="DELETE" title="T" label="Verwijderen" trigger="danger small" danger />');
 
         $this->assertXpathCount(1, '//button[@popovertarget="d"][not(@popovertargetaction)][contains(@class, "button--danger")]', $html);
+    }
+
+    public function test_the_layout_has_a_skip_link_and_a_place_for_messages_to_be_read_aloud(): void
+    {
+        $html = $this->render('<x-layouts.panel title="Test">x</x-layouts.panel>');
+
+        $this->assertXpathCount(1, '//body/a[@class="panel-layout__skip"][@href="#content"]', $html);
+        $this->assertXpathCount(1, '//main[@id="content"][@tabindex="-1"]', $html);
+        $this->assertXpathCount(1, '//p[@role="status"][@data-live]', $html);
     }
 }

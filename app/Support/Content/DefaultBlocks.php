@@ -124,7 +124,7 @@ final class DefaultBlocks
                 ...self::photo('night-2000.jpg'),
                 'items' => [[
                     'title' => 'De aanmeldingen gaan al hard!',
-                    'body' => 'We zijn hard op weg naar de 80 en voor de 80ste inschrijving hebben wij iets leuks klaar staan. Meld je snel aan en wie weet gaat deze prijs met jou mee!',
+                    'body' => 'Er zijn al {aanmeldingen} inschrijvingen. Meld je snel aan, zolang er nog plek is!',
                 ]],
             ],
             [

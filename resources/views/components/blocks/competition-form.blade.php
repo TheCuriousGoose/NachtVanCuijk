@@ -1,9 +1,7 @@
-{{-- Signing up for games. Only the title, the introduction and the text on the button are written in the panel. --}}
 @props(['block', 'event', 'data' => [], 'page' => 'competitions', 'heading' => 'h2', 'reverse' => false])
 @php
     $editor = \App\Support\Content\EditorMarkup::from($data, $event);
     $preview = $data['preview'] ?? false;
-    // In the preview and the editor nothing can be sent: the form has no address.
     $inert = $editor->on || $preview;
     $games = $data['games'] ?? collect();
     $title = \App\Support\Content\EditionText::plain($block->title, $event);
@@ -18,8 +16,11 @@
         </header>
 
         @unless ($inert)
-            <x-alert type="success" :message="session('success')" />
-            <x-alert type="error" :message="session('error')" />
+            <x-alert type="success" :message="session('success')" class="form-alert" tabindex="-1" autofocus />
+            <x-alert type="error" :message="session('error')" class="form-alert" tabindex="-1" autofocus />
+            @if ($errors->any())
+                <x-alert type="error" class="form-alert" tabindex="-1" autofocus>Je aanmelding is niet verstuurd. Kijk bij de velden met een melding.</x-alert>
+            @endif
         @endunless
 
         @if (! $event)
@@ -29,6 +30,12 @@
         @else
             @php
                 $gamesError = $errors->first('games') ?: $errors->first('games.*');
+
+                $emailError = null;
+                $unknown = 'Meld je eerst aan';
+                if ($event->signups_open && str_starts_with($errors->first('email'), $unknown)) {
+                    $emailError = new \Illuminate\Support\HtmlString('<a href="'.e(route('signup.create')).'">'.$unknown.'</a>'.e(substr($errors->first('email'), strlen($unknown))));
+                }
             @endphp
             <form class="competitions__form" @if ($inert) method="dialog" @else method="POST" action="{{ route('competitions.store') }}" @endif>
                 @csrf
@@ -43,8 +50,8 @@
                     @endif
                 </fieldset>
                 <div class="competitions__details">
-                    <x-form.field name="email" label="Email" hint="Let op, Geen KW1C email adres invoeren!" required class="competitions__field">
-                        <x-form.input type="email" autocomplete="email" maxlength="255" placeholder="Je Email hier..." />
+                    <x-form.field name="email" label="E-mailadres" hint="Let op: vul geen KW1C-adres in." :error="$emailError" required class="competitions__field">
+                        <x-form.input type="email" autocomplete="email" maxlength="255" placeholder="Je e-mailadres hier..." />
                     </x-form.field>
                     @unless ($inert)
                         <x-recaptcha />

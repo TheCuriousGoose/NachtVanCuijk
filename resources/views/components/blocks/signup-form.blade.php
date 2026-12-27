@@ -1,9 +1,7 @@
-{{-- The signup form. Only the title, an introduction and the text on the button are written in the panel. --}}
 @props(['block', 'event', 'data' => [], 'page' => 'signup', 'heading' => 'h2', 'reverse' => false])
 @php
     $editor = \App\Support\Content\EditorMarkup::from($data, $event);
     $preview = $data['preview'] ?? false;
-    // In the preview and the editor nothing can be sent: the form has no address.
     $inert = $editor->on || $preview;
     $classrooms = $data['classrooms'] ?? collect();
     $title = \App\Support\Content\EditionText::plain($block->title, $event);
@@ -18,7 +16,10 @@
         <x-editor.rich :editor="$editor" name="body" :text="$block->body" :event="$event" class="signup__intro" />
 
         @unless ($inert)
-            <x-alert type="error" :message="session('error')" />
+            <x-alert type="error" :message="session('error')" class="form-alert" tabindex="-1" autofocus />
+            @if ($errors->any() && $event?->signups_open)
+                <x-alert type="error" class="form-alert" tabindex="-1" autofocus>Je inschrijving is niet verstuurd. Kijk bij de velden met een melding.</x-alert>
+            @endif
         @endunless
 
         @if (! $event)
@@ -34,6 +35,9 @@
                 $chosen = old('classroom_id');
                 $chosen = is_scalar($chosen) ? (string) $chosen : '';
                 $placeError = $errors->first('classroom_id');
+                $visitor = old('visitor');
+                $visitor = is_scalar($visitor) ? (string) $visitor : '';
+                $visitorError = $errors->first('visitor');
             @endphp
             <form class="signup__form" @if ($inert) method="dialog" @else method="POST" action="{{ route('signup.store') }}" @endif>
                 @csrf
@@ -47,11 +51,11 @@
                         <x-form.field name="last_name" label="Achternaam" required>
                             <x-form.input autocomplete="family-name" maxlength="255" placeholder="Je achternaam hier..." />
                         </x-form.field>
-                        <x-form.field name="student_number" label="Leerlingnummer" hint="Indien je geen leerlingnummer hebt gebruik je postcode" required>
+                        <x-form.field name="student_number" label="Leerlingnummer" hint="Heb je geen leerlingnummer? Vul dan je postcode in." required>
                             <x-form.input maxlength="50" placeholder="Je leerlingnummer/postcode hier..." />
                         </x-form.field>
-                        <x-form.field name="email" label="Email" hint="Let op, Geen KW1C email adres invoeren!" required>
-                            <x-form.input type="email" autocomplete="email" maxlength="255" placeholder="Je Email hier..." />
+                        <x-form.field name="email" label="E-mailadres" hint="Let op: vul geen KW1C-adres in." required>
+                            <x-form.input type="email" autocomplete="email" maxlength="255" placeholder="Je e-mailadres hier..." />
                         </x-form.field>
                     </div>
                 </fieldset>
@@ -59,9 +63,21 @@
                 <fieldset class="signup__group">
                     <legend class="signup__legend">Deelname</legend>
                     <div class="signup__fields">
-                        <x-form.field name="visitor" label="Bezoeker" required>
-                            <x-form.select data-visitor-select :options="['1' => 'Ik kom alleen even kijken', '0' => 'Ik doe mee aan '.($site->chosen('organisation_name') ?? 'Nacht Van Cuijk')]" />
-                        </x-form.field>
+                        <fieldset class="signup__choice" @if ($visitorError) aria-describedby="visitor-error" @endif>
+                            <legend class="form-field__label">Wat kom je doen?<span class="form-field__required">(verplicht)</span></legend>
+                            <div class="signup__options">
+                                @foreach (['0' => 'Meedoen', '1' => 'Alleen kijken'] as $value => $text)
+                                    <label class="signup__option" for="visitor-{{ $value }}">
+                                        <input type="radio" id="visitor-{{ $value }}" name="visitor" value="{{ $value }}" data-visitor-choice required
+                                            @checked($visitor === (string) $value) @if ($visitorError) aria-invalid="true" @endif>
+                                        <span>{{ $text }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            @if ($visitorError)
+                                <span class="form-field__error" id="visitor-error">{{ $visitorError }}</span>
+                            @endif
+                        </fieldset>
                         <x-form.field name="snack_car" :label="'Frietkar (€ '.number_format((float) $event->snack_car_price, 2, ',', '.').')'" required>
                             <x-form.select :options="['1' => 'Ja', '0' => 'Nee']" />
                         </x-form.field>

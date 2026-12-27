@@ -14,7 +14,6 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** Menu en footer: the links around every page of the website. */
 class MenuController extends Controller
 {
     public function __construct(private SiteMenu $menu, private SiteSettings $settings) {}
@@ -50,7 +49,7 @@ class MenuController extends Controller
 
         $item = $this->menu->add($request->validated('label'), $request->link(), $column);
 
-        return $this->back("{$item->label} is toegevoegd.");
+        return $this->back("{$item->label} is toegevoegd.", focus: "item:{$item->id}:edit");
     }
 
     public function edit(MenuItem $menuItem): View
@@ -62,35 +61,42 @@ class MenuController extends Controller
     {
         $this->menu->update($menuItem, ['label' => $request->validated('label'), 'link' => $request->link()]);
 
-        return $this->back("{$menuItem->label} is opgeslagen.");
+        return $this->back("{$menuItem->label} is opgeslagen.", focus: "item:{$menuItem->id}:edit");
     }
 
     public function destroy(MenuItem $menuItem): RedirectResponse
     {
+        $next = $this->menu->neighbour($menuItem);
+        $list = $menuItem->menu_column_id ?? 'header';
         $this->menu->delete($menuItem);
 
-        return $this->back("{$menuItem->label} is verwijderd.");
+        return $this->back("{$menuItem->label} is verwijderd.", focus: $next === null ? "add:{$list}" : "item:{$next->id}:edit");
     }
 
     public function move(Request $request, MenuItem $menuItem): RedirectResponse
     {
-        $this->menu->move($menuItem, $request->validate(['direction' => ['required', Rule::in(['up', 'down'])]])['direction']);
+        $direction = $request->validate(['direction' => ['required', Rule::in(['up', 'down'])]])['direction'];
+        $this->menu->move($menuItem, $direction);
+        $where = $direction === 'up' ? 'omhoog' : 'omlaag';
 
-        return $this->back();
+        return $this->back("{$menuItem->label} is {$where} gezet.", focus: "item:{$menuItem->id}:{$direction}");
     }
 
     public function visibility(Request $request, MenuItem $menuItem): RedirectResponse
     {
         $this->menu->update($menuItem, ['is_visible' => $request->boolean('visible')]);
 
-        return $this->back($menuItem->is_visible ? "{$menuItem->label} is zichtbaar." : "{$menuItem->label} is verborgen.");
+        return $this->back(
+            $menuItem->is_visible ? "{$menuItem->label} is zichtbaar." : "{$menuItem->label} is verborgen.",
+            focus: "item:{$menuItem->id}:visibility",
+        );
     }
 
     public function button(MenuButtonRequest $request): RedirectResponse
     {
         $this->settings->save($request->settings());
 
-        return $this->back('De knop is opgeslagen.');
+        return $this->back('De knop is opgeslagen.', focus: 'button');
     }
 
     public function copyright(Request $request): RedirectResponse
@@ -101,13 +107,11 @@ class MenuController extends Controller
         );
         $this->settings->save(['footer_copyright' => (string) ($data['copyright'] ?? '')]);
 
-        return $this->back('De tekst onderaan is opgeslagen.');
+        return $this->back('De tekst onderaan is opgeslagen.', focus: 'copyright');
     }
 
-    private function back(?string $message = null, string $type = 'success'): RedirectResponse
+    private function back(string $message, string $type = 'success', ?string $focus = null): RedirectResponse
     {
-        $redirect = to_route('panel.menu.index');
-
-        return $message === null ? $redirect : $redirect->with($type, $message);
+        return to_route('panel.menu.index')->with([$type => $message, 'menu_focus' => $focus]);
     }
 }

@@ -84,6 +84,10 @@ test('limits of a type are respected', () => {
     assert.equal(createBlock({ type: 'facts', maxItems: 8 }).items.length, 2);
 });
 
+test('a new opening photo starts with the title of an own page', () => {
+    assert.equal(createBlock({ type: 'hero' }, 'Huisregels').title, 'Huisregels');
+});
+
 test('after publishing the history uses the new ids', () => {
     const store = createStore([block('b1')]);
     store.change((blocks) => blocks.push({ ...block('n9'), id: null }));

@@ -8,35 +8,25 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Turns an uploaded photo, straight from a phone, into files for the web: turned upright, without
- * metadata (such as the place it was taken), and in up to three widths. The path that is stored is
- * the widest one, "storage/{folder}/{name}-{width}x{height}.webp"; the narrower ones sit next to it.
- */
+// Re-encoding drops the metadata, GPS included. Stored: the widest file; narrower ones sit next to it.
 class ImageUploads
 {
     public const MAX_KILOBYTES = 15360;
 
     public const MAX_WIDTH = 2200;
 
-    public const VARIANT_WIDTHS = [900, 1600];
+    public const VARIANT_WIDTHS = [480, 900, 1600];
 
-    /** A 50 megapixel phone photo fits; far beyond that the server runs out of memory. */
+    // Far beyond a 50 megapixel phone photo the server runs out of memory.
     private const MAX_PIXELS = 64_000_000;
 
     private const PREFIX = 'storage/';
 
     private const UPLOAD_NAME = '~-(\d+)x(\d+)\.(webp|jpg|png)$~';
 
-    /** The bundled photos in public/images/home, made in several widths. */
     private const BUNDLED_NAME = '~^(images/home/[A-Za-z_-]+)-\d+\.(jpg|webp)$~';
 
-    /**
-     * @param  string  $field  the form field to report a problem on
-     * @return string the path to store, usable with asset()
-     *
-     * @throws ValidationException when the file is no usable photo or cannot be written
-     */
+    /** @throws ValidationException */
     public function store(UploadedFile $file, string $folder, string $field = 'image'): string
     {
         // Several big photos in one request take a while: start the time limit again for each.
@@ -72,10 +62,7 @@ class ImageUploads
         return self::PREFIX."{$name}.{$format}";
     }
 
-    /**
-     * Removes an upload with its narrower versions. Anything outside storage/{folder}/, such as the
-     * bundled files, stays. The caller makes sure nothing shows the file any more.
-     */
+    // Only uploads are removed, never bundled files.
     public function delete(?string $path, string $folder): void
     {
         if ($path === null || ! str_starts_with($path, self::PREFIX.$folder.'/') || str_contains($path, '..')) {
@@ -93,7 +80,6 @@ class ImageUploads
         Storage::disk('public')->delete(array_map(fn (string $file) => substr($file, strlen(self::PREFIX)), $files));
     }
 
-    /** Where the file behind a stored path is. */
     public static function absolutePath(string $path): string
     {
         return str_starts_with($path, self::PREFIX)
@@ -101,16 +87,13 @@ class ImageUploads
             : public_path($path);
     }
 
-    /** @return array{int, int}|null the size of an upload, without opening the file */
+    /** @return array{int, int}|null */
     public static function sizeFromName(string $path): ?array
     {
         return preg_match(self::UPLOAD_NAME, $path, $match) === 1 ? [(int) $match[1], (int) $match[2]] : null;
     }
 
-    /**
-     * @param  int  $width  the width of the file at $path
-     * @return array<int, string> every width there is of this image, narrowest first
-     */
+    /** @return array<int, string> */
     public static function widths(string $path, int $width): array
     {
         $widths = [$width => $path];
@@ -127,6 +110,14 @@ class ImageUploads
                     $widths[(int) $found[1]] = "{$match[1]}-{$found[1]}.{$match[2]}";
                 }
             }
+        } elseif (str_starts_with($path, 'images/')) {
+            $stem = preg_replace('~\.[a-z]+$~i', '', $path);
+
+            foreach (glob(public_path("{$stem}-*.webp")) ?: [] as $file) {
+                if (preg_match('~-(\d+)\.webp$~', $file, $found) === 1 && (int) $found[1] <= $width) {
+                    $widths[(int) $found[1]] = "{$stem}-{$found[1]}.webp";
+                }
+            }
         }
 
         ksort($widths);
@@ -139,10 +130,11 @@ class ImageUploads
         return preg_replace('~\.([a-z]+)$~', "-{$width}.$1", $path);
     }
 
-    /** @return array{GdImage, int} the photo upright and at most MAX_WIDTH wide, and its type */
+    /** @return array{GdImage, int} */
     private function read(UploadedFile $file, string $field): array
     {
-        $path = (string) $file->getRealPath();
+        // Not getRealPath(): Windows refuses that in C:\Windows\Temp, where Apache and IIS keep uploads.
+        $path = $file->getPathname();
         $info = $path === '' ? false : @getimagesize($path);
         $unreadable = 'Deze foto kan niet worden gelezen. Kies een JPG-, PNG- of WebP-afbeelding.';
 
@@ -180,7 +172,6 @@ class ImageUploads
         return [$this->upright($image, $orientation), $type];
     }
 
-    /** Applies the EXIF orientation, which is lost when the file is written again. */
     private function upright(GdImage $image, int $orientation): GdImage
     {
         // imagerotate turns against the clock.
@@ -228,7 +219,7 @@ class ImageUploads
         return (string) ob_get_clean();
     }
 
-    /** Decoding takes about five bytes a pixel; raises the memory limit for this request if needed. */
+    // Decoding takes about five bytes a pixel.
     private function makeRoomFor(int $pixels): bool
     {
         $limit = ini_parse_quantity((string) ini_get('memory_limit'));

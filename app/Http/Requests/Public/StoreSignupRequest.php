@@ -5,8 +5,10 @@ namespace App\Http\Requests\Public;
 use App\Models\Classroom;
 use App\Models\Event;
 use App\Rules\Recaptcha;
+use App\Rules\SafePersonName;
 use App\Services\Editions\CurrentEdition;
 use App\Services\Participants\Signups;
+use App\Support\Signups\SignupConfirmationSession;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -14,10 +16,14 @@ use Illuminate\Validation\Rule;
 
 class StoreSignupRequest extends FormRequest
 {
-    /** No control characters: names end up in the plain text mail. */
+    // These end up in the plain text mail.
     private const SINGLE_LINE = 'not_regex:/[\x00-\x1F\x7F]/';
 
+    private const NAME_LENGTH = 80;
+
     private ?Event $event = null;
+
+    private ?bool $repeat = null;
 
     public function authorize(): bool
     {
@@ -26,9 +32,29 @@ class StoreSignupRequest extends FormRequest
 
     public function currentEvent(): Event
     {
-        // Without an edition there is nothing to sign up for; the form page says so.
         return $this->event ??= $this->container->make(CurrentEdition::class)->active()
             ?? throw new HttpResponseException(to_route('signup.create'));
+    }
+
+    public function isRepeat(): bool
+    {
+        return $this->repeat ??= SignupConfirmationSession::repeats($this->session(), $this->currentEvent(), $this->fingerprint());
+    }
+
+    public function fingerprint(): string
+    {
+        $text = fn (string $field): string => is_scalar($value = $this->input($field)) ? (string) $value : '';
+
+        return hash('sha256', (string) json_encode([
+            $text('first_name'),
+            $text('last_name'),
+            $text('student_number'),
+            mb_strtolower($text('email')),
+            $text('visitor'),
+            $text('snack_car'),
+            $text('visitor') === '1' ? '' : $text('classroom_id'),
+            $text('wants_updates'),
+        ], JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
     protected function prepareForValidation(): void
@@ -39,9 +65,16 @@ class StoreSignupRequest extends FormRequest
     /** @return array<string, list<mixed>> */
     public function rules(): array
     {
+        // Nothing is saved for a repeat, and a reCAPTCHA answer only passes once.
+        if ($this->isRepeat()) {
+            return [];
+        }
+
+        $name = ['bail', 'required', 'string', 'max:'.self::NAME_LENGTH, new SafePersonName];
+
         return [
-            'first_name' => ['bail', 'required', 'string', 'max:255', self::SINGLE_LINE],
-            'last_name' => ['bail', 'required', 'string', 'max:255', self::SINGLE_LINE],
+            'first_name' => $name,
+            'last_name' => $name,
             'student_number' => ['bail', 'required', 'string', 'max:50', self::SINGLE_LINE],
             'email' => ['bail', 'required', 'string', 'email', 'max:255', function (string $attribute, mixed $value, Closure $fail): void {
                 if ($this->container->make(Signups::class)->emailTaken($this->currentEvent(), $value)) {
@@ -50,7 +83,6 @@ class StoreSignupRequest extends FormRequest
             }],
             'visitor' => ['required', Rule::in(['0', '1'])],
             'snack_car' => ['required', Rule::in(['0', '1'])],
-            // Optional and unticked by default; a browser sends "on" for a checkbox without a value.
             'wants_updates' => ['nullable', Rule::in(['0', '1', 'on'])],
             'classroom_id' => [
                 'bail', 'exclude_if:visitor,1', 'required_if:visitor,0', 'nullable', 'integer',
@@ -64,12 +96,17 @@ class StoreSignupRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'first_name.required' => 'Voer aub je voornaam in',
-            'last_name.required' => 'Voer aub je achternaam in',
-            'student_number.required' => 'Voer je studenten nummer of postcode in',
-            'email.required' => 'Voer je email in',
-            'email.email' => 'Voer een geldig Email adres in',
-            'visitor.*' => 'Voer in of je een bezoeker bent of niet',
+            'first_name.required' => 'Vul je voornaam in',
+            'first_name.max' => 'Je voornaam mag hooguit '.self::NAME_LENGTH.' tekens zijn',
+            'last_name.required' => 'Vul je achternaam in',
+            'last_name.max' => 'Je achternaam mag hooguit '.self::NAME_LENGTH.' tekens zijn',
+            'student_number.required' => 'Vul je leerlingnummer of postcode in',
+            'student_number.max' => 'Vul hooguit 50 tekens in',
+            'student_number.not_regex' => 'Gebruik alleen gewone tekens, op één regel',
+            'email.required' => 'Vul je e-mailadres in',
+            'email.email' => 'Vul een geldig e-mailadres in',
+            'email.max' => 'Vul een geldig e-mailadres in',
+            'visitor.*' => 'Kies wat je komt doen',
             'snack_car.*' => 'Maak een keuze voor de frietkar',
             'classroom_id.required_if' => 'Kies een lokaal',
             'classroom_id.*' => 'Kies een lokaal uit de lijst',

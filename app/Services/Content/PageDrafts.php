@@ -2,7 +2,6 @@
 
 namespace App\Services\Content;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
 use App\Exceptions\DraftConflict;
 use App\Exceptions\DraftInvalid;
@@ -13,18 +12,15 @@ use App\Models\EventPageDraft;
 use App\Services\Images\ImageUploads;
 use App\Support\Content\BlockLayout;
 use App\Support\Content\EditorMarkup;
+use App\Support\Content\SitePage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 use Throwable;
 
-/**
- * The unpublished changes of the visual editor, one draft per page of an edition. Every write locks
- * the edition, like PageBlocks does, and is refused when the page changed elsewhere meanwhile.
- */
 class PageDrafts
 {
-    /** Uploading is throttled too; this stops one draft from filling the disk. */
     public const MAX_UPLOADS = 200;
 
     private const UPLOAD_FOLDER = 'blocks';
@@ -36,13 +32,8 @@ class PageDrafts
         private ImageUploads $uploads,
     ) {}
 
-    /**
-     * For opening the editor. Without a draft it notes which published page the editor is given, so
-     * that a later change elsewhere is noticed.
-     *
-     * @return array{revision: int, hasDraft: bool, liveChanged: bool, blocks: list<array<string, mixed>>}
-     */
-    public function open(Event $event, BlockPage $page): array
+    /** @return array{revision: int, hasDraft: bool, liveChanged: bool, blocks: list<array<string, mixed>>} */
+    public function open(Event $event, SitePage $page): array
     {
         $this->pages->ensure($event, $page);
 
@@ -67,13 +58,11 @@ class PageDrafts
     }
 
     /**
-     * Autosave.
-     *
      * @param  array<mixed>  $input
      *
      * @throws DraftConflict|DraftInvalid
      */
-    public function save(Event $event, BlockPage $page, int $revision, array $input, ?int $userId): EventPageDraft
+    public function save(Event $event, SitePage $page, int $revision, array $input, ?int $userId): EventPageDraft
     {
         return $this->pages->locked($event, function () use ($event, $page, $revision, $input, $userId): EventPageDraft {
             $live = $event->pageBlocks($page)->get();
@@ -98,12 +87,7 @@ class PageDrafts
         });
     }
 
-    /**
-     * Keeps an uploaded photo with the draft. It does not change the revision.
-     *
-     * @return string the path to store
-     */
-    public function upload(Event $event, BlockPage $page, UploadedFile $file): string
+    public function upload(Event $event, SitePage $page, UploadedFile $file): string
     {
         // Outside the transaction: resizing takes a while and may not run twice.
         $path = $this->uploads->store($file, self::UPLOAD_FOLDER, 'photo');
@@ -129,14 +113,11 @@ class PageDrafts
     }
 
     /**
-     * Writes the draft to the published blocks in one transaction, keeping the ids of blocks and
-     * items, and ends the draft.
-     *
      * @return array{revision: int, published: bool, blocks: list<array<string, mixed>>}
      *
      * @throws DraftConflict|DraftInvalid
      */
-    public function publish(Event $event, BlockPage $page, int $revision, ?int $userId): array
+    public function publish(Event $event, SitePage $page, int $revision, ?int $userId): array
     {
         return $this->pages->locked($event, function () use ($event, $page, $revision, $userId): array {
             $live = $event->pageBlocks($page)->get();
@@ -158,7 +139,6 @@ class PageDrafts
 
             $published = $event->pageBlocks($page)->get();
             $this->finish($draft, $published, $userId);
-            // Photos that left the page, and uploads that did not make it.
             $this->pages->release([...$before, ...$previous]);
 
             return ['revision' => $draft->revision, 'published' => true, 'blocks' => $this->blocks->fromModels($published)];
@@ -166,13 +146,11 @@ class PageDrafts
     }
 
     /**
-     * Throws the draft away and returns to the published page.
-     *
      * @return array{revision: int, blocks: list<array<string, mixed>>}
      *
      * @throws DraftConflict
      */
-    public function discard(Event $event, BlockPage $page, int $revision, ?int $userId): array
+    public function discard(Event $event, SitePage $page, int $revision, ?int $userId): array
     {
         return $this->pages->locked($event, function () use ($event, $page, $revision, $userId): array {
             $live = $event->pageBlocks($page)->get();
@@ -187,26 +165,45 @@ class PageDrafts
         });
     }
 
-    public function hasDraft(Event $event, BlockPage $page): bool
+    public function hasDraft(Event $event, SitePage $page): bool
     {
         return (bool) $this->find($event, $page)->first()?->hasDraft();
     }
 
-    /** @return list<BlockPage> the pages of this edition with unpublished changes */
+    public function copyToDraft(Event $event, SitePage $from, SitePage $to, ?int $userId): void
+    {
+        $source = $this->current($event, $from);
+
+        if ($source->isEmpty()) {
+            return;
+        }
+
+        $new = fn (array $part): array => ['id' => null, 'key' => 'n-'.Str::random(12)] + $part;
+        $blocks = array_map(
+            fn (array $block): array => $new(['items' => array_map($new, $block['items'])] + $block),
+            $this->blocks->fromModels($source),
+        );
+
+        $this->pages->locked($event, function () use ($event, $to, $blocks, $userId): void {
+            $draft = $this->findForWriting($event, $to);
+            $draft->content = ['blocks' => $blocks, 'base' => $this->blocks->fingerprint(new Collection), 'uploads' => []];
+            $draft->revision++;
+            $draft->updated_by = $userId;
+            $draft->save();
+        });
+    }
+
+    /** @return list<string> */
     public function pagesWithDraft(Event $event): array
     {
         return EventPageDraft::query()->where('event_id', $event->getKey())->get()
             ->filter(fn (EventPageDraft $draft) => $draft->hasDraft())
-            ->map(fn (EventPageDraft $draft) => $draft->page)
+            ->map(fn (EventPageDraft $draft) => $draft->getRawOriginal('page'))
             ->values()->all();
     }
 
-    /**
-     * The page as it is being edited: the draft, else what is published.
-     *
-     * @return Collection<int, EventBlock>
-     */
-    public function current(Event $event, BlockPage $page): Collection
+    /** @return Collection<int, EventBlock> */
+    public function current(Event $event, SitePage $page): Collection
     {
         $blocks = $this->find($event, $page)->first()?->blocks()
             ?? $this->blocks->fromModels($event->pageBlocks($page)->get());
@@ -215,14 +212,12 @@ class PageDrafts
     }
 
     /**
-     * Unsaved blocks from the browser, checked, to render them.
-     *
      * @param  array<mixed>  $input
      * @return Collection<int, EventBlock>
      *
      * @throws DraftInvalid
      */
-    public function preview(Event $event, BlockPage $page, array $input): Collection
+    public function preview(Event $event, SitePage $page, array $input): Collection
     {
         $live = $event->pageBlocks($page)->get();
         $images = $this->allowedImages($event, $this->find($event, $page)->first());
@@ -231,13 +226,10 @@ class PageDrafts
     }
 
     /**
-     * Each block rendered with the editor attributes, hidden blocks too. Heading level and the side
-     * of a photo follow the visible blocks, as on the public page.
-     *
      * @param  Collection<int, EventBlock>  $blocks
      * @return array{html: array<string, string>, headed: bool, overlay: bool}
      */
-    public function render(Event $event, BlockPage $page, Collection $blocks): array
+    public function render(Event $event, SitePage $page, Collection $blocks): array
     {
         $layout = BlockLayout::of($blocks);
         $editor = new EditorMarkup(true, $event);
@@ -251,7 +243,7 @@ class PageDrafts
                 'block' => $block,
                 'event' => $event,
                 'data' => $data,
-                'page' => $page->value,
+                'page' => $page->key(),
                 'heading' => $heading,
                 'reverse' => $reverse,
             ])->render());
@@ -261,21 +253,18 @@ class PageDrafts
     }
 
     /** @return Builder<EventPageDraft> */
-    private function find(Event $event, BlockPage $page): Builder
+    private function find(Event $event, SitePage $page): Builder
     {
-        return EventPageDraft::query()->where('event_id', $event->getKey())->where('page', $page->value);
+        return EventPageDraft::query()->where('event_id', $event->getKey())->where('page', $page->key());
     }
 
-    /** The row of this page, locked; a new, unsaved one the first time. */
-    private function findForWriting(Event $event, BlockPage $page): EventPageDraft
+    private function findForWriting(Event $event, SitePage $page): EventPageDraft
     {
         return $this->find($event, $page)->lockForUpdate()->first()
             ?? new EventPageDraft(['event_id' => $event->getKey(), 'page' => $page, 'revision' => 0, 'content' => []]);
     }
 
     /**
-     * @param  string|null  $live  the fingerprint of the published page, when that must not have changed
-     *
      * @throws DraftConflict
      */
     private function assertCurrent(EventPageDraft $draft, int $revision, ?string $live = null): void
@@ -289,11 +278,7 @@ class PageDrafts
         }
     }
 
-    /**
-     * Ends the draft. The row stays, so that an editor still open elsewhere cannot overwrite.
-     *
-     * @param  Collection<int, EventBlock>  $live  the published page from now on
-     */
+    /** @param  Collection<int, EventBlock>  $live */
     private function finish(EventPageDraft $draft, Collection $live, ?int $userId): void
     {
         $draft->content = ['blocks' => null, 'base' => $this->blocks->fingerprint($live), 'uploads' => []];
@@ -302,7 +287,7 @@ class PageDrafts
         $draft->save();
     }
 
-    /** @return list<string> photos of this edition, and those uploaded or already used in this draft */
+    /** @return list<string> */
     private function allowedImages(Event $event, ?EventPageDraft $draft): array
     {
         return [
@@ -315,10 +300,10 @@ class PageDrafts
     }
 
     /**
-     * @param  list<array<string, mixed>>  $blocks  checked for publishing
+     * @param  list<array<string, mixed>>  $blocks
      * @param  Collection<int, EventBlock>  $live
      */
-    private function apply(array $blocks, Event $event, BlockPage $page, Collection $live): void
+    private function apply(array $blocks, Event $event, SitePage $page, Collection $live): void
     {
         $existing = $live->keyBy('id');
 
@@ -356,8 +341,6 @@ class PageDrafts
     }
 
     /**
-     * Only the columns the type uses; the model saves only what differs.
-     *
      * @param  array<string, mixed>  $data
      * @param  list<string>  $fields
      */

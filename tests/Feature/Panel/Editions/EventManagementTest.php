@@ -480,7 +480,7 @@ class EventManagementTest extends PanelTestCase
         $this->signup($event);
 
         $this->delete(route('panel.events.destroy', $event))
-            ->assertSessionHas('error', 'Deze editie heeft aanmeldingen en kan daarom niet worden verwijderd.');
+            ->assertSessionHas('error', 'Deze editie heeft inschrijvingen en kan daarom niet worden verwijderd.');
 
         $this->assertModelExists($event);
     }
@@ -492,7 +492,7 @@ class EventManagementTest extends PanelTestCase
 
         $this->delete(route('panel.events.destroy', $event))
             ->assertRedirect(route('panel.events.index'))
-            ->assertSessionHas('error', 'Deze editie heeft aanmeldingen en kan daarom niet worden verwijderd.');
+            ->assertSessionHas('error', 'Deze editie heeft inschrijvingen en kan daarom niet worden verwijderd.');
 
         $this->assertModelExists($event);
         $this->assertSame(1, $event->signups()->count());
@@ -576,5 +576,40 @@ class EventManagementTest extends PanelTestCase
         DB::disableQueryLog();
 
         return count(DB::getQueryLog());
+    }
+
+    public function test_activation_names_what_is_replaced(): void
+    {
+        $current = $this->edition(['is_active' => true, 'starts_at' => '2027-04-02 17:00:00', 'signups_open' => true]);
+        Signup::factory()->count(2)->for($current)->create(['classroom_id' => null]);
+        $this->edition(['starts_at' => '2027-10-01 17:00:00', 'signups_open' => false]);
+
+        $this->get(route('panel.events.index'))
+            ->assertSee('Nu actief: <strong>'.e($current->select_label).'</strong>, met 2 inschrijvingen.', false)
+            ->assertSee('gaan over op de nieuwe editie')
+            ->assertSee('Die van '.$current->formatted_date.' blijven bewaard bij die editie.')
+            ->assertSee('De inschrijving voor deze editie is gesloten');
+    }
+
+    public function test_an_edition_counts_as_past_only_after_its_end(): void
+    {
+        $night = $this->edition(['starts_at' => '2027-01-14 17:00:00', 'ends_at' => null]);
+
+        $this->travelTo('2027-01-15 03:00:00');
+        $this->assertFalse($night->hasPassed());
+        $this->post(route('panel.events.activate', $night))->assertSessionMissing('warning');
+
+        $this->travelTo('2027-01-15 07:01:00');
+        $this->assertTrue($night->hasPassed());
+
+        $night->update(['ends_at' => '2027-01-15 12:00:00']);
+        $this->assertFalse($night->hasPassed());
+    }
+
+    public function test_a_new_edition_starts_with_the_name_of_the_latest(): void
+    {
+        $this->edition(['name' => 'Nacht van Cuijk XL', 'starts_at' => '2026-10-02 17:00:00']);
+
+        $this->get(route('panel.events.create'))->assertSee('value="Nacht van Cuijk XL"', false);
     }
 }

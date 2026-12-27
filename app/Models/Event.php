@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-use App\Enums\BlockPage;
 use App\Services\Editions\CurrentEdition;
 use App\Services\Settings\SiteSettings;
+use App\Support\Content\SitePage;
+use Carbon\CarbonInterface;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -17,14 +18,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
-/** One edition of the Nacht van Cuijk. */
 #[Fillable(['name', 'starts_at', 'ends_at', 'location_name', 'location_address', 'snack_car_price', 'is_active', 'signups_open'])]
 class Event extends Model
 {
     /** @use HasFactory<EventFactory> */
     use HasFactory;
 
-    /** What an edition without its own end time or location gets. */
     public const DEFAULT_END_TIME = '7:00';
 
     public const DEFAULT_LOCATION_NAME = 'Koning Willem 1 College';
@@ -45,22 +44,14 @@ class Event extends Model
         static::deleted($forget);
     }
 
-    /**
-     * Newest edition first. The id decides between editions that start at the same time.
-     *
-     * @param  Builder<Event>  $query
-     */
+    /** @param  Builder<Event>  $query */
     #[Scope]
     protected function latestFirst(Builder $query): void
     {
         $query->orderByDesc('starts_at')->orderByDesc('id');
     }
 
-    /**
-     * Makes this the only active edition. Signups stay with the edition they were made for.
-     *
-     * @throws ModelNotFoundException when this event no longer exists; nothing changes then.
-     */
+    /** @throws ModelNotFoundException when this event no longer exists; nothing changes then. */
     public function activate(): void
     {
         DB::transaction(function (): void {
@@ -69,7 +60,7 @@ class Event extends Model
 
             static::query()->whereKeyNot($this->getKey())->where('is_active', true)->update(['is_active' => false]);
 
-            // Written with a query: this instance may be stale and think it is active already.
+            // A query: this instance may be stale and think it is active already.
             if (static::query()->whereKey($this->getKey())->update(['is_active' => true]) === 0) {
                 throw (new ModelNotFoundException)->setModel(static::class, [$this->getKey()]);
             }
@@ -82,10 +73,20 @@ class Event extends Model
         app(CurrentEdition::class)->forget();
     }
 
-    /** Whether the day of this edition is over. */
+    public function endMoment(): CarbonInterface
+    {
+        if ($this->ends_at !== null) {
+            return $this->ends_at;
+        }
+
+        $end = $this->starts_at->copy()->setTimeFromTimeString(self::DEFAULT_END_TIME);
+
+        return $end->lessThanOrEqualTo($this->starts_at) ? $end->addDay() : $end;
+    }
+
     public function hasPassed(): bool
     {
-        return $this->starts_at->isBefore(today());
+        return $this->endMoment()->isPast();
     }
 
     /** @return HasMany<Signup, $this> */
@@ -94,63 +95,49 @@ class Event extends Model
         return $this->hasMany(Signup::class);
     }
 
-    /**
-     * The games this edition offers.
-     *
-     * @return BelongsToMany<CompetitionGame, $this>
-     */
+    /** @return BelongsToMany<CompetitionGame, $this> */
     public function competitionGames(): BelongsToMany
     {
         return $this->belongsToMany(CompetitionGame::class)->withTimestamps();
     }
 
-    /** @return HasMany<EventBlock, $this> The blocks of the public pages. */
+    /** @return HasMany<EventBlock, $this> */
     public function blocks(): HasMany
     {
         return $this->hasMany(EventBlock::class);
     }
 
-    /**
-     * The published blocks of one page in order, hidden ones too, with their items.
-     *
-     * @return HasMany<EventBlock, $this>
-     */
-    public function pageBlocks(BlockPage $page): HasMany
+    /** @return HasMany<EventBlock, $this> */
+    public function pageBlocks(SitePage $page): HasMany
     {
         return $this->blocks()->with('items')->forPage($page)->ordered();
     }
 
-    /** For example "7:00". */
     protected function formattedEndTime(): Attribute
     {
         return Attribute::get(fn () => $this->ends_at?->format('G:i') ?? self::DEFAULT_END_TIME);
     }
 
-    /** The name of the location, for showing. */
     protected function locationLabel(): Attribute
     {
         return Attribute::get(fn () => $this->location_name ?: app(SiteSettings::class)->locationName());
     }
 
-    /** The address of the location, for showing. */
     protected function addressLabel(): Attribute
     {
         return Attribute::get(fn () => $this->location_address ?: app(SiteSettings::class)->locationAddress());
     }
 
-    /** For example "21 december 2023". */
     protected function formattedDate(): Attribute
     {
         return Attribute::get(fn () => $this->starts_at->locale('nl')->translatedFormat('j F Y'));
     }
 
-    /** For example "17:00". */
     protected function formattedTime(): Attribute
     {
         return Attribute::get(fn () => $this->starts_at->format('H:i'));
     }
 
-    /** For example "Nacht van Cuijk - 21 december 2023", to tell editions apart in a list. */
     protected function selectLabel(): Attribute
     {
         return Attribute::get(fn () => "{$this->name} - {$this->formatted_date}");

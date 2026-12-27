@@ -6,8 +6,8 @@
 <x-layouts.panel title="Dashboard">
     <x-panel.page-header title="Dashboard">
         @if ($edition)
-            <x-button :href="route('panel.signups.create', ['return' => ['event' => $edition->id]])" variant="small"><x-icon name="plus" /> Nieuwe aanmelding</x-button>
-            <x-button :href="route('panel.signups.index')" variant="secondary small"><x-icon name="user-check" /> Aanwezigheid bijhouden</x-button>
+            <x-button :href="route('panel.signups.create', ['return' => ['event' => $edition->id]])" variant="small"><x-icon name="plus" /> Nieuwe inschrijving</x-button>
+            <x-button :href="route('panel.check-in.index')" variant="secondary small"><x-icon name="user-check" /> Aan de deur</x-button>
         @else
             <x-button :href="route('panel.events.create')" variant="small"><x-icon name="plus" /> Nieuwe editie</x-button>
         @endif
@@ -45,7 +45,7 @@
         @endphp
 
         <div class="dashboard__stats">
-            <x-panel.stat label="Aanmeldingen" icon="users" :value="$number($totals['total'])" hero>
+            <x-panel.stat label="Inschrijvingen" icon="users" :value="$number($totals['total'])" hero>
                 <span>{{ $count($participants, 'deelnemer', 'deelnemers') }}, {{ $count($totals['visitors'], 'bezoeker', 'bezoekers') }}</span>
                 @if (is_string($comparison))
                     <span>{{ $comparison }}</span>
@@ -69,7 +69,7 @@
 
             <x-panel.stat label="Aanwezig" icon="user-check" :value="$number($totals['present'])">
                 <x-panel.meter :value="$totals['present']" :max="$totals['total']" />
-                <span>{{ $percentage($totals['present'], $totals['total']) }}% van de aanmeldingen is binnen</span>
+                <span>{{ $percentage($totals['present'], $totals['total']) }}% van de inschrijvingen is binnen</span>
             </x-panel.stat>
 
             <x-panel.stat label="Frietkar nog te ontvangen" icon="utensils" :value="'€ '.number_format($unpaid * (float) $edition->snack_car_price, 2, ',', '.')">
@@ -80,20 +80,20 @@
 
         <div class="dashboard__grid">
             <section class="dashboard__card dashboard__card--wide" aria-labelledby="dashboard-days">
-                <h2 class="dashboard__heading" id="dashboard-days"><x-icon name="chart-column" class="dashboard__icon" /> Aanmeldingen per dag</h2>
+                <h2 class="dashboard__heading" id="dashboard-days"><x-icon name="chart-column" class="dashboard__icon" /> Inschrijvingen per dag</h2>
                 @if ($days['points'] === [])
-                    <p class="dashboard__empty">Nog geen aanmeldingen.</p>
+                    <p class="dashboard__empty">Nog geen inschrijvingen.</p>
                 @else
                     @php
                         $points = collect($days['points']);
                         $peak = $points->sortByDesc('value')->first();
-                        $summary = $count($points->sum('value'), 'aanmelding', 'aanmeldingen')
+                        $summary = $count($points->sum('value'), 'inschrijving', 'inschrijvingen')
                             .($points->count() === 1 ? ' op '.$peak['label'] : ' van '.$points->first()['label'].' tot en met '.$points->last()['label'])
                             .($points->count() > 1 && $points->sum('value') > 0 ? ', de drukste dag was '.$peak['label'].' met '.$number($peak['value']) : '')
                             .($days['earlier'] > 0 ? '. Daarvoor: '.$number($days['earlier']) : '')
                             .'.';
                     @endphp
-                    <x-panel.columns :points="$days['points']" :summary="$summary" value-heading="Aanmeldingen" />
+                    <x-panel.columns :points="$days['points']" :summary="$summary" value-heading="Inschrijvingen" />
                 @endif
             </section>
 
@@ -129,9 +129,9 @@
             </section>
 
             <section class="dashboard__card dashboard__card--wide" aria-labelledby="dashboard-latest">
-                <h2 class="dashboard__heading" id="dashboard-latest"><x-icon name="users" class="dashboard__icon" /> Laatste aanmeldingen</h2>
+                <h2 class="dashboard__heading" id="dashboard-latest"><x-icon name="users" class="dashboard__icon" /> Laatste inschrijvingen</h2>
                 @if ($latest->isEmpty())
-                    <p class="dashboard__empty">Nog geen aanmeldingen.</p>
+                    <p class="dashboard__empty">Nog geen inschrijvingen.</p>
                 @else
                     <ul class="dashboard__latest">
                         @foreach ($latest as $signup)
@@ -146,7 +146,7 @@
                             </li>
                         @endforeach
                     </ul>
-                    <a href="{{ route('panel.signups.index') }}">Alle aanmeldingen</a>
+                    <a href="{{ route('panel.signups.index') }}">Alle inschrijvingen</a>
                 @endif
             </section>
         </div>

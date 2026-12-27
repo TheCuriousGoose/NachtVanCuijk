@@ -46,7 +46,8 @@ class SignupTest extends PublicTestCase
         $classroom = Classroom::factory()->create(['number' => '1.19C']);
 
         $this->post('/signup', $this->signupInput($classroom, ['first_name' => 'Sanne', 'last_name' => 'de Vries']))
-            ->assertSessionHas('signup_ticket', ['name' => 'Sanne de Vries', 'classroom' => '1.19C']);
+            ->assertSessionHas('signup_ticket.name', 'Sanne de Vries')
+            ->assertSessionHas('signup_ticket.classroom', '1.19C');
 
         $this->get('/signup/confirmation')->assertSeeInOrder(['confirmation__details', 'Sanne de Vries', '1.19C'], false);
 
@@ -98,19 +99,19 @@ class SignupTest extends PublicTestCase
     public static function invalidInput(): array
     {
         return [
-            'no first name' => ['first_name', '', 'Voer aub je voornaam in'],
-            'long first name' => ['first_name', str_repeat('a', 256), 'Het veld voornaam mag niet meer dan 255 tekens bevatten.'],
-            'first name with line break' => ['first_name', "Jan\nKlik hier", 'Het formaat van het veld voornaam is ongeldig.'],
+            'no first name' => ['first_name', '', 'Vul je voornaam in'],
+            'long first name' => ['first_name', str_repeat('a', 81), 'Je voornaam mag hooguit 80 tekens zijn'],
+            'first name with line break' => ['first_name', "Jan\nKlik hier", 'Gebruik alleen gewone tekens, op één regel.'],
             'first name as array' => ['first_name', ['Jan'], 'Het veld voornaam moet tekst zijn.'],
-            'no last name' => ['last_name', '', 'Voer aub je achternaam in'],
-            'long last name' => ['last_name', str_repeat('a', 256), 'Het veld achternaam mag niet meer dan 255 tekens bevatten.'],
-            'no student number' => ['student_number', '', 'Voer je studenten nummer of postcode in'],
-            'long student number' => ['student_number', str_repeat('1', 51), 'Het veld studentnummer mag niet meer dan 50 tekens bevatten.'],
-            'no email' => ['email', '', 'Voer je email in'],
-            'invalid email' => ['email', 'geen-adres', 'Voer een geldig Email adres in'],
-            'long email' => ['email', str_repeat('a', 250).'@example.com', 'Voer een geldig Email adres in'],
-            'no visitor choice' => ['visitor', '', 'Voer in of je een bezoeker bent of niet'],
-            'unknown visitor choice' => ['visitor', 'misschien', 'Voer in of je een bezoeker bent of niet'],
+            'no last name' => ['last_name', '', 'Vul je achternaam in'],
+            'long last name' => ['last_name', str_repeat('a', 81), 'Je achternaam mag hooguit 80 tekens zijn'],
+            'no student number' => ['student_number', '', 'Vul je leerlingnummer of postcode in'],
+            'long student number' => ['student_number', str_repeat('1', 51), 'Vul hooguit 50 tekens in'],
+            'no email' => ['email', '', 'Vul je e-mailadres in'],
+            'invalid email' => ['email', 'geen-adres', 'Vul een geldig e-mailadres in'],
+            'long email' => ['email', str_repeat('a', 250).'@example.com', 'Vul een geldig e-mailadres in'],
+            'no visitor choice' => ['visitor', '', 'Kies wat je komt doen'],
+            'unknown visitor choice' => ['visitor', 'misschien', 'Kies wat je komt doen'],
             'no snack car choice' => ['snack_car', '', 'Maak een keuze voor de frietkar'],
             'unknown snack car choice' => ['snack_car', '2', 'Maak een keuze voor de frietkar'],
             'no classroom' => ['classroom_id', '', 'Kies een lokaal'],
@@ -145,7 +146,7 @@ class SignupTest extends PublicTestCase
             ->from('/signup')
             ->post('/signup', $this->signupInput($classroom, ['email' => 'fout', 'last_name' => 'Van \'t Hof']))
             ->assertOk()
-            ->assertSee('Voer een geldig Email adres in')
+            ->assertSee('Vul een geldig e-mailadres in')
             ->assertSee('value="Van &#039;t Hof"', false)
             ->getContent();
 
@@ -221,15 +222,15 @@ class SignupTest extends PublicTestCase
             $mail->assertTo('jan@example.com', 'Jan Jansen');
             $mail->assertHasSubject('Nacht van Cuijk - Inschrijving');
 
-            foreach (['Beste, Jan Jansen', 'Bedankt dat je je hebt ingeschreven', '5 maart 2027', '17:00', 'Jan van Cuijkstraat 52, 5431 GC Cuijk. In lokaal 1.19C.', '7,50', 'Team Nacht van Cuijk'] as $text) {
+            foreach (['Beste Jan Jansen,', 'Bedankt dat je je hebt ingeschreven', '5 maart 2027', '17:00', 'Jan van Cuijkstraat 52, 5431 GC Cuijk. In lokaal 1.19C.', '7,50', 'Team Nacht van Cuijk'] as $text) {
                 $mail->assertSeeInHtml($text, false);
             }
 
-            foreach (['Beste, Jan Jansen', 'Graag zien wij jou op 5 maart 2027 vanaf 17:00 uur', 'In lokaal 1.19C.', 'frietkar van € 7,50?', 'https://discord.gg/3zhYPS3gZM', 'https://nachtvancuijk.nl', 'info@denachtvancuijk.nl'] as $text) {
+            foreach (['Beste Jan Jansen,', 'Graag zien wij jou op 5 maart 2027 vanaf 17:00 uur', 'In lokaal 1.19C.', 'gekozen voor de frietkar (€ 7,50).', 'https://discord.gg/3zhYPS3gZM', route('home'), 'info@denachtvancuijk.nl'] as $text) {
                 $mail->assertSeeInText($text);
             }
 
-            foreach (['href="https://discord.gg/3zhYPS3gZM"', 'href="https://nachtvancuijk.nl"', 'href="mailto:info@denachtvancuijk.nl"'] as $link) {
+            foreach (['href="https://discord.gg/3zhYPS3gZM"', 'href="'.route('home').'"', 'href="mailto:info@denachtvancuijk.nl"'] as $link) {
                 $mail->assertSeeInHtml($link, false);
             }
 
@@ -245,9 +246,9 @@ class SignupTest extends PublicTestCase
 
         Mail::assertSent(SignupConfirmation::class, function (SignupConfirmation $mail): bool {
             $mail->assertDontSeeInHtml('lokaal');
-            $mail->assertDontSeeInHtml('frietkar');
+            $mail->assertSeeInHtml('Je hebt niet voor de frietkar gekozen.');
             $mail->assertDontSeeInText('lokaal');
-            $mail->assertDontSeeInText('frietkar');
+            $mail->assertSeeInText('Je hebt niet voor de frietkar gekozen.');
             $mail->assertSeeInText('5431 GC Cuijk.');
 
             return true;
@@ -289,7 +290,7 @@ class SignupTest extends PublicTestCase
     {
         $this->currentEvent();
 
-        for ($attempt = 1; $attempt <= 30; $attempt++) {
+        for ($attempt = 1; $attempt <= 120; $attempt++) {
             $this->post('/signup', [])->assertSessionHasErrors('first_name');
         }
 

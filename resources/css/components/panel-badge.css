@@ -7,7 +7,7 @@
     color: var(--color-text);
     font-size: var(--badge-font-size, var(--font-size-small));
     font-weight: 600;
-    white-space: nowrap;
+    white-space: var(--badge-wrap, nowrap);
 }
 
 /* Keeps several badges together, also in a stacked row. */

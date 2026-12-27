@@ -110,6 +110,40 @@ class MenuTest extends PanelTestCase
         $this->assertSame(['Home', 'Over ons', 'Competities', 'Make-A-Wish', 'Contact'], $this->texts(self::TOP));
     }
 
+    /** The button of the list that holds the focus, outside the confirm dialogs. */
+    private function focused(): string
+    {
+        // A kept controller would keep the menu it read for an earlier request of this test.
+        app('router')->getRoutes()->getByName('panel.menu.index')->flushController();
+        $focused = $this->page(route('panel.menu.index'))->query('//main//*[@autofocus][not(ancestor::dialog)]');
+        $this->assertSame(1, $focused->length);
+
+        return $focused->item(0)->getAttribute('aria-label') ?: trim($focused->item(0)->textContent);
+    }
+
+    public function test_after_an_action_the_screen_returns_to_the_same_row(): void
+    {
+        $this->actingAs($this->panelUser());
+        $item = $this->header('Over ons');
+
+        $this->post(route('panel.menu.move', $item), ['direction' => 'down']);
+        $this->assertSame('Omlaag: Over ons', $this->focused());
+
+        // At the end of the list the other button takes over.
+        $this->post(route('panel.menu.move', $item), ['direction' => 'down']);
+        $this->post(route('panel.menu.move', $item), ['direction' => 'down']);
+        $this->post(route('panel.menu.move', $item), ['direction' => 'down']);
+        $this->assertSame('Omhoog: Over ons', $this->focused());
+
+        $this->post(route('panel.menu.visibility', $item), ['visible' => '0']);
+        $this->get(route('panel.menu.index'))->assertSee('<span class="menu-editor__done" id="menu-done" role="status">Over ons is verborgen.</span>', false);
+
+        $next = $this->header('Contact');
+        $this->post(route('panel.menu.move', $next), ['direction' => 'down']);
+        $this->delete(route('panel.menu.destroy', $next));
+        $this->assertStringStartsWith('Bewerken: ', $this->focused());
+    }
+
     public function test_the_menu_and_a_column_have_a_maximum(): void
     {
         $this->actingAs($this->panelUser());

@@ -1,7 +1,4 @@
-{{-- The look of the public site in e-mail form: tables and inline styles, because mail programs know
-     little else. The px sizes are on purpose, see the spec. It reads well without web fonts and without
-     images: the header is a dark band, so the alt text of the white logo stays visible.
-     The slot holds table rows: x-mail.card and x-mail.summary. --}}
+{{-- Tables, inline styles and px on purpose: mail programs know little else. --}}
 @props(['title'])
 <!doctype html>
 <html lang="nl">
@@ -30,7 +27,7 @@
                 {{ $slot }}
                 <tr>
                     <td style="padding:20px 24px 0; color:#f6f1ff; font-size:14px; text-align:center;">
-                        <a href="https://nachtvancuijk.nl" style="color:#ffb27d;">nachtvancuijk.nl</a>
+                        <a href="{{ route('home') }}" style="color:#ffb27d;">{{ parse_url(route('home'), PHP_URL_HOST) }}</a>
                         @if ($site->publicEmail() !== null)
                             <br><a href="mailto:{{ $site->publicEmail() }}" style="color:#ffb27d;">{{ $site->publicEmail() }}</a>
                         @endif

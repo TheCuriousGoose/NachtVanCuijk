@@ -1,6 +1,6 @@
 @php
     $isNew = ! $signup->exists;
-    $title = $isNew ? 'Aanmelding toevoegen' : 'Aanmelding bewerken';
+    $title = $isNew ? 'Inschrijving toevoegen' : 'Inschrijving bewerken';
 @endphp
 <x-layouts.panel :title="$title">
     <x-panel.page-header :title="$title" />
@@ -12,9 +12,9 @@
     @endif
 
     @if ($edition === null)
-        <x-alert>Er is geen editie om een aanmelding aan toe te voegen.</x-alert>
+        <x-alert>Er is geen editie om een inschrijving aan toe te voegen.</x-alert>
     @else
-        <x-alert type="info" class="panel-note">Deze aanmelding hoort bij {{ $edition->select_label }}.</x-alert>
+        <x-alert type="info" class="panel-note">Deze inschrijving hoort bij {{ $edition->select_label }}.</x-alert>
 
         <form class="panel-form" method="POST" action="{{ $isNew ? route('panel.signups.store') : route('panel.signups.save', $signup->id) }}">
             @csrf
@@ -34,7 +34,7 @@
             <x-form.field name="student_number" label="Leerlingnummer" required>
                 <x-form.input :value="$signup->student_number" />
             </x-form.field>
-            <x-form.field name="email" label="Email" required>
+            <x-form.field name="email" label="E-mail" required>
                 <x-form.input type="email" :value="$signup->email" autocomplete="email" />
             </x-form.field>
             <x-form.field name="visitor" label="Bezoeker" required>
@@ -49,6 +49,20 @@
                 </x-form.field>
                 <x-form.checkbox name="override_full" value="1" label="Toch plaatsen in vol lokaal" />
             </div>
+            @if ($games->isNotEmpty())
+                <fieldset class="panel-form__full">
+                    <legend class="panel-form__legend">Competities</legend>
+                    <input type="hidden" name="games" value="">
+                    <div class="panel-form__checks">
+                        @foreach ($games as $game)
+                            <x-form.checkbox name="games[]" :value="$game->id" :label="$game->title" :checked="$signup->exists && $signup->competitionGames->contains($game->id)" />
+                        @endforeach
+                    </div>
+                    @error('games.*')
+                        <p class="panel-form__error">{{ $message }}</p>
+                    @enderror
+                </fieldset>
+            @endif
             <x-form.checkbox name="is_present" value="1" label="Aanwezig" :checked="$signup->is_present" />
             <x-form.checkbox name="has_paid_snack_car" value="1" label="Frietkar betaald" :checked="$signup->has_paid_snack_car" />
 
@@ -88,8 +102,8 @@
         </section>
 
         <div class="panel-remove">
-            <x-panel.confirm :id="'delete-'.$signup->id" :action="route('panel.signups.destroy', ['signup' => $signup->id, 'return' => $back])" method="DELETE" title="Aanmelding verwijderen?" label="Verwijderen" icon="trash-2" trigger="danger small" danger>
-                <p>De aanmelding van {{ $signup->first_name }} {{ $signup->last_name }} wordt verwijderd, inclusief de competitie-inschrijvingen.</p>
+            <x-panel.confirm :id="'delete-'.$signup->id" :action="route('panel.signups.destroy', ['signup' => $signup->id, 'return' => $back])" method="DELETE" title="Inschrijving verwijderen?" label="Verwijderen" icon="trash-2" trigger="danger small" danger>
+                <p>De inschrijving van {{ $signup->first_name }} {{ $signup->last_name }} wordt verwijderd, met de competitie-inschrijvingen. Ook naam en e-mailadres bij verzonden mailings worden gewist.</p>
             </x-panel.confirm>
         </div>
     @endunless

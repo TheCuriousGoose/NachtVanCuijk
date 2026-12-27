@@ -35,8 +35,8 @@
         <x-form.field name="button_label" label="Knoptekst" hint="Leeg laten voor geen knop.">
             <x-form.input :value="$mailing->button_label" maxlength="100" />
         </x-form.field>
-        <x-form.field name="button_url" label="Knoplink" hint="Bijvoorbeeld het inschrijfformulier.">
-            <x-form.input type="url" :value="$mailing->button_url" maxlength="2048" />
+        <x-form.field name="button_url" label="Knoplink" hint="Een adres, of een pagina van de website zoals /inschrijven.">
+            <x-form.input inputmode="url" autocapitalize="none" spellcheck="false" :value="$mailing->button_url" maxlength="2048" />
         </x-form.field>
         <div class="panel-form__actions">
             <x-button>Concept opslaan</x-button>

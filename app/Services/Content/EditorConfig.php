@@ -9,17 +9,17 @@ use App\Enums\ImageFocus;
 use App\Models\Event;
 use App\Support\Content\EditionText;
 use App\Support\Content\FixedBlocks;
+use App\Support\Content\SitePage;
 
-/** What the visual editor in the browser needs to know about a page and its blocks. */
 class EditorConfig
 {
-    public function __construct(private readonly FixedBlocks $fixed) {}
+    public function __construct(private readonly FixedBlocks $fixed, private readonly PageService $pages) {}
 
     /**
      * @param  array{revision: int, hasDraft: bool, liveChanged: bool, blocks: list<array<string, mixed>>}  $draft
      * @return array<string, mixed>
      */
-    public function for(Event $event, BlockPage $page, array $draft): array
+    public function for(Event $event, SitePage $page, array $draft): array
     {
         return [
             'revision' => $draft['revision'],
@@ -40,15 +40,17 @@ class EditorConfig
                 'label' => $focus->label(),
                 'position' => $focus->objectPosition(),
             ], ImageFocus::cases()),
-            // Offered next to link fields; any safe link may be typed.
-            'linkSuggestions' => BlockPage::linkPaths(),
+            'linkSuggestions' => array_values(array_filter(
+                array_map(fn (SitePage $other) => $other->path(), $this->pages->linkable()),
+                fn (string $path) => $path !== '/',
+            )),
+            'heroFixed' => $page instanceof BlockPage,
+            'heroTitle' => $page instanceof BlockPage ? 'Nacht van Cuijk' : $this->pages->label($page),
             'blocks' => $this->blocks($draft['blocks']),
         ];
     }
 
     /**
-     * The blocks with what the browser shows but is never trusted with when it comes back.
-     *
      * @param  list<array<string, mixed>>  $blocks
      * @return list<array<string, mixed>>
      */
@@ -66,27 +68,27 @@ class EditorConfig
     }
 
     /** @return array<string, mixed> */
-    private function urls(Event $event, BlockPage $page): array
+    private function urls(Event $event, SitePage $page): array
     {
         $pages = [];
 
-        foreach (BlockPage::cases() as $other) {
-            $pages[$other->value] = route('panel.editor.show', [$event, $other->value]);
+        foreach ($this->pages->all() as $other) {
+            $pages[$other->key()] = route('panel.editor.show', [$event, $other->key()]);
         }
 
         return [
-            'document' => route('panel.editor.document', [$event, $page->value]),
-            'draft' => route('panel.editor.draft', [$event, $page->value]),
-            'render' => route('panel.editor.render', [$event, $page->value]),
-            'photos' => route('panel.editor.photos', [$event, $page->value]),
-            'publish' => route('panel.editor.publish', [$event, $page->value]),
-            'preview' => route('panel.pages.preview', [$event, $page->value, 'draft' => 1]),
+            'document' => route('panel.editor.document', [$event, $page->key()]),
+            'draft' => route('panel.editor.draft', [$event, $page->key()]),
+            'render' => route('panel.editor.render', [$event, $page->key()]),
+            'photos' => route('panel.editor.photos', [$event, $page->key()]),
+            'publish' => route('panel.editor.publish', [$event, $page->key()]),
+            'preview' => route('panel.pages.preview', [$event, $page->key(), 'draft' => 1]),
             'pages' => $pages,
         ];
     }
 
     /** @return array<string, mixed> */
-    private function type(BlockType $type, Event $event, BlockPage $page): array
+    private function type(BlockType $type, Event $event, SitePage $page): array
     {
         $fixed = $this->fixed->isFixed($type);
 
@@ -104,7 +106,7 @@ class EditorConfig
         ];
     }
 
-    /** @return array{text: string, links: list<array{label: string, url: string}>}|null where the content of a data block comes from */
+    /** @return array{text: string, links: list<array{label: string, url: string}>}|null */
     private function source(BlockType $type, Event $event): ?array
     {
         $link = fn (string $label, string $route, mixed $parameters = []) => ['label' => $label, 'url' => route($route, $parameters)];
@@ -136,7 +138,6 @@ class EditorConfig
     {
         $placeholders = [];
 
-        // Whatever EditionText fills in; the list grows there, not here.
         foreach (EditionText::values($event) as $token => $value) {
             $placeholders[] = ['token' => $token, 'value' => $value, 'label' => EditionText::PLACEHOLDERS[$token] ?? $token];
         }

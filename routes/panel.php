@@ -4,6 +4,9 @@ use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\Panel\Content\MenuColumnController;
 use App\Http\Controllers\Panel\Content\MenuController;
 use App\Http\Controllers\Panel\Content\PageController;
+use App\Http\Controllers\Panel\Content\PageCopyController;
+use App\Http\Controllers\Panel\Content\PageTrashController;
+use App\Http\Controllers\Panel\Content\PageVisibilityController;
 use App\Http\Controllers\Panel\Content\SponsorController;
 use App\Http\Controllers\Panel\Content\TimelineController;
 use App\Http\Controllers\Panel\Editions\ClassroomController;
@@ -14,10 +17,12 @@ use App\Http\Controllers\Panel\Mail\MailingController;
 use App\Http\Controllers\Panel\Mail\MailingDeliveryController;
 use App\Http\Controllers\Panel\Mail\OptOutController;
 use App\Http\Controllers\Panel\Mail\TestMailController;
+use App\Http\Controllers\Panel\Participants\CheckInController;
 use App\Http\Controllers\Panel\Participants\CompetitionController;
 use App\Http\Controllers\Panel\Participants\MessageController;
 use App\Http\Controllers\Panel\Participants\SignupConfirmationController;
 use App\Http\Controllers\Panel\Participants\SignupController;
+use App\Http\Controllers\Panel\Participants\SignupExportController;
 use App\Http\Controllers\Panel\System\DashboardController;
 use App\Http\Controllers\Panel\System\LoginController;
 use App\Http\Controllers\Panel\System\SettingsController;
@@ -49,8 +54,14 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     });
 
     // Participants.
+    Route::get('check-in', [CheckInController::class, 'index'])->name('check-in.index');
+    Route::get('check-in/state', [CheckInController::class, 'state'])->name('check-in.state');
+    Route::patch('check-in/{signup}', [CheckInController::class, 'update'])->whereNumber('signup')->name('check-in.update');
+
     Route::get('signups', [SignupController::class, 'index'])->name('signups.index');
     Route::get('signups/create', [SignupController::class, 'create'])->name('signups.create');
+    Route::get('signups/print', [SignupExportController::class, 'print'])->name('signups.print');
+    Route::get('signups/export', [SignupExportController::class, 'csv'])->name('signups.export');
     Route::post('signups', [SignupController::class, 'store'])->name('signups.store');
     Route::get('signups/{signup}/edit', [SignupController::class, 'edit'])->name('signups.edit');
     // PUT saves the whole form; PATCH is only used by the present/paid toggles.
@@ -62,12 +73,15 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         ->name('signups.confirmation');
 
     Route::get('competitions', [CompetitionController::class, 'index'])->name('competitions.index');
+    Route::post('competitions/{game}/entries', [CompetitionController::class, 'store'])->name('competitions.entries.store');
+    Route::delete('competitions/{game}/entries/{signup}', [CompetitionController::class, 'destroy'])->name('competitions.entries.destroy');
 
     // Messages of the contact page.
     Route::controller(MessageController::class)->prefix('messages')->name('messages.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('{contactMessage}', 'show')->whereNumber('contactMessage')->name('show');
         Route::post('{contactMessage}/unread', 'unread')->whereNumber('contactMessage')->name('unread');
+        Route::post('{contactMessage}/answered', 'answered')->whereNumber('contactMessage')->name('answered');
         Route::delete('{contactMessage}', 'destroy')->whereNumber('contactMessage')->name('destroy');
     });
 
@@ -83,9 +97,22 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     // Content: the pages of the website, per edition. Their blocks are edited in the visual editor,
     // which has its own file.
     Route::get('pages', [PageController::class, 'current'])->middleware('panel.edition')->name('pages.current');
-    Route::prefix('events/{event}')->group(function () {
-        Route::get('pages', [PageController::class, 'index'])->name('pages.index');
-        Route::get('preview/{page?}', [PageController::class, 'preview'])->name('pages.preview');
+    Route::prefix('events/{event}')->name('pages.')->group(function () {
+        Route::controller(PageController::class)->group(function () {
+            Route::get('pages', 'index')->name('index');
+            Route::get('pages/create', 'create')->name('create');
+            Route::post('pages', 'store')->name('store');
+            Route::get('pages/{page}/settings', 'edit')->name('edit');
+            Route::put('pages/{page}', 'update')->name('update');
+            Route::get('preview/{page?}', 'preview')->name('preview');
+        });
+        Route::post('pages/{page}/duplicate', PageCopyController::class)->name('duplicate');
+        Route::post('pages/{page}/visibility', PageVisibilityController::class)->name('visibility');
+        Route::controller(PageTrashController::class)->prefix('pages/{page}')->group(function () {
+            Route::delete('/', 'store')->name('trash');
+            Route::post('restore', 'restore')->name('restore');
+            Route::delete('permanently', 'destroy')->name('destroy');
+        });
     });
 
     // Menu and footer: the links around every page of the website.

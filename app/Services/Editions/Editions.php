@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
-/** Making, changing and removing editions. */
 class Editions
 {
     private const ACTIVE_CANNOT_BE_DELETED = 'De actieve editie kan niet worden verwijderd. Activeer eerst een andere editie.';
@@ -27,17 +26,13 @@ class Editions
         return $this->current->all()->first();
     }
 
-    /**
-     * The starting values of a new edition: the price and the end time of the latest one. The location
-     * is the one chosen in the settings, or else that of the latest edition.
-     */
     public function draft(): Event
     {
         $latest = $this->latest();
 
         return new Event([
+            'name' => $latest->name ?? $this->settings->organisationName(),
             'snack_car_price' => $latest->snack_car_price ?? 0,
-            // Only the time of day is shown; it is put behind the new start.
             'ends_at' => $latest?->ends_at,
             'location_name' => $this->settings->chosen('location_name') ?? $latest?->location_label ?? $this->settings->locationName(),
             'location_address' => $this->settings->chosen('location_address') ?? $latest?->address_label ?? $this->settings->locationAddress(),
@@ -65,8 +60,6 @@ class Editions
     }
 
     /**
-     * A game with entries in this edition stays with it, so those entries are not lost from view.
-     *
      * @param  array<string, mixed>  $attributes
      * @param  list<int>  $gameIds
      * @return Collection<int, CompetitionGame> the games that could not be taken away
@@ -100,14 +93,13 @@ class Editions
             return $reason;
         }
 
-        // The blocks go with the edition; their photos only when no other edition shows them.
         $images = $this->pages->imagesOfEvent($event);
 
         try {
             // The condition keeps an edition that was activated in the meantime.
             $deleted = Event::query()->whereKey($event->getKey())->where('is_active', false)->delete();
         } catch (QueryException $exception) {
-            // A foreign key refuses the delete when a record arrived after the check above.
+            // A foreign key refuses the delete when a record arrived after the check.
             return $this->reasonToKeep($event) ?? throw $exception;
         }
 
@@ -124,7 +116,7 @@ class Editions
     private function reasonToKeep(Event $event): ?string
     {
         return $event->signups()->exists()
-            ? 'Deze editie heeft aanmeldingen en kan daarom niet worden verwijderd.'
+            ? 'Deze editie heeft inschrijvingen en kan daarom niet worden verwijderd.'
             : null;
     }
 }

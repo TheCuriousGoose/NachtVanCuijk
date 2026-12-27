@@ -4,33 +4,28 @@ namespace App\Support\Settings;
 
 use App\Enums\BlockPage;
 use App\Rules\SafeLink;
+use App\Services\Content\PageService;
 use App\Support\Content\EditionText;
+use App\Support\Content\SitePage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-/**
- * Where a link of the menu or footer goes. It is stored as "page:<name>" for a page of the site,
- * as a placeholder such as {discord} for a link from the settings, or as an own path or https
- * address that was typed.
- */
 final readonly class MenuLink
 {
-    /** The links from the settings that can be chosen. */
     public const array FROM_SETTINGS = ['{instagram}' => 'Instagram', '{discord}' => 'Discord', '{facebook}' => 'Facebook', 'mailto:{email}' => 'E-mail'];
 
     private function __construct(
         public string $url,
         public bool $external,
-        private ?BlockPage $page = null,
+        private ?SitePage $page = null,
     ) {}
 
-    /** Null when the link leads nowhere: the site leaves it out then, and the panel says why. */
     public static function resolve(string $link): ?self
     {
         if (str_starts_with($link, 'page:')) {
-            $page = BlockPage::fromLink(substr($link, 5));
+            $page = self::page($link);
 
-            return $page !== null && Route::has($page->route()) ? new self(route($page->route()), false, $page) : null;
+            return $page !== null && self::pages()->isOnWebsite($page) ? new self(url($page->path()), false, $page) : null;
         }
 
         if (in_array($link, EditionText::LINKS, true)) {
@@ -52,7 +47,7 @@ final readonly class MenuLink
 
     public function isCurrent(): bool
     {
-        if ($this->page !== null) {
+        if ($this->page instanceof BlockPage) {
             return request()->routeIs($this->page->activeRoutes());
         }
 
@@ -69,41 +64,44 @@ final readonly class MenuLink
         return $this->page === BlockPage::Terms;
     }
 
-    /** Why a stored link is left out, in words for the panel; null when it works. */
     public static function problem(string $link): ?string
     {
         if (self::resolve($link) !== null) {
             return null;
         }
 
-        return in_array($link, EditionText::LINKS, true)
-            ? 'Niet ingevuld bij Instellingen'
-            : 'Deze pagina bestaat niet';
+        if (in_array($link, EditionText::LINKS, true)) {
+            return 'Niet ingevuld bij Instellingen';
+        }
+
+        $page = str_starts_with($link, 'page:') ? self::page($link) : self::pages()->findByPath((string) parse_url($link, PHP_URL_PATH));
+
+        return $page === null ? 'Deze pagina bestaat niet' : 'Deze pagina staat niet op de website';
     }
 
-    /** What the stored link is called in the panel. */
     public static function describe(string $link): string
     {
         if (str_starts_with($link, 'page:')) {
-            return BlockPage::fromLink(substr($link, 5))?->label() ?? substr($link, 5);
+            $page = self::page($link);
+
+            return $page === null ? 'Verwijderde pagina' : self::pages()->label($page);
         }
 
         return isset(self::FROM_SETTINGS[$link]) ? self::FROM_SETTINGS[$link].' (uit Instellingen)' : $link;
     }
 
-    /** @return array<string, string> every link that can be picked from the list, without typing */
+    /** @return array<string, string> */
     public static function choices(): array
     {
         $pages = [];
 
-        foreach (BlockPage::linkable() as $page) {
-            $pages['page:'.$page->value] = $page->label();
+        foreach (self::pages()->linkable() as $page) {
+            $pages['page:'.$page->key()] = self::pages()->label($page);
         }
 
         return $pages + array_map(fn (string $name) => $name.' (uit Instellingen)', self::FROM_SETTINGS);
     }
 
-    /** Whether a path on this site leads to a page or a file. */
     public static function pathExists(string $url): bool
     {
         $path = (string) parse_url($url, PHP_URL_PATH);
@@ -111,6 +109,10 @@ final readonly class MenuLink
 
         if ($path === '' || str_contains($file, '..')) {
             return false;
+        }
+
+        if (($page = self::pages()->findByPath($path)) !== null) {
+            return self::pages()->isOnWebsite($page);
         }
 
         if ($file !== '' && is_file(public_path($file))) {
@@ -121,11 +123,24 @@ final readonly class MenuLink
 
         // matches() only looks; matching through the router would rebind the current route.
         foreach (Route::getRoutes()->get('GET') as $route) {
-            if ($route->matches($request)) {
+            // The fallback route of custom pages matches any word.
+            if (! $route->isFallback && $route->matches($request)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private static function page(string $link): ?SitePage
+    {
+        $key = substr($link, 5);
+
+        return BlockPage::tryFrom($key) !== null ? BlockPage::fromLink($key) : self::pages()->find($key);
+    }
+
+    private static function pages(): PageService
+    {
+        return app(PageService::class);
     }
 }

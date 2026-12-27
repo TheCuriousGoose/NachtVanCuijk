@@ -16,7 +16,7 @@
     </form>
 
     <form class="panel-toolbar" method="GET" action="{{ route('panel.opt-outs.index') }}" role="search">
-        <x-form.field name="search" label="Zoek op email" class="mailing__test">
+        <x-form.field name="search" label="Zoek op e-mailadres" class="mailing__test">
             <input type="search" class="form-input" id="search" name="search" value="{{ $search }}" maxlength="100">
         </x-form.field>
         <div class="panel-toolbar__actions">
@@ -27,10 +27,10 @@
         </div>
     </form>
 
-    <x-panel.table stack label="Uitgeschreven adressen" empty="Geen adressen gevonden." empty-icon="mail-x" :paginator="$optOuts" :headers="['Email', 'Sinds', 'Acties']">
+    <x-panel.table stack label="Uitgeschreven adressen" empty="Geen adressen gevonden." empty-icon="mail-x" :paginator="$optOuts" :headers="['E-mail', 'Sinds', 'Acties']">
         @foreach ($optOuts as $optOut)
             <tr class="panel-table__row">
-                <td class="panel-table__cell" data-label="Email">{{ $optOut->email }}</td>
+                <td class="panel-table__cell" data-label="E-mail">{{ $optOut->email }}</td>
                 <td class="panel-table__cell" data-label="Sinds">{{ $optOut->created_at?->format('d-m-Y') }}</td>
                 <td class="panel-table__cell" data-label="Acties">
                     <x-panel.confirm :id="'remove-opt-out-'.$optOut->id" :action="route('panel.opt-outs.destroy', $optOut->id)" method="DELETE" title="Van de lijst halen?" label="Verwijderen" danger>

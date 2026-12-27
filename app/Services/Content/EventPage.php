@@ -10,50 +10,44 @@ use App\Models\EventBlock;
 use App\Models\Sponsor;
 use App\Models\TimelineItem;
 use App\Support\Content\DefaultBlocks;
+use App\Support\Content\SitePage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
-/**
- * A public page of an edition: its visible blocks and what those blocks show. The public
- * controllers use it for the current edition, the panel preview for any edition:
- * app(EventPage::class)->view(BlockPage::Home, $event, preview: true).
- */
 class EventPage
 {
+    public function __construct(private readonly PageService $pages) {}
+
     /**
-     * @param  Collection<int, EventBlock>|null  $blocks  as in data()
-     * @param  array<string, mixed>  $extra  what only the controller knows, such as the ticket of
-     *                                       the confirmation page
+     * @param  Collection<int, EventBlock>|null  $blocks
+     * @param  array<string, mixed>  $extra
      */
-    public function view(BlockPage $page, ?Event $event, bool $preview = false, ?Collection $blocks = null, array $extra = []): View
+    public function view(SitePage $page, ?Event $event, bool $preview = false, ?Collection $blocks = null, array $extra = []): View
     {
         $data = array_merge($this->data($page, $event, $blocks), $extra);
 
         return view('pages.show', [
             'page' => $page,
+            'title' => $this->pages->title($page),
+            'description' => $this->pages->description($page, $data['event']),
             'event' => $data['event'],
             'blocks' => $data['blocks'],
-            // What the blocks show besides their own texts.
             'data' => Arr::except($data, ['event', 'blocks']),
             'preview' => $preview,
         ]);
     }
 
     /**
-     * Only the data the visible blocks ask for is queried.
-     *
-     * @param  Collection<int, EventBlock>|null  $blocks  other blocks than the published ones, as the
-     *                                                    visual editor shows them
+     * @param  Collection<int, EventBlock>|null  $blocks
      * @return array<string, mixed>
      */
-    public function data(BlockPage $page, ?Event $event, ?Collection $blocks = null): array
+    public function data(SitePage $page, ?Event $event, ?Collection $blocks = null): array
     {
         $blocks ??= $this->blocks($page, $event);
         $has = fn (BlockType $type): bool => $blocks->contains(fn (EventBlock $block) => $block->type === $type);
         $open = (bool) $event?->signups_open;
 
-        // Places are only offered, and the call to action only shown, while the signups are open.
         $classrooms = $open && ($has(BlockType::Places) || $has(BlockType::SignupForm))
             ? Classroom::query()->withOccupancy($event)->orderBy('number')->get()
             : collect();
@@ -61,7 +55,6 @@ class EventPage
         return [
             'event' => $event,
             'blocks' => $blocks,
-            // Calendar days; negative when the edition has passed.
             'daysLeft' => $event ? (int) round(today()->diffInDays($event->starts_at->copy()->startOfDay())) : null,
             'games' => $event && ($has(BlockType::Competitions) || $has(BlockType::CompetitionForm))
                 ? $event->competitionGames()->orderBy('competition_games.id')->get()
@@ -76,14 +69,12 @@ class EventPage
         ];
     }
 
-    /**
-     * The visible blocks. Without any edition the site shows the standard content, and so does a page
-     * that needs content and has no blocks at all. A form is never missing from its page.
-     */
-    private function blocks(BlockPage $page, ?Event $event): Collection
+    private function blocks(SitePage $page, ?Event $event): Collection
     {
+        $defaults = fn (): Collection => $page instanceof BlockPage ? DefaultBlocks::for($page)->toBase() : new Collection;
+
         if ($event === null) {
-            return DefaultBlocks::for($page)->toBase();
+            return $defaults();
         }
 
         $query = $event->pageBlocks($page);
@@ -95,10 +86,10 @@ class EventPage
         $blocks = $query->get()->toBase();
 
         if ($blocks->isEmpty()) {
-            return DefaultBlocks::for($page)->toBase();
+            return $defaults();
         }
 
-        $missing = DefaultBlocks::for($page)->toBase()->filter(fn (EventBlock $default) => $default->type->isFixed()
+        $missing = $defaults()->filter(fn (EventBlock $default) => $default->type->isFixed()
             && ! $blocks->contains(fn (EventBlock $block) => $block->type === $default->type));
 
         return $blocks->filter(fn (EventBlock $block) => $block->is_visible)->merge($missing)->values();

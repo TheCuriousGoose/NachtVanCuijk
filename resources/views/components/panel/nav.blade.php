@@ -1,11 +1,11 @@
 @php
-    // Thirteen items in four short groups; a section stays active on its sub pages.
     $sections = [
         [null, [['layout-dashboard', 'Home', 'panel.home', ['panel.home']]]],
         ['Deelnemers', [
-            ['users', 'Aanmeldingen', 'panel.signups.index', ['panel.signups.*']],
+            ['user-check', 'Aan de deur', 'panel.check-in.index', ['panel.check-in.*']],
+            ['users', 'Inschrijvingen', 'panel.signups.index', ['panel.signups.*']],
             ['inbox', 'Berichten', 'panel.messages.index', ['panel.messages.*']],
-            ['trophy', 'Competitie', 'panel.competitions.index', ['panel.competitions.*']],
+            ['trophy', 'Competities', 'panel.competitions.index', ['panel.competitions.*']],
         ]],
         ['Organisatie', [
             ['calendar-days', 'Edities', 'panel.events.index', ['panel.events.*']],
@@ -22,10 +22,9 @@
 @endphp
 <header {{ $attributes->class(['panel-nav']) }}>
     <div class="panel-nav__bar">
-        <p class="panel-nav__title">Nacht van Cuijk <span class="panel-nav__subtitle">Control Panel</span></p>
+        <p class="panel-nav__title">Nacht van Cuijk <span class="panel-nav__subtitle">Beheer</span></p>
         <button type="button" class="panel-nav__toggle" data-nav-toggle aria-expanded="false" aria-controls="panel-nav-menu"><x-icon name="menu" />Menu</button>
     </div>
-    {{-- The date comes first: the closed list is narrow and most editions share their name. --}}
     @if ($workingEdition)
         <form class="panel-edition" method="POST" action="{{ route('panel.edition.choose') }}">
             @csrf

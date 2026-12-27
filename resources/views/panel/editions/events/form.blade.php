@@ -26,7 +26,7 @@
             <x-form.input :value="$event->location_address" maxlength="255" />
         </x-form.field>
         {{-- A text field: a number field drops "7,50" in some browsers. --}}
-        <x-form.field name="snack_car_price" label="Frietkar prijs (€)" required>
+        <x-form.field name="snack_car_price" label="Prijs van de frietkar (€)" required>
             <x-form.input inputmode="decimal" :value="number_format((float) $event->snack_car_price, 2, ',', '')" />
         </x-form.field>
         @unless ($event->exists)

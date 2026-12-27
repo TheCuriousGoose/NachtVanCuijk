@@ -79,7 +79,7 @@ ziet de website niet dat de planner draait.
    - Beginnen in: de map van de site, bijvoorbeeld `C:\inetpub\nachtvancuijk`
 5. Instellingen: laat **Geen nieuw exemplaar starten** staan als de taak al draait.
 
-Lokaal testen kan met `php artisan schedule:work`.
+Lokaal start `php artisan dev` de planner mee. Los kan ook: `php artisan schedule:work`.
 
 ## Zorgen dat mail niet als spam eindigt (SPF, DKIM, DMARC)
 
@@ -108,7 +108,8 @@ instellingen van het moment van versturen.
 
 Elk bericht wordt in de database bewaard en staat in het panel onder **Berichten**. Is er een adres ingevuld (bij
 **Instellingen**, of anders `MAIL_CONTACT_ADDRESS`), dan gaat er ook een mail naartoe; **Beantwoorden** in het mailprogramma gaat dan rechtstreeks
-naar de afzender (ook als `MAIL_REPLY_TO_ADDRESS` is ingevuld). Is het leeg, dan wordt er niets verstuurd. Lukt het
+naar de afzender (ook als `MAIL_REPLY_TO_ADDRESS` is ingevuld). Zet daarna in het panel het bericht op **beantwoord**,
+dan ziet een collega dat het klaar is. Is het leeg, dan wordt er niets verstuurd. Lukt het
 versturen niet, dan merkt de bezoeker daar niets van: het bericht staat in het panel en `storage/logs` noemt het
 nummer van het bericht, zonder namen of adressen. Deze mail gaat direct weg en heeft de planner niet nodig.
 

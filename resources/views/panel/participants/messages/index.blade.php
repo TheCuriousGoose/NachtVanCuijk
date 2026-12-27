@@ -19,7 +19,11 @@
                 </td>
                 <td class="panel-table__cell" data-label="Ontvangen">{{ $contactMessage->created_at?->format('d-m-Y H:i') }}</td>
                 <td class="panel-table__cell" data-label="Status">
-                    <x-panel.badge :tone="$contactMessage->read_at === null ? 'warning' : 'neutral'">{{ $contactMessage->read_at === null ? 'Ongelezen' : 'Gelezen' }}</x-panel.badge>
+                    @if ($contactMessage->answered_at)
+                        <x-panel.badge tone="success">Beantwoord</x-panel.badge>
+                    @else
+                        <x-panel.badge :tone="$contactMessage->read_at === null ? 'warning' : 'neutral'">{{ $contactMessage->read_at === null ? 'Ongelezen' : 'Gelezen' }}</x-panel.badge>
+                    @endif
                 </td>
             </tr>
         @endforeach

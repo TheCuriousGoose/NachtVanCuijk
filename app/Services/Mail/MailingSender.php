@@ -7,20 +7,19 @@ use App\Enums\MailingStatus;
 use App\Jobs\SendMailing;
 use App\Models\Mailing;
 use App\Models\MailingRecipient;
+use App\Services\Participants\Signups;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
-/** The only place where the status of a mailing changes. */
 class MailingSender
 {
-    /** A claim this old belongs to a worker that died. Far longer than sending one mail can take. */
     private const STALE_CLAIM_MINUTES = 10;
 
     public function __construct(private readonly Audience $audience) {}
 
     /**
-     * Runs a change to a draft with the row locked, so that it cannot cross a start of the mailing.
+     * The row is locked, so a change cannot cross the start of the mailing.
      *
      * @param  Closure(Mailing): mixed  $change
      * @return bool false when the mailing is no longer a draft
@@ -40,11 +39,7 @@ class MailingSender
         });
     }
 
-    /**
-     * Fixes the recipients and starts sending. Only a draft can be started.
-     *
-     * @return int the number of recipients; 0 when nothing happened (not a draft, or nobody to send to)
-     */
+    /** @return int the number of recipients; 0 when nothing happened (not a draft, or nobody to send to) */
     public function start(Mailing $mailing): int
     {
         $count = DB::transaction(function () use ($mailing): int {
@@ -102,11 +97,7 @@ class MailingSender
         });
     }
 
-    /**
-     * Puts failed mails back in the queue. A paused mailing stays paused.
-     *
-     * @return int the number of mails that will be tried again
-     */
+    /** @return int the number of mails that will be tried again */
     public function retryFailed(Mailing $mailing): int
     {
         $count = DB::transaction(function () use ($mailing): int {
@@ -116,7 +107,11 @@ class MailingSender
                 return 0;
             }
 
-            $count = $started->recipients()->where('status', MailingRecipientStatus::Failed)->update([
+            $failed = $started->recipients()
+                ->where('status', MailingRecipientStatus::Failed)
+                ->where('email', 'not like', '%'.Signups::ANONYMOUS_DOMAIN);
+
+            $count = $failed->update([
                 'status' => MailingRecipientStatus::Pending,
                 'claimed_at' => null,
                 'error' => null,
@@ -135,10 +130,7 @@ class MailingSender
         return $count;
     }
 
-    /**
-     * A claimed mail whose worker died may or may not have left. It is not sent again by itself:
-     * it shows as failed, and only retryFailed() sends it.
-     */
+    /** A claimed mail of a dead worker may have left, so it is not resent by itself. */
     public function failStaleClaims(Mailing $mailing): void
     {
         $mailing->recipients()
@@ -150,7 +142,6 @@ class MailingSender
             ]);
     }
 
-    /** Marks the mailing as sent once nothing is waiting any more. */
     public function finishWhenDone(Mailing $mailing): void
     {
         Mailing::query()

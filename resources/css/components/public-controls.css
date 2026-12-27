@@ -1,4 +1,3 @@
-/* The public site's take on the shared controls. */
 .public-body .button {
     border-radius: var(--radius-pill);
     font-weight: 600;
@@ -28,4 +27,11 @@
 
 .public-body .alert {
     border-radius: var(--radius-control);
+}
+
+.form-alert {
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-5);
+    /* Clear of the header when it takes the focus. */
+    scroll-margin-top: 8rem;
 }

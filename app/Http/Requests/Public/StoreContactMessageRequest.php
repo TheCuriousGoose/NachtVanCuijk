@@ -5,15 +5,16 @@ namespace App\Http\Requests\Public;
 use App\Enums\BlockPage;
 use App\Enums\BlockType;
 use App\Rules\Recaptcha;
+use App\Rules\SafePersonName;
 use App\Services\Editions\CurrentEdition;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreContactMessageRequest extends FormRequest
 {
-    /** No control characters: the name and address end up in mail headers. */
+    // The address ends up in mail headers.
     private const SINGLE_LINE = 'not_regex:/[\x00-\x1F\x7F]/';
 
-    /** The field people do not see and programs fill in. */
+    // Honeypot: only programs fill this field in.
     public const TRAP = 'website';
 
     protected function getRedirectUrl(): string
@@ -21,7 +22,6 @@ class StoreContactMessageRequest extends FormRequest
         return route('contact');
     }
 
-    /** Without the form on the page there is nothing to post to. */
     public function authorize(): bool
     {
         $event = $this->container->make(CurrentEdition::class)->active();
@@ -47,7 +47,7 @@ class StoreContactMessageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['bail', 'required', 'string', 'max:100', self::SINGLE_LINE],
+            'name' => ['bail', 'required', 'string', 'max:100', new SafePersonName],
             'email' => ['bail', 'required', 'string', 'max:255', 'email', self::SINGLE_LINE],
             'message' => ['bail', 'required', 'string', 'max:5000'],
             'g-recaptcha-response' => [new Recaptcha],
@@ -60,7 +60,6 @@ class StoreContactMessageRequest extends FormRequest
         return [
             'name.required' => 'Vul je naam in.',
             'name.max' => 'Je naam mag hooguit 100 tekens zijn.',
-            'name.not_regex' => 'Je naam mag alleen uit gewone tekens bestaan.',
             'email.required' => 'Vul je e-mailadres in.',
             'email.*' => 'Vul een geldig e-mailadres in.',
             'message.required' => 'Schrijf je bericht.',

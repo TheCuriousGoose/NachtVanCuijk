@@ -10,7 +10,7 @@
     <x-alert type="info">
         Klaslokalen worden door alle edities gedeeld.
         @if ($edition)
-            De kolom Bezet telt de aanmeldingen van {{ $edition->select_label }}.
+            De kolom Bezet telt de inschrijvingen van {{ $edition->select_label }}.
         @endif
     </x-alert>
 

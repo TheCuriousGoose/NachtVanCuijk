@@ -1,8 +1,4 @@
 .signups__filters {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-    align-items: end;
     margin-bottom: var(--space-4);
     padding: var(--space-3);
     border: var(--border) solid var(--color-line);
@@ -10,19 +6,20 @@
     background-color: var(--color-surface);
 }
 
-/* The edition sits on its own row above the filters, inside the same form. */
-.signups__edition {
-    grid-column: 1 / -1;
-    padding-bottom: var(--space-3);
-    border-bottom: var(--border) solid var(--color-line);
+.signups__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2);
 }
 
-.signups__edition-field {
-    max-width: 22rem;
+.signups__search {
+    flex: 1 1 14rem;
+    max-width: 36rem;
 }
 
 .signups__more {
-    min-width: 0;
+    margin-top: var(--space-2);
 }
 
 .signups__more-toggle {
@@ -35,47 +32,9 @@
 
 .signups__more-fields {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
     gap: var(--space-3);
     align-items: end;
-}
-
-.signups__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-}
-
-/* Room for the filters: no folding. Browsers without ::details-content keep the summary. */
-@media (min-width: 48em) {
-    .signups__search {
-        max-width: 22rem;
-    }
-
-    @supports selector(::details-content) {
-        .signups__more-toggle {
-            display: none;
-        }
-
-        .signups__more::details-content {
-            content-visibility: visible;
-        }
-    }
-}
-
-/* Search, the filters and the buttons next to each other. */
-@media (min-width: 80em) {
-    .signups__filters {
-        grid-template-columns: minmax(0, 1.5fr) minmax(0, 5fr) auto;
-    }
-
-    .signups__search {
-        max-width: none;
-    }
-
-    .signups__more-fields {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
 }
 
 .signups__name,
@@ -88,7 +47,6 @@
     font-weight: 600;
 }
 
-/* The full address is in the title attribute. */
 .signups__email {
     max-width: 14rem;
     overflow: hidden;
@@ -102,8 +60,7 @@
     display: none;
 }
 
-/* Phone: one compact card per signup. Same breakpoint as the stacked tables. */
-@media (max-width: 47.99em) {
+@media (max-width: 64em) {
     .signups__row {
         display: flex;
         flex-wrap: wrap;
@@ -119,7 +76,7 @@
         --badge-font-size: 0.75rem;
     }
 
-    /* Lines: name and button; badges and number; the two toggles. This starts the last line. */
+    /* Starts the last line of the card. */
     .signups__row::after {
         content: '';
         order: 1;
@@ -130,7 +87,6 @@
         min-width: 0;
     }
 
-    .signups__cell--id,
     .signups__cell--empty {
         display: none;
     }
@@ -162,7 +118,7 @@
     .signups__cell--present,
     .signups__cell--paid {
         display: flex;
-        flex: 1 1 0;
+        flex: 1 1 9rem;
         justify-content: flex-start;
         gap: var(--space-2);
         order: 2;
@@ -184,7 +140,6 @@
     margin-top: var(--space-1);
 }
 
-/* The mail state under the edit form, at the form's width. */
 .signups__mail {
     max-width: var(--container-form);
     margin-top: var(--space-4);

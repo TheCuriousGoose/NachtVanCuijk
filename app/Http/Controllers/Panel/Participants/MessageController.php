@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Panel\Participants;
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** The messages of the contact page. */
 class MessageController extends Controller
 {
     private const PER_PAGE = 25;
@@ -20,7 +20,6 @@ class MessageController extends Controller
         ]);
     }
 
-    /** Opening a message marks it as read. */
     public function show(ContactMessage $contactMessage): View
     {
         if ($contactMessage->read_at === null) {
@@ -28,6 +27,16 @@ class MessageController extends Controller
         }
 
         return view('panel.participants.messages.show', ['contactMessage' => $contactMessage->load('event')]);
+    }
+
+    public function answered(Request $request, ContactMessage $contactMessage): RedirectResponse
+    {
+        $answered = $request->boolean('answered');
+        $contactMessage->update(['answered_at' => $answered ? $contactMessage->answered_at ?? now() : null]);
+
+        return to_route('panel.messages.show', $contactMessage->id)->with('success', $answered
+            ? 'Gemarkeerd als beantwoord.'
+            : 'Het bericht staat weer als niet beantwoord.');
     }
 
     public function unread(ContactMessage $contactMessage): RedirectResponse

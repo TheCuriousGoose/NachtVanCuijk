@@ -1,12 +1,15 @@
-@props(['headers' => [], 'paginator' => null, 'empty' => 'Geen resultaten.', 'stack' => false, 'label' => 'Tabel', 'emptyIcon' => null])
-<div {{ $attributes->class(['panel-table', 'panel-table--stack' => $stack]) }}>
+@props(['headers' => [], 'paginator' => null, 'empty' => 'Geen resultaten.', 'stack' => false, 'label' => 'Tabel', 'emptyIcon' => null, 'noun' => ['resultaat', 'resultaten']])
+@php
+    $wide = $stack === 'wide';
+@endphp
+<div {{ $attributes->class(['panel-table', 'panel-table--stack' => $stack && ! $wide, 'panel-table--stack-wide' => $wide]) }}>
     @if ($paginator instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator)
-        <p class="panel-table__count">{{ $paginator->total() }} {{ $paginator->total() === 1 ? 'resultaat' : 'resultaten' }}</p>
+        <p class="panel-table__count">{{ $paginator->total() }} {{ $noun[$paginator->total() === 1 ? 0 : 1] }}</p>
     @endif
 
     <div class="panel-table__scroll" role="region" aria-label="{{ $label }}" tabindex="0">
-        <table @class(['panel-table__table', 'panel-table__table--stack' => $stack])>
-            <thead @class(['panel-table__head', 'panel-table__head--stack' => $stack])>
+        <table @class(['panel-table__table', 'panel-table__table--stack' => $stack && ! $wide, 'panel-table__table--stack-wide' => $wide])>
+            <thead @class(['panel-table__head', 'panel-table__head--stack' => $stack && ! $wide, 'panel-table__head--stack-wide' => $wide])>
             <tr class="panel-table__row">
                 @foreach ($headers as $header)
                     @php
@@ -16,7 +19,7 @@
                 @endforeach
             </tr>
             </thead>
-            <tbody @class(['panel-table__body', 'panel-table__body--stack' => $stack])>
+            <tbody @class(['panel-table__body', 'panel-table__body--stack' => $stack && ! $wide, 'panel-table__body--stack-wide' => $wide])>
             @if ($slot->isEmpty())
                 <tr class="panel-table__row">
                     <td class="panel-table__cell panel-table__cell--empty" colspan="{{ max(1, count($headers)) }}">
@@ -33,6 +36,5 @@
         </table>
     </div>
 
-    {{-- withQueryString keeps the active filters in the page links. --}}
     {{ $paginator?->withQueryString()->links('pagination::panel') }}
 </div>

@@ -83,7 +83,7 @@
     min-height: var(--control-height);
     padding: 0 var(--space-3);
     font-size: var(--font-size-small);
-    white-space: nowrap;
+    white-space: var(--button-wrap, nowrap);
 }
 
 .button--block {

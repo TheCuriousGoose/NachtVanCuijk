@@ -1,4 +1,4 @@
-@props(['name', 'label' => null, 'required' => false, 'hint' => null, 'for' => null, 'variant' => null])
+@props(['name', 'label' => null, 'required' => false, 'hint' => null, 'for' => null, 'variant' => null, 'error' => null])
 @php
     $key = trim(str_replace(['[]', '[', ']'], ['', '.', ''], $name), '.');
     $id = $for ?? str_replace('.', '-', $key);

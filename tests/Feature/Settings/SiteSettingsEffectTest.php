@@ -74,14 +74,14 @@ class SiteSettingsEffectTest extends PublicTestCase
         $this->get('/contact')->assertDontSee('Open onze Discord');
     }
 
-    public function test_a_chosen_name_shows_on_the_forms_for_visitors(): void
+    public function test_a_chosen_name_shows_in_the_messages_on_the_forms(): void
     {
         $this->currentEvent();
-        $this->get('/signup')->assertSee('Ik doe mee aan Nacht Van Cuijk');
+        $this->post(route('competitions.store'), ['email' => 'onbekend@example.com'])
+            ->assertSessionHasErrors(['email' => 'Meld je eerst aan voor Nacht van Cuijk voordat je jezelf aanmeldt voor een competitie']);
 
         $this->save(['organisation_name' => 'LAN Cuijk']);
 
-        $this->get('/signup')->assertSee('Ik doe mee aan LAN Cuijk');
         $this->post(route('competitions.store'), ['email' => 'onbekend@example.com'])
             ->assertSessionHasErrors(['email' => 'Meld je eerst aan voor LAN Cuijk voordat je jezelf aanmeldt voor een competitie']);
     }

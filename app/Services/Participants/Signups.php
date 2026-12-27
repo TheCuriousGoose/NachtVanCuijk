@@ -2,25 +2,24 @@
 
 namespace App\Services\Participants;
 
+use App\Enums\MailingRecipientStatus;
 use App\Models\Classroom;
 use App\Models\Event;
+use App\Models\MailingRecipient;
 use App\Models\Signup;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Writing signups, by visitors and by hand. The locks make concurrent writes wait for each other:
- * on the edition for the email address, on the classroom for its places. Both are read again inside
- * the transaction.
- */
 class Signups
 {
     public const DUPLICATE_EMAIL = 'Dit e-mailadres is al ingeschreven voor deze editie.';
 
-    /** Whether the address has a signup in this edition. */
+    /** ".invalid" can never receive mail. */
+    public const ANONYMOUS_DOMAIN = '@verwijderd.invalid';
+
     public function emailTaken(Event $edition, string $email, ?Signup $except = null): bool
     {
-        // lower() keeps sqlite in line with the case-insensitive production databases.
+        // lower() keeps sqlite case-insensitive like the production databases.
         return Signup::query()
             ->where('event_id', $edition->getKey())
             ->whereRaw('lower(email) = ?', [mb_strtolower($email)])
@@ -29,24 +28,23 @@ class Signups
     }
 
     /**
-     * A visitor of the website signs up.
-     *
-     * @param  array<string, mixed>  $data  validated input of the public form
+     * @param  array<string, mixed>  $data
      * @return Signup|null null when the signups are closed
      *
-     * @throws ValidationException when the address is taken or the classroom is full
+     * @throws ValidationException
      */
     public function register(Event $edition, array $data, bool $wantsUpdates): ?Signup
     {
         return DB::transaction(function () use ($edition, $data, $wantsUpdates): ?Signup {
-            // Closing the signups updates the same row, so the check also holds until the insert.
-            if (! $this->lock($edition)?->signups_open) {
+            // Closing or switching updates this row too, so the check holds until the insert.
+            $current = $this->lock($edition);
+
+            if (! $current?->signups_open || ! $current->is_active) {
                 return null;
             }
 
             $classroomId = null;
 
-            // Visitors have no classroom.
             if (! (bool) $data['visitor']) {
                 $classroomId = $this->claimPlace((int) $data['classroom_id'], $edition, false, 'Dit lokaal is vol. Kies een ander lokaal.');
             }
@@ -64,9 +62,7 @@ class Signups
     }
 
     /**
-     * Staff add a signup by hand, also when the signups are closed.
-     *
-     * @param  array<string, mixed>  $data  validated input of the panel form
+     * @param  array<string, mixed>  $data
      *
      * @throws ValidationException
      */
@@ -76,12 +72,15 @@ class Signups
             $this->lock($edition);
             $this->ensureEmailIsFree($edition, $data['email'], null);
 
-            return $edition->signups()->create($this->byHand($data, $this->classroomByHand($data, $edition, null)));
+            $signup = $edition->signups()->create($this->byHand($data, $this->classroomByHand($data, $edition, null)));
+            $this->syncGames($signup, $data);
+
+            return $signup;
         }, attempts: 3);
     }
 
     /**
-     * @param  array<string, mixed>  $data  validated input of the panel form
+     * @param  array<string, mixed>  $data
      *
      * @throws ValidationException
      */
@@ -94,14 +93,11 @@ class Signups
             $this->ensureEmailIsFree($edition, $data['email'], $signup);
 
             $signup->update($this->byHand($data, $this->classroomByHand($data, $edition, $signup->classroom_id)));
+            $this->syncGames($signup, $data);
         }, attempts: 3);
     }
 
-    /**
-     * The classrooms for a select, with the places still free in the edition.
-     *
-     * @return array<int, string>
-     */
+    /** @return array<int, string> */
     public function classroomChoices(?Event $edition): array
     {
         return Classroom::query()
@@ -116,12 +112,46 @@ class Signups
             ->all();
     }
 
+    /** @param  array<string, mixed>  $data */
+    private function syncGames(Signup $signup, array $data): void
+    {
+        if (array_key_exists('games', $data)) {
+            $signup->competitionGames()->sync($data['games'] ?? []);
+        }
+    }
+
+    /** The opt-out list is left alone: it has to work when the address signs up again. */
+    public function delete(Signup $signup): void
+    {
+        DB::transaction(function () use ($signup): void {
+            $email = mb_strtolower((string) $signup->email);
+            $signup->delete();
+
+            if ($email === '' || Signup::query()->whereRaw('lower(email) = ?', [$email])->exists()) {
+                return;
+            }
+
+            MailingRecipient::query()->whereRaw('lower(email) = ?', [$email])->get()->each(function (MailingRecipient $recipient): void {
+                $pending = $recipient->status === MailingRecipientStatus::Pending;
+
+                $recipient->forceFill([
+                    // The rows stay for the counts, and an address is unique per mailing.
+                    'email' => 'inschrijving-'.$recipient->getKey().self::ANONYMOUS_DOMAIN,
+                    'first_name' => '',
+                    'status' => $pending ? MailingRecipientStatus::Skipped : $recipient->status,
+                    // A failure reason can quote the address.
+                    'error' => $pending ? 'Inschrijving verwijderd.' : ($recipient->error === null ? null : 'Gegevens verwijderd.'),
+                ])->save();
+            });
+        });
+    }
+
     private function lock(Event $edition): ?Event
     {
         return Event::query()->whereKey($edition->getKey())->lockForUpdate()->first();
     }
 
-    /** @throws ValidationException when the classroom is full or gone */
+    /** @throws ValidationException */
     private function claimPlace(int $classroomId, Event $edition, bool $mayOverfill, string $full, ?string $gone = null): int
     {
         Classroom::query()->whereKey($classroomId)->lockForUpdate()->first();
@@ -140,11 +170,7 @@ class Signups
         return $classroomId;
     }
 
-    /**
-     * An unchanged classroom takes no new place, and staff may overfill one on purpose.
-     *
-     * @param  array<string, mixed>  $data
-     */
+    /** @param  array<string, mixed>  $data */
     private function classroomByHand(array $data, Event $edition, ?int $current): ?int
     {
         if ((bool) $data['visitor']) {
@@ -164,7 +190,7 @@ class Signups
 
     private function ensureEmailIsFree(Event $edition, string $email, ?Signup $current): void
     {
-        // Imported data can hold duplicates: an unchanged address (ignoring case) is not a new duplicate.
+        // Imported data holds duplicates: an unchanged address is not a new one.
         if ($current !== null && mb_strtolower((string) $current->email) === mb_strtolower($email)) {
             return;
         }

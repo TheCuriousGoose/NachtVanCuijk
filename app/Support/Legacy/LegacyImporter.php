@@ -10,15 +10,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
-/**
- * Copies the data of the old site into the new tables. The old tables are only read.
- *
- * The source is the connection named in config('database.legacy_connection'), or else the
- * default connection, where the first migration renamed the old tables to legacy_<OldName>.
- */
+// Reads config('database.legacy_connection'), else the tables renamed to legacy_*. Never writes to them.
 class LegacyImporter
 {
-    /** Old table name => a column that only the old table has. */
+    // Old table name => a column only the old table has.
     public const array TABLES = [
         'Date' => 'NachtVanCuijkDate',
         'snackcarPrice' => 'price',
@@ -27,14 +22,14 @@ class LegacyImporter
         'Sponsors' => 'SponsorName',
         'CompetitionGames' => 'GameTitle',
         'SignUpCompetition' => 'CompetitionPersonId',
-        // Not imported: the site no longer has hot laps. It is still moved aside with the others.
+        // Not imported, only moved aside with the others.
         'f1HotLaps' => 'hotlap_time',
         'Users' => 'UserPassword',
     ];
 
     public const string PREFIX = 'legacy_';
 
-    /** Old names that the new schema uses too (SQL Server names are case-insensitive). */
+    // Also used by the new schema; SQL Server names ignore case.
     private const array SHARED_NAMES = ['Classrooms', 'Sponsors', 'Users'];
 
     private const string EVENT_NAME = 'Nacht van Cuijk';
@@ -50,9 +45,9 @@ class LegacyImporter
     private DateTimeInterface $now;
 
     /**
-     * @return array<string, int> Number of imported rows per new table, empty when there is nothing to import.
+     * @return array<string, int> rows per new table
      *
-     * @throws RuntimeException when the data cannot be imported completely; nothing is written then.
+     * @throws RuntimeException
      */
     public function import(): array
     {
@@ -126,11 +121,7 @@ class LegacyImporter
         return $found;
     }
 
-    /**
-     * All rows of an old table with lower-cased column names; empty when the table does not exist.
-     *
-     * @return Collection<int, array<string, mixed>>
-     */
+    /** @return Collection<int, array<string, mixed>> */
     private function rows(string $table): Collection
     {
         if (! isset($this->tables[$table])) {
@@ -175,7 +166,7 @@ class LegacyImporter
             'starts_at' => $dates->last(),
             'snack_car_price' => $this->price($this->rows('snackcarPrice')->first()['price'] ?? null),
             'is_active' => true,
-            'signups_open' => true,
+            'signups_open' => $dates->last() > $this->now->format('Y-m-d H:i:s'),
         ]);
     }
 
@@ -195,6 +186,12 @@ class LegacyImporter
                 continue;
             }
 
+            if (preg_match('~^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$~', $password) !== 1) {
+                Log::warning('Legacy import: skipped a user whose password is not a bcrypt hash; make this account again.', ['username' => $username]);
+
+                continue;
+            }
+
             $seen[$key] = true;
 
             // The query builder bypasses the "hashed" cast, so the old hash is stored as it is.
@@ -208,7 +205,7 @@ class LegacyImporter
             $this->insert('sponsors', [
                 'name' => $this->text($row['sponsorname'] ?? null, 'Sponsors.SponsorName'),
                 'logo_path' => $this->text($row['sponsorlogo'] ?? null, 'Sponsors.SponsorLogo'),
-                'website_url' => $this->text($row['sponsorweblink'] ?? null, 'Sponsors.SponsorWeblink') ?: null,
+                'website_url' => $this->address($this->text($row['sponsorweblink'] ?? null, 'Sponsors.SponsorWeblink')),
             ]);
         }
     }
@@ -236,7 +233,6 @@ class LegacyImporter
         ]);
     }
 
-    /** Old signups refer to a classroom by its number. An unknown number is created with no capacity. */
     private function classroomId(mixed $value): ?int
     {
         $number = $this->text($value, 'SignUp.Classroom', 50);
@@ -272,11 +268,7 @@ class LegacyImporter
         return $ids;
     }
 
-    /**
-     * The old site had one edition, which offered every game.
-     *
-     * @param  array<string, int>  $gameIds
-     */
+    /** @param  array<string, int>  $gameIds */
     private function offerGames(int $eventId, array $gameIds): void
     {
         $this->insertMany('competition_game_event', array_map(
@@ -294,7 +286,7 @@ class LegacyImporter
         $ids = [];
 
         // One insert per row: each new id is needed for the competition entries.
-        // wants_updates is left at its default, false: the old site never asked for consent.
+        // No wants_updates: the old site never asked for consent.
         foreach ($signups as $row) {
             $id = $this->insert('signups', [
                 'event_id' => $eventId,
@@ -379,6 +371,16 @@ class LegacyImporter
         return rtrim(mb_substr($text, 0, $max));
     }
 
+    // Without a scheme the browser reads it as a page of this site.
+    private function address(string $url): ?string
+    {
+        if ($url === '' || preg_match('~^[a-z][a-z0-9+-]*:~i', $url) === 1) {
+            return $url === '' ? null : $url;
+        }
+
+        return 'https://'.ltrim($url, '/');
+    }
+
     private function bool(mixed $value): bool
     {
         if (! is_string($value)) {
@@ -392,7 +394,6 @@ class LegacyImporter
             : in_array($value, ['true', 'yes', 'ja', "\x01"], true);
     }
 
-    /** Accepts numbers and strings such as "7.50", "7,50", "7,-" or "€ 7,50". */
     private function price(mixed $value): string
     {
         $price = rtrim((string) preg_replace('/[^\d,.\-]/', '', (string) $value), ',.-');
@@ -409,7 +410,6 @@ class LegacyImporter
         return number_format((float) $price, 2, '.', '');
     }
 
-    /** Wall-clock time as "Y-m-d H:i:s". */
     private function dateTime(mixed $value): ?string
     {
         if ($value instanceof DateTimeInterface) {

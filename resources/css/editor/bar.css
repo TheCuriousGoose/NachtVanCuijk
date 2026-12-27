@@ -194,6 +194,14 @@
     .editor-menu__item--narrow {
         display: none;
     }
+
+    .editor-bar__publish .editor-bar__wide {
+        display: inline;
+    }
+
+    .editor-bar__publish .editor-bar__narrow {
+        display: none;
+    }
 }
 
 @media (min-width: 75em) {
