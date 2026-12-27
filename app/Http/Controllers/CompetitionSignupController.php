@@ -2,24 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BlockPage;
 use App\Http\Requests\StoreCompetitionSignupRequest;
 use App\Models\Event;
+use App\Services\EventPage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 
 class CompetitionSignupController extends Controller
 {
-    public function create(): View
+    public function create(EventPage $page): View
     {
-        $event = Event::current();
-
-        return view('pages.competitions', [
-            'event' => $event,
-            'games' => $event
-                ? $event->competitionGames()->orderBy('competition_games.id')->get()
-                : collect(),
-        ]);
+        return $page->view(BlockPage::Competitions, Event::current());
     }
 
     public function store(StoreCompetitionSignupRequest $request): RedirectResponse

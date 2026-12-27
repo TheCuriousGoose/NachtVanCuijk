@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\ContactMessage;
+use App\Services\SiteMenu;
+use App\Services\SiteSettings;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Http\Request;
@@ -17,7 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Scoped: read once per request, and again for every queued job.
+        $this->app->scoped(SiteSettings::class);
+        $this->app->scoped(SiteMenu::class);
     }
 
     /**
@@ -28,7 +32,6 @@ class AppServiceProvider extends ServiceProvider
         // Attempts per minute per IP address. Generous, because a whole school can share one address.
         $this->limitForm('signup', 30, 'signup.create');
         $this->limitForm('competitions', 30, 'competitions.create');
-        $this->limitForm('hot-laps', 30, 'hot-laps.index');
         // Lower: every message may send a mail to the organisation.
         $this->limitForm('contact', 10, 'contact');
 

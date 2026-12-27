@@ -13,7 +13,7 @@ abstract class ComponentTestCase extends TestCase
     protected const ROUTES = [
         'home', 'about', 'signup.create', 'competitions.create', 'make-a-wish', 'contact', 'terms',
         'panel.home', 'panel.login', 'panel.logout', 'panel.signups.index', 'panel.messages.index', 'panel.competitions.index',
-        'panel.sponsors.index', 'panel.events.index', 'panel.events.activate', 'panel.pages.current', 'panel.hot-laps.index', 'panel.games.index', 'panel.classrooms.index', 'panel.timeline.index',
+        'panel.sponsors.index', 'panel.events.index', 'panel.events.activate', 'panel.pages.current', 'panel.menu.index', 'panel.games.index', 'panel.classrooms.index', 'panel.timeline.index',
         'panel.settings.index',
     ];
 

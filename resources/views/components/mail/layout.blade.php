@@ -3,6 +3,7 @@
      images: the header is a dark band, so the alt text of the white logo stays visible.
      The slot holds table rows: x-mail.card and x-mail.summary. --}}
 @props(['title'])
+@inject('site', 'App\Services\SiteSettings')
 <!doctype html>
 <html lang="nl">
 <head>
@@ -21,7 +22,7 @@
             <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px; font-family:Figtree, Arial, Helvetica, sans-serif; font-size:16px; line-height:1.55;">
                 <tr>
                     <td align="center" bgcolor="#0a0613" style="background-color:#0a0613; padding:20px 24px; border-radius:4px;">
-                        <img src="{{ asset('images/logo.png') }}" width="240" height="64" alt="Nacht van Cuijk" style="display:block; width:240px; max-width:100%; height:auto; border:0; color:#ffffff; font-family:Archivo, Arial, Helvetica, sans-serif; font-size:28px; font-weight:bold; text-align:center;">
+                        <img src="{{ asset('images/logo.png') }}" width="240" height="64" alt="{{ $site->organisationName() }}" style="display:block; width:240px; max-width:100%; height:auto; border:0; color:#ffffff; font-family:Archivo, Arial, Helvetica, sans-serif; font-size:28px; font-weight:bold; text-align:center;">
                     </td>
                 </tr>
                 <tr>
@@ -30,8 +31,10 @@
                 {{ $slot }}
                 <tr>
                     <td style="padding:20px 24px 0; color:#f6f1ff; font-size:14px; text-align:center;">
-                        <a href="https://nachtvancuijk.nl" style="color:#ffb27d;">nachtvancuijk.nl</a><br>
-                        <a href="mailto:info@denachtvancuijk.nl" style="color:#ffb27d;">info@denachtvancuijk.nl</a>
+                        <a href="https://nachtvancuijk.nl" style="color:#ffb27d;">nachtvancuijk.nl</a>
+                        @if ($site->publicEmail() !== null)
+                            <br><a href="mailto:{{ $site->publicEmail() }}" style="color:#ffb27d;">{{ $site->publicEmail() }}</a>
+                        @endif
                         {{ $footer ?? '' }}
                     </td>
                 </tr>

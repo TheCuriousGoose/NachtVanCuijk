@@ -6,7 +6,6 @@ use App\Models\Classroom;
 use App\Models\CompetitionGame;
 use App\Models\Event;
 use App\Models\EventBlock;
-use App\Models\HotLap;
 use App\Models\Signup;
 use App\Models\Sponsor;
 use App\Models\User;
@@ -52,7 +51,7 @@ trait MigratesOldDatabase
         $this->assertSame('2023-12-22 07:00:00', $event->ends_at->format('Y-m-d H:i:s'));
         $this->assertSame('Koning Willem 1 College', $event->location_name);
         $this->assertSame(
-            ['about' => 6, 'contact' => 2, 'home' => 10, 'make-a-wish' => 1],
+            ['about' => 6, 'competitions' => 1, 'confirmation' => 1, 'contact' => 2, 'home' => 10, 'make-a-wish' => 1, 'signup' => 1, 'terms' => 1],
             $event->blocks()->get()->countBy(fn (EventBlock $block) => $block->page->value)->sortKeys()->all(),
         );
         $this->assertTrue($event->is_active);
@@ -78,8 +77,7 @@ trait MigratesOldDatabase
         $this->assertSame(['CS GO', 'Valorant'], $jan->competitionGames()->orderBy('title')->pluck('title')->all());
         $this->assertSame(3, CompetitionGame::withCount('signups')->get()->sum('signups_count'));
 
-        $this->assertSame([59005, 76330], HotLap::orderBy('lap_time_ms')->pluck('lap_time_ms')->all());
-        $this->assertSame(2, $event->hotLaps()->count());
+        $this->assertFalse(Schema::hasTable('hot_laps'));
 
         $user = User::sole();
         $this->assertSame('beheer', $user->username);

@@ -1,3 +1,4 @@
+@inject('site', 'App\Services\SiteSettings')
 <x-mail.layout :title="$title">
     <x-mail.card>
         {{-- Markdown with raw HTML stripped and unsafe links removed; values are escaped in MailingMail. --}}
@@ -14,7 +15,7 @@
     </x-mail.card>
     <x-slot:footer>
         <p style="margin:16px 0 0;">
-            Je krijgt deze mail omdat je je eerder hebt ingeschreven voor de Nacht van Cuijk.<br>
+            Je krijgt deze mail omdat je je eerder hebt ingeschreven voor de {{ $site->organisationName() }}.<br>
             @if ($unsubscribeUrl !== null)
                 <a href="{{ $unsubscribeUrl }}" style="color:#ffb27d;">Uitschrijven voor deze mails</a>
             @else

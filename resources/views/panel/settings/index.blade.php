@@ -1,5 +1,6 @@
 <x-layouts.panel title="Instellingen">
     <x-panel.page-header title="Instellingen" />
+    <x-panel.settings-tabs />
 
     <x-alert type="success" :message="session('success')" />
     <x-alert type="error" :message="session('error')" />

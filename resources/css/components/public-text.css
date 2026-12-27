@@ -15,6 +15,13 @@
     margin: var(--space-4) 0 0;
 }
 
+/* Subheadings in a text stay below the titles of the blocks. */
+.public-text h2,
+.public-text h3 {
+    color: var(--color-text);
+    font-size: var(--font-size-h3);
+}
+
 .public-text a {
     color: var(--color-accent);
 }

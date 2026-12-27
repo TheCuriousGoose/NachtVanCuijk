@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SiteSettings;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -92,12 +93,6 @@ class Event extends Model
         return $this->hasMany(Signup::class);
     }
 
-    /** @return HasMany<HotLap, $this> */
-    public function hotLaps(): HasMany
-    {
-        return $this->hasMany(HotLap::class);
-    }
-
     /**
      * The games this edition offers.
      *
@@ -123,13 +118,13 @@ class Event extends Model
     /** The name of the location, for showing. */
     protected function locationLabel(): Attribute
     {
-        return Attribute::get(fn () => $this->location_name ?: self::DEFAULT_LOCATION_NAME);
+        return Attribute::get(fn () => $this->location_name ?: app(SiteSettings::class)->locationName());
     }
 
     /** The address of the location, for showing. */
     protected function addressLabel(): Attribute
     {
-        return Attribute::get(fn () => $this->location_address ?: self::DEFAULT_LOCATION_ADDRESS);
+        return Attribute::get(fn () => $this->location_address ?: app(SiteSettings::class)->locationAddress());
     }
 
     /** For example "21 december 2023". */
@@ -161,7 +156,6 @@ class Event extends Model
             'signups_open' => 'boolean',
             // Counts come back as strings from some SQL Server drivers.
             'signups_count' => 'integer',
-            'hot_laps_count' => 'integer',
         ];
     }
 }

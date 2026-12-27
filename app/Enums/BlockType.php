@@ -20,6 +20,10 @@ enum BlockType: string
     case Sponsors = 'sponsors';
     case Timeline = 'timeline';
     case ContactForm = 'contact-form';
+    case SignupForm = 'signup-form';
+    case ConfirmationSummary = 'confirmation-summary';
+    case CompetitionForm = 'competition-form';
+    case LongText = 'long-text';
 
     private const BUTTON = ['button_label', 'button_url'];
 
@@ -40,6 +44,10 @@ enum BlockType: string
             self::Sponsors => 'Sponsors',
             self::Timeline => 'Tijdlijn',
             self::ContactForm => 'Contactformulier',
+            self::SignupForm => 'Inschrijfformulier',
+            self::ConfirmationSummary => 'Bevestiging',
+            self::CompetitionForm => 'Aanmelden voor competities',
+            self::LongText => 'Lange tekst',
         };
     }
 
@@ -59,6 +67,10 @@ enum BlockType: string
             self::Sponsors => 'De logo\'s van de sponsors.',
             self::Timeline => 'De momenten uit de geschiedenis.',
             self::ContactForm => 'Een formulier waarmee bezoekers een bericht sturen.',
+            self::SignupForm => 'Het formulier waarmee bezoekers zich inschrijven.',
+            self::ConfirmationSummary => 'Wat iemand na het inschrijven te zien krijgt.',
+            self::CompetitionForm => 'Het formulier waarmee deelnemers games kiezen.',
+            self::LongText => 'Een tekst met tussenkoppen en lijstjes, zoals de voorwaarden.',
         };
     }
 
@@ -69,7 +81,8 @@ enum BlockType: string
             self::Hero, self::TextImage, self::CallToAction => ['title', 'body', ...self::BUTTON, ...self::IMAGE],
             self::Places => ['title', 'body', ...self::BUTTON],
             self::Facts, self::Photos, self::Columns => ['title'],
-            self::ContactForm => ['title', 'body', 'button_label'],
+            self::ContactForm, self::SignupForm, self::ConfirmationSummary, self::CompetitionForm => ['title', 'body', 'button_label'],
+            self::LongText => ['title', 'body'],
             self::Steps, self::Competitions, self::Sponsors, self::Timeline => ['title', 'body'],
         };
     }
@@ -80,7 +93,8 @@ enum BlockType: string
         return match ($this) {
             self::Facts => ['title', 'body'],
             self::Steps => ['title', 'body', 'icon'],
-            self::Photos => self::IMAGE,
+            // The title of a photo is the caption under it.
+            self::Photos => ['title', ...self::IMAGE],
             self::Columns => ['title', 'body', ...self::IMAGE, 'link_label', 'link_url'],
             // The one item is the text used instead once many people have signed up.
             self::CallToAction => ['title', 'body'],
@@ -100,6 +114,27 @@ enum BlockType: string
         };
     }
 
+    /**
+     * A fixed block holds the working part of a page, such as a form: the page where it is allowed has
+     * exactly one, always visible. It can be moved and its texts changed. Read through
+     * App\Support\FixedBlocks.
+     */
+    public function isFixed(): bool
+    {
+        return in_array($this, [self::SignupForm, self::ConfirmationSummary, self::CompetitionForm], true);
+    }
+
+    /** What the button says when its text is left empty, for the blocks that always have one. */
+    public function buttonFallback(): ?string
+    {
+        return match ($this) {
+            self::ContactForm => 'Versturen',
+            self::SignupForm, self::CompetitionForm => 'Inschrijven',
+            self::ConfirmationSummary => 'Terug naar home',
+            default => null,
+        };
+    }
+
     /** At most one of these a page. */
     public function isSingle(): bool
     {
@@ -108,6 +143,24 @@ enum BlockType: string
 
     public function allowedOn(BlockPage $page): bool
     {
+        $fixed = match ($this) {
+            self::SignupForm => BlockPage::Signup,
+            self::ConfirmationSummary => BlockPage::Confirmation,
+            self::CompetitionForm => BlockPage::Competitions,
+            default => null,
+        };
+
+        if ($fixed !== null) {
+            return $page === $fixed;
+        }
+
+        // Around a form and on the terms only calm blocks.
+        if ($page->needsContent()) {
+            return in_array($this, $page === BlockPage::Terms
+                ? [self::LongText, self::TextImage]
+                : [self::LongText, self::TextImage, self::Photos, self::Columns], true);
+        }
+
         return match ($this) {
             // A hero cannot be removed again, so only the pages that start with a photo get one.
             self::Hero => $page === BlockPage::Home || $page === BlockPage::About,

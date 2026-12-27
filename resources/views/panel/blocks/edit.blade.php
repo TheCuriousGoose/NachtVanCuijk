@@ -22,10 +22,21 @@
         BlockType::Sponsors => ["De logo's komen uit de lijst met sponsors.", [['Sponsors beheren', route('panel.sponsors.index')]]],
         BlockType::Timeline => ['De momenten komen uit de tijdlijn.', [['Tijdlijn beheren', route('panel.timeline.index')]]],
         BlockType::ContactForm => ['Bezoekers vullen naam, e-mailadres en bericht in. Verberg of verwijder je dit blok, dan kan niemand meer iets sturen.', [['Binnengekomen berichten', route('panel.messages.index')]]],
+        BlockType::SignupForm => ['De datum, de frietkarprijs en of de inschrijving open is komen uit de editie, de plekken uit de klaslokalen. Dit blok hoort vast bij deze pagina.', [['Editie aanpassen', route('panel.events.edit', $event)], ['Klaslokalen beheren', route('panel.classrooms.index')]]],
+        BlockType::ConfirmationSummary => ['Hier ziet iemand na het inschrijven de datum, de eigen naam en de plek. Dit blok hoort vast bij deze pagina.', []],
+        BlockType::CompetitionForm => ['De games komen uit deze editie. Dit blok hoort vast bij deze pagina.', [['Games aanvinken bij de editie', route('panel.events.edit', $event)], ['Games beheren', route('panel.games.index')]]],
         default => null,
     };
     $bodyLabel = $type === BlockType::Hero ? 'Ondertitel' : 'Tekst';
     $markdown = ' Vet: **zo**. Een link: [tekst](/inschrijven). Een lege regel begint een nieuwe alinea.';
+    if ($type === BlockType::LongText) {
+        $markdown .= ' Een tussenkop: ## Kop. Een lijstje: elke regel begint met - en een spatie. Een nieuwe regel zonder witregel: sluit de regel ervoor af met \\.';
+    }
+    $rows = match ($type) {
+        BlockType::Hero => 2,
+        BlockType::LongText => 24,
+        default => 7,
+    };
 @endphp
 <x-layouts.panel :title="$title">
     <x-panel.page-header :title="$title">
@@ -41,6 +52,7 @@
         @endunless
     </p>
 
+    <x-alert type="warning" :message="$hasDraft ? 'Let op: voor deze pagina staat een concept uit de editor klaar. Sla je hier iets op, dan kun je dat concept niet meer bijwerken.' : null" />
     <x-alert type="success" :message="session('success')" />
     <x-alert type="error" :message="session('error')" />
     @if ($errors->any())
@@ -70,7 +82,7 @@
             @endif
             @if (in_array('body', $fields, true))
                 <x-form.field name="body" :label="$bodyLabel" :hint="trim($markdown)" class="panel-form__full">
-                    <x-form.textarea :value="$block->body" :rows="$type === BlockType::Hero ? 2 : 7" />
+                    <x-form.textarea :value="$block->body" :rows="$rows" />
                 </x-form.field>
             @endif
             @if (in_array('button_url', $fields, true))
@@ -82,7 +94,7 @@
                 </x-form.field>
             @endif
             @if (in_array('button_label', $fields, true) && ! in_array('button_url', $fields, true))
-                <x-form.field name="button_label" label="Tekst op de knop" hint="Leeg laten voor Versturen." class="panel-form__full">
+                <x-form.field name="button_label" label="Tekst op de knop" :hint="'Leeg laten voor '.$type->buttonFallback().'.'" class="panel-form__full">
                     <x-form.input :value="$block->button_label" maxlength="100" />
                 </x-form.field>
             @endif
@@ -98,6 +110,9 @@
                     @error('items')
                         <p class="panel-form__error">{{ $message }}</p>
                     @enderror
+                    @if ($type === BlockType::Steps && $items->pluck('icon')->filter()->map->group()->unique()->count() > 1)
+                        <x-alert type="warning">De plaatjes komen uit twee verschillende sets. Kies voor alle stappen uit dezelfde set, dat oogt rustiger.</x-alert>
+                    @endif
 
                     @if ($type === BlockType::Photos)
                         <x-form.field name="new_photos[]" for="new_photos" label="Foto's toevoegen" hint="Je kunt er meer tegelijk kiezen, hooguit 20.">
@@ -126,7 +141,7 @@
             @endif
 
             <datalist id="pages">
-                @foreach (['/inschrijven', '/competities', '/over-ons', '/make-a-wish', '/contact'] as $path)
+                @foreach (\App\Enums\SitePage::paths() as $path)
                     <option value="{{ $path }}"></option>
                 @endforeach
             </datalist>

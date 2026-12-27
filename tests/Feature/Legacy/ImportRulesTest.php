@@ -4,7 +4,6 @@ namespace Tests\Feature\Legacy;
 
 use App\Models\Classroom;
 use App\Models\Event;
-use App\Models\HotLap;
 use App\Models\Signup;
 use App\Models\Sponsor;
 use App\Models\User;
@@ -44,7 +43,6 @@ class ImportRulesTest extends TestCase
             'competition_game_event' => 2,
             'signups' => 5,
             'competition_game_signup' => 3,
-            'hot_laps' => 2,
         ], $this->import());
     }
 
@@ -115,31 +113,12 @@ class ImportRulesTest extends TestCase
         $this->assertSame(0, Signup::count());
     }
 
-    public function test_hot_laps_without_a_date_are_refused(): void
+    public function test_without_signups_and_date_the_rest_is_still_imported_and_old_hot_laps_stay_behind(): void
     {
         $this->createOldTables('legacy');
         $this->seedOldData('legacy');
         DB::connection('legacy')->table('Date')->delete();
         DB::connection('legacy')->table('SignUp')->delete();
-
-        try {
-            $this->import();
-            $this->fail('The import should have stopped.');
-        } catch (RuntimeException $exception) {
-            $this->assertStringContainsString('Date table has no date', $exception->getMessage());
-        }
-
-        $this->assertSame(0, User::count());
-        $this->assertSame(0, HotLap::count());
-    }
-
-    public function test_without_signups_laps_and_date_the_rest_is_still_imported(): void
-    {
-        $this->createOldTables('legacy');
-        $this->seedOldData('legacy');
-        DB::connection('legacy')->table('Date')->delete();
-        DB::connection('legacy')->table('SignUp')->delete();
-        DB::connection('legacy')->table('f1HotLaps')->delete();
 
         $this->import();
 
@@ -147,7 +126,8 @@ class ImportRulesTest extends TestCase
         $this->assertSame(0, DB::table('competition_game_event')->count());
         $this->assertSame(1, User::count());
         $this->assertSame(2, Sponsor::count());
-        $this->assertSame(0, HotLap::count());
+        $this->assertFalse(Schema::hasTable('hot_laps'));
+        $this->assertSame(2, DB::connection('legacy')->table('f1HotLaps')->count());
     }
 
     public function test_it_refuses_a_target_with_an_event(): void
@@ -197,15 +177,10 @@ class ImportRulesTest extends TestCase
             )));
         }
 
-        foreach (range(1, 7) as $batch) {
-            $legacy->table('f1HotLaps')->insert(array_fill(0, 100, ['name' => "Driver {$batch}", 'hotlap_time' => '00:01:30.0000000']));
-        }
-
         $counts = $this->import();
 
         $this->assertSame(305, $counts['signups']);
         $this->assertSame(603, $counts['competition_game_signup']);
-        $this->assertSame(702, $counts['hot_laps']);
     }
 
     /** The real column types are unknown, so text columns and missing columns must work too. */

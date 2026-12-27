@@ -6,6 +6,7 @@
 @import './components/panel-guest-layout.css';
 @import './components/panel-nav.css';
 @import './components/panel-page-header.css';
+@import './components/panel-tabs.css';
 @import './components/panel-table.css';
 @import './components/panel-filter-select.css';
 @import './components/panel-toggle.css';
@@ -22,6 +23,7 @@
 @import './components/panel-columns.css';
 @import './components/panel-photo.css';
 @import './components/panel-icons.css';
+@import './components/icon.css';
 @import './components/panel-too-large.css';
 @import './components/pagination.css';
 @import './components/button.css';
@@ -42,3 +44,4 @@
 @import './pages/panel-pages.css';
 @import './pages/panel-blocks.css';
 @import './pages/panel-messages.css';
+@import './pages/panel-menu.css';

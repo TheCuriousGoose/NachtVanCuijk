@@ -9,7 +9,31 @@ De pagina's **Home**, **Over ons**, **Make-A-Wish** en **Contact** bestaan uit b
 3. Wil je een andere editie, ga dan naar **Edities** en kies **Pagina's** bij die editie.
 4. Kies bovenaan de pagina: Home, Over ons, Make-A-Wish of Contact.
 
-Je ziet de blokken in dezelfde volgorde als op de website. Bovenaan staat of je met de actieve editie werkt: dan staat alles wat je opslaat meteen op de website.
+5. Kies **Pagina bewerken** om de editor te openen.
+
+## De editor: aanpassen op de pagina zelf
+
+In de editor zie je de pagina zoals bezoekers haar zien, met een balk erboven en een zijpaneel ernaast. Niets wat je hier doet staat meteen op de website.
+
+- **Tekst:** klik op een kop of tekst op de pagina en typ. Grijze woorden zoals de datum worden vanzelf ingevuld (zie hieronder).
+- **Foto:** klik op de foto om een andere te kiezen.
+- **Blokken:** klik een blok aan om het te verplaatsen, te verbergen, te kopiëren of te verwijderen. Met **Blok toevoegen** komt er een bij.
+- **Zijpaneel:** hier staat wat je niet op de pagina zelf kunt typen, zoals de link van een knop, de omschrijving van een foto en de onderdelen van een blok.
+- **Vergissing:** kies **Ongedaan maken**.
+
+### Concept en Bijwerken
+
+Wat je verandert, wordt vanzelf bewaard als **concept**. Je kunt dus gerust weggaan en later verder werken. Bezoekers zien het concept niet.
+
+- **Bijwerken** zet het concept op de website. Ontbreekt er iets, bijvoorbeeld de titel van de openingsfoto of de link bij een knoptekst, dan zie je wat je nog moet invullen en verandert er niets.
+- **Concept weggooien** brengt de pagina terug naar wat er op de website staat. Foto's die je alleen voor dat concept had gekozen, worden verwijderd.
+- Het concept geldt voor een pagina van een editie. Kies je bij een nieuwe editie **Pagina's overnemen van**, dan gaat alleen mee wat op de website staat, niet het concept.
+
+Krijg je de melding dat de pagina intussen ergens anders is aangepast (in een ander tabblad, door iemand anders of via het eenvoudige formulier), laad dan de nieuwste versie. Zo overschrijf je elkaars werk niet.
+
+## Het eenvoudige formulier
+
+Werkt de editor niet, of pas je liever een blok tegelijk aan, dan kan dat op het scherm **Pagina's** zelf. Je ziet daar de blokken in dezelfde volgorde als op de website. Bovenaan staat of je met de actieve editie werkt: dan staat alles wat je in het formulier opslaat meteen op de website. Staat er nog een concept uit de editor klaar, dan krijg je eerst een waarschuwing. De rest van deze uitleg gaat over het formulier.
 
 ## Een tekst veranderen
 
@@ -40,6 +64,10 @@ Typ nooit zelf de datum in een tekst. Gebruik deze woorden, dan klopt de tekst o
 | `{locatie}` | de locatie |
 | `{adres}` | het adres |
 | `{frietkar}` | de prijs van de frietkar, of "gratis" |
+| `{discord}`, `{instagram}`, `{facebook}` | de link uit de instellingen |
+| `{email}` | het e-mailadres van de organisatie |
+
+Als link van een knop of in een tekst gebruik je `{discord}`, `{instagram}`, `{facebook}`, `{email}` of `mailto:{email}`. Is zo'n instelling leeg, dan verschijnt de link niet.
 
 Naast het formulier zie je wat er nu voor elk woord wordt ingevuld. De datum, tijden, locatie en prijs zelf verander je bij **Edities**, met **Bewerken**.
 
@@ -96,7 +124,21 @@ Wat bezoekers sturen, vind je in het panel onder **Deelnemers, Berichten**:
 - **Beantwoorden** opent je eigen mailprogramma met het adres van de afzender.
 - **Verwijderen** gooit het bericht voorgoed weg. Verwijder berichten die je niet meer nodig hebt: ze bevatten persoonsgegevens.
 
-Berichten blijven bewaard als je een editie verwijdert. Wil je bij een nieuw bericht ook een mail krijgen, laat dan de beheerder van de server `MAIL_CONTACT_ADDRESS` instellen (zie [mail.md](mail.md)). Bij **Instellingen** in het panel zie je naar welk adres dat gaat.
+Berichten blijven bewaard als je een editie verwijdert. Wil je bij een nieuw bericht ook een mail krijgen, vul dan een of meer adressen in bij **Instellingen, Algemeen**.
+
+## Instellingen voor de hele website
+
+Onder **Instellingen, Algemeen** staan de gegevens die bij elke editie horen: de naam van de organisatie, de standaardlocatie voor nieuwe edities, de e-mailadressen en de links naar Discord, Instagram en Facebook. Laat je een link leeg, dan verdwijnt hij van de website. In de tekst van een blok kun je `{discord}`, `{instagram}`, `{facebook}` en `{email}` typen, ook als doel van een link of knop; dan staat er altijd het adres uit de instellingen.
+
+## Menu en footer
+
+Onder **Organisatie, Menu en footer** pas je de links aan die op elke pagina staan: het menu bovenaan, de paarse knop en de kolommen onderaan.
+
+- Kies bij een link een pagina uit de lijst, een link uit de instellingen of typ zelf een adres.
+- Met **Omhoog** en **Omlaag** verander je de volgorde, met **Verbergen** haal je een link tijdelijk weg.
+- Het menu bovenaan heeft een maximum van zeven links, de footer van drie kolommen met elk acht links.
+- Een link die nergens heen gaat (bijvoorbeeld een lege Discord-link) staat niet op de website; in het panel zie je waarom.
+- Wat je opslaat staat meteen online, er is geen concept.
 
 ## Eerst kijken, dan pas tonen
 

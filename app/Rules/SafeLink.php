@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Support\EditionText;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -10,6 +11,11 @@ class SafeLink implements ValidationRule
 {
     public static function allows(string $url): bool
     {
+        // Stands for an address from the settings, which is checked when it is filled in.
+        if (in_array($url, EditionText::LINKS, true)) {
+            return true;
+        }
+
         // Spaces and control characters can hide another scheme; "//" and "/\" leave the site.
         if (preg_match('/[\s\x00-\x1f\x7f\\\\]/u', $url) !== 0) {
             return false;

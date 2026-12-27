@@ -88,7 +88,7 @@ class UnsubscribeTest extends TestCase
         // Laravel skips the CSRF check in unit tests; this turns it back on.
         $this->app['env'] = 'production';
 
-        $this->post('/f1-hotlaps', ['name' => 'x', 'time' => '1:00.000'])->assertStatus(419);
+        $this->post('/contact', ['name' => 'x'])->assertStatus(419);
         $this->post($url, ['List-Unsubscribe' => 'One-Click'])->assertOk();
 
         $this->assertTrue(MailOptOut::covers('jan@example.com'));

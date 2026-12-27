@@ -8,6 +8,8 @@ use App\Http\Requests\Panel\BlockRequest;
 use App\Models\Event;
 use App\Models\EventBlock;
 use App\Services\PageBlocks;
+use App\Services\PageDrafts;
+use App\Support\FixedBlocks;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,9 +17,9 @@ use Illuminate\View\View;
 /** Changing one block. The routes are scoped: a block of another edition is not found. */
 class BlockController extends Controller
 {
-    public function edit(Event $event, EventBlock $block): View
+    public function edit(PageDrafts $drafts, Event $event, EventBlock $block): View
     {
-        return view('panel.blocks.edit', ['event' => $event, 'block' => $block->load('items')]);
+        return view('panel.blocks.edit', ['event' => $event, 'block' => $block->load('items'), 'hasDraft' => $drafts->hasDraft($event, $block->page)]);
     }
 
     public function update(BlockRequest $request, PageBlocks $pages, Event $event, EventBlock $block): RedirectResponse
@@ -47,12 +49,16 @@ class BlockController extends Controller
         return $this->toPage($event, $block);
     }
 
-    public function visibility(Request $request, Event $event, EventBlock $block): RedirectResponse
+    public function visibility(Request $request, FixedBlocks $fixed, Event $event, EventBlock $block): RedirectResponse
     {
         $data = $request->validate(['visible' => ['required', 'boolean']]);
 
         if ($block->type === BlockType::Hero) {
             return $this->toPage($event, $block)->with('error', 'De openingsfoto blijft altijd zichtbaar.');
+        }
+
+        if ($fixed->isFixed($block->type) && ! $data['visible']) {
+            return $this->toPage($event, $block)->with('error', 'Dit blok hoort vast bij deze pagina en blijft zichtbaar.');
         }
 
         $block->update(['is_visible' => (bool) $data['visible']]);
@@ -73,7 +79,9 @@ class BlockController extends Controller
     {
         return $pages->delete($block)
             ? $this->toPage($event, $block)->with('success', "Het blok \"{$block->type->label()}\" is verwijderd.")
-            : $this->toPage($event, $block)->with('error', 'De openingsfoto kun je aanpassen, niet verwijderen.');
+            : $this->toPage($event, $block)->with('error', $block->type === BlockType::Hero
+                ? 'De openingsfoto kun je aanpassen, niet verwijderen.'
+                : 'Dit blok hoort vast bij deze pagina en kan niet weg.');
     }
 
     private function toPage(Event $event, EventBlock $block): RedirectResponse

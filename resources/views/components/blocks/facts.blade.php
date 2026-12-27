@@ -1,15 +1,17 @@
 @props(['block', 'event', 'data' => [], 'page' => 'home', 'heading' => 'h2', 'reverse' => false])
 @php
-    $items = $block->items->filter(fn ($item) => filled($item->title) || filled($item->body));
+    $editor = \App\Support\EditorMarkup::from($data, $event);
+    // The editor also shows items that are still empty.
+    $items = $block->items->filter(fn ($item) => $editor->on || filled($item->title) || filled($item->body));
     $title = \App\Support\EditionText::plain($block->title, $event);
 @endphp
-@if ($items->isNotEmpty())
-    <section class="public-facts" aria-label="{{ filled($title) ? $title : 'De Nacht van Cuijk in het kort' }}">
-        <ul class="public-facts__list">
+@if ($editor->on || $items->isNotEmpty())
+    <section{{ $editor->block($block) }} class="public-facts" aria-label="{{ filled($title) ? $title : 'De Nacht van Cuijk in het kort' }}">
+        {{ $editor->note($items->isEmpty(), 'Nog geen feiten. Voeg ze toe in de zijbalk.') }}<ul class="public-facts__list">
             @foreach ($items as $item)
-                <li class="public-facts__item">
-                    <b class="public-facts__value">{{ \App\Support\EditionText::plain($item->title, $event) }}</b>
-                    <span class="public-facts__label">{{ \App\Support\EditionText::plain($item->body, $event) }}</span>
+                <li{{ $editor->item($item) }} class="public-facts__item">
+                    <b class="public-facts__value"{{ $editor->itemField($item, 'title') }}>{{ $editor->text($item->title) }}</b>
+                    <span class="public-facts__label"{{ $editor->itemField($item, 'body') }}>{{ $editor->text($item->body) }}</span>
                 </li>
             @endforeach
         </ul>

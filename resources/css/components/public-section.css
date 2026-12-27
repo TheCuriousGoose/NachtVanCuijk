@@ -37,6 +37,11 @@ h1.public-section__title {
     line-height: 1.65;
 }
 
+/* The introduction is Markdown in the panel; a single paragraph looks as it did. */
+.public-section__intro > :last-child {
+    margin-bottom: 0;
+}
+
 .public-section__link {
     display: inline-flex;
     align-items: center;

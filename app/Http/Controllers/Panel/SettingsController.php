@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Panel;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Panel\SettingsRequest;
 use App\Models\Mailing;
 use App\Models\User;
 use App\Services\MailSettings;
+use App\Services\SiteSettings;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
 {
+    /** Users and how mail is sent. */
     public function index(): View
     {
         return view('panel.settings.index', [
@@ -17,5 +21,28 @@ class SettingsController extends Controller
             'mail' => MailSettings::summary(),
             'schedulerRun' => Mailing::lastSchedulerRun(),
         ]);
+    }
+
+    /** What an organiser may change: names, addresses and links. */
+    public function general(SiteSettings $settings): View
+    {
+        $values = [];
+
+        foreach (array_keys($settings->defaults()) as $key) {
+            $values[$key] = $settings->get($key);
+        }
+
+        return view('panel.settings.general', [
+            'values' => $values,
+            'senderAddress' => (string) config('mail.from.address'),
+            'secrets' => MailSettings::secrets(),
+        ]);
+    }
+
+    public function update(SettingsRequest $request, SiteSettings $settings): RedirectResponse
+    {
+        $settings->save($request->settings());
+
+        return to_route('panel.settings.general')->with('success', 'Instellingen opgeslagen.');
     }
 }

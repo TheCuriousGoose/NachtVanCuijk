@@ -157,18 +157,22 @@
         display: none;
     }
 
+    /* Takes the room that is left, so a long menu wraps inside it and the button stays beside it. */
     .public-nav__menu {
         order: 0;
+        flex: 1 1 0;
         display: block;
         width: auto;
+        min-width: 0;
         margin: 0;
         padding: 0;
         background: none;
     }
 
     .public-nav__list {
-        flex-direction: row;
-        gap: 1.75rem;
+        flex-flow: row wrap;
+        justify-content: flex-end;
+        column-gap: 1.75rem;
     }
 
     .public-nav__item + .public-nav__item {

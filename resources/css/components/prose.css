@@ -1,13 +1,20 @@
-/* Long running text: plain h2 and p inside. */
+/* Long running text: subheadings, paragraphs and lists, under the title of the page or block. */
 .prose {
     max-width: var(--measure);
 }
 
-.prose > h2 {
+.prose h2:not(.public-section__title),
+.prose h3 {
     margin-top: var(--space-7);
     font-size: var(--font-size-h3);
 }
 
-.prose > p {
+.prose h3 {
+    font-size: var(--font-size-lead);
+}
+
+.prose p,
+.prose ul,
+.prose ol {
     margin-bottom: var(--space-4);
 }

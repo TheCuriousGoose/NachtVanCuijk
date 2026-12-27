@@ -53,15 +53,6 @@ class LayoutTest extends ComponentTestCase
         $this->assertXpathCount(1, '//meta[@name="viewport"][@content="width=device-width, initial-scale=1.0"]', $html);
     }
 
-    public function test_bare_layout_has_no_navigation_or_footer(): void
-    {
-        $html = $this->render('<x-layouts.public bare><p id="x">x</p></x-layouts.public>');
-
-        $this->assertXpathCount(1, '//body/main/p[@id="x"]', $html);
-        $this->assertXpathCount(0, '//header', $html);
-        $this->assertXpathCount(0, '//footer', $html);
-    }
-
     public function test_recaptcha_script_is_loaded_once_and_only_when_used(): void
     {
         config(['services.recaptcha.site_key' => 'site-key']);

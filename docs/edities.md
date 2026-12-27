@@ -2,7 +2,7 @@
 
 De Nacht van Cuijk is twee keer per jaar. Elke keer is in het panel een aparte **editie**, met een eigen datum, frietkarprijs, games en aanmeldingen. Oude edities blijven bewaard.
 
-Er is altijd hooguit één **actieve** editie. Die zie je op de website: nieuwe aanmeldingen, competitie-inschrijvingen en hotlaps komen bij die editie terecht.
+Er is altijd hooguit één **actieve** editie. Die zie je op de website: nieuwe aanmeldingen en competitie-inschrijvingen komen bij die editie terecht.
 
 ## 1. De editie aanmaken
 
@@ -55,7 +55,7 @@ Daarna:
 - toont de inschrijfpagina een bericht dat de inschrijving gesloten is, en kan niemand zich meer aanmelden;
 - staat op de homepagina **Inschrijving gesloten** in plaats van de knop Inschrijven;
 - kan wie al is ingeschreven zich nog wel voor de competities aanmelden;
-- blijft de editie actief: datum, games en hotlaps veranderen niet.
+- blijft de editie actief: datum en games veranderen niet.
 
 Met **Open inschrijving** zet je haar weer open. Je kunt een nieuwe editie ook eerst sluiten en daarna actief maken: de datum staat dan al op de website, maar aanmelden kan pas nadat je de inschrijving opent. Een nieuwe editie staat standaard open.
 
@@ -80,7 +80,7 @@ Op de pagina **Edities** staat bij elke editie het aantal aanmeldingen, met een 
 
 ## Een editie verwijderen
 
-Verwijderen kan alleen bij een editie die niet actief is en waar nog geen aanmeldingen of hotlaps bij horen. Dat is bedoeld voor een editie die je per ongeluk hebt aangemaakt.
+Verwijderen kan alleen bij een editie die niet actief is en waar nog geen aanmeldingen bij horen. Dat is bedoeld voor een editie die je per ongeluk hebt aangemaakt.
 
 ## Bezoekers van vorige edities uitnodigen
 

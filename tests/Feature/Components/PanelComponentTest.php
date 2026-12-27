@@ -14,7 +14,7 @@ class PanelComponentTest extends ComponentTestCase
         $html = $this->render('<x-panel.nav />');
 
         $this->assertSame(
-            ['Home', 'Aanmeldingen', 'Berichten', 'Competitie', 'Hotlaps', 'Edities', "Pagina's", 'Klaslokalen', 'Games', 'Sponsors', 'Tijdlijn', 'Mailings', 'Instellingen', 'Naar NVC Website', 'Naar Email'],
+            ['Home', 'Aanmeldingen', 'Berichten', 'Competitie', 'Edities', "Pagina's", 'Menu en footer', 'Klaslokalen', 'Games', 'Sponsors', 'Tijdlijn', 'Mailings', 'Instellingen', 'Naar NVC Website', 'Naar Email'],
             $this->texts('//a[@class="panel-nav__link"]', $html),
         );
         $this->assertXpathCount(1, '//a[@aria-current="page"][@href="'.route('panel.signups.index').'"]', $html);
@@ -113,7 +113,7 @@ class PanelComponentTest extends ComponentTestCase
     {
         foreach ([
             'panel.events.edit' => 'panel.events.index', 'panel.classrooms.create' => 'panel.classrooms.index',
-            'panel.games.edit' => 'panel.games.index', 'panel.users.edit' => 'panel.settings.index',
+            'panel.games.edit' => 'panel.games.index', 'panel.users.edit' => 'panel.settings.general',
         ] as $current => $item) {
             $this->onRoute($current);
             $html = $this->render('<x-panel.nav />');

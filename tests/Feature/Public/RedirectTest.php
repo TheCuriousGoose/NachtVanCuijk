@@ -20,7 +20,8 @@ class RedirectTest extends PublicTestCase
             'make a wish' => ['/make-a-wish.php', '/make-a-wish'],
             'contact' => ['/contact.php', '/contact'],
             'terms' => ['/algemene%20voorwaarden.php', '/algemene-voorwaarden'],
-            'hot laps' => ['/f1-hotlaps.php', '/f1-hotlaps'],
+            'hot laps' => ['/f1-hotlaps.php', '/'],
+            'the hot laps page that is gone' => ['/f1-hotlaps', '/'],
         ];
     }
 

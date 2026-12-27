@@ -1,6 +1,6 @@
 <x-layouts.panel title="Bericht">
     <x-panel.page-header title="Bericht">
-        <x-button :href="route('panel.messages.index')" variant="quiet small">Alle berichten</x-button>
+        <x-button :href="route('panel.messages.index')" variant="quiet small"><x-icon name="arrow-left" /> Alle berichten</x-button>
     </x-panel.page-header>
 
     <article class="message">
@@ -22,12 +22,12 @@
 
         <div class="message__actions">
             {{-- Encoded: an address may contain ? or &, which would add fields to the new mail. --}}
-            <x-button :href="'mailto:'.str_replace('%40', '@', rawurlencode($contactMessage->email)).'?subject='.rawurlencode('Re: je bericht aan de Nacht van Cuijk')" variant="small">Beantwoorden</x-button>
+            <x-button :href="'mailto:'.str_replace('%40', '@', rawurlencode($contactMessage->email)).'?subject='.rawurlencode('Re: je bericht aan de '.app(\App\Services\SiteSettings::class)->organisationName())" variant="small"><x-icon name="reply" /> Beantwoorden</x-button>
             <form method="POST" action="{{ route('panel.messages.unread', $contactMessage->id) }}">
                 @csrf
-                <x-button variant="secondary small">Markeer als ongelezen</x-button>
+                <x-button variant="secondary small"><x-icon name="inbox" /> Markeer als ongelezen</x-button>
             </form>
-            <x-panel.confirm :id="'delete-message-'.$contactMessage->id" :action="route('panel.messages.destroy', $contactMessage->id)" method="DELETE" title="Bericht verwijderen?" label="Verwijderen" danger>
+            <x-panel.confirm :id="'delete-message-'.$contactMessage->id" :action="route('panel.messages.destroy', $contactMessage->id)" method="DELETE" title="Bericht verwijderen?" label="Verwijderen" icon="trash-2" danger>
                 <p>Het bericht van {{ $contactMessage->name }} wordt voorgoed verwijderd.</p>
             </x-panel.confirm>
         </div>

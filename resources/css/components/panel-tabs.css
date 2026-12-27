@@ -1,0 +1,21 @@
+.panel-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-bottom: var(--space-3);
+    border-bottom: var(--border) solid var(--color-line);
+}
+
+.panel-tabs__tab {
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 0.1875rem solid transparent;
+    color: var(--color-text-muted);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.panel-tabs__tab[aria-current=page] {
+    border-bottom-color: var(--color-accent);
+    color: var(--color-accent);
+}

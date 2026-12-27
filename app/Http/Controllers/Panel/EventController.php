@@ -7,6 +7,7 @@ use App\Http\Requests\Panel\EventRequest;
 use App\Models\CompetitionGame;
 use App\Models\Event;
 use App\Services\PageBlocks;
+use App\Services\SiteSettings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
@@ -22,12 +23,15 @@ class EventController extends Controller
     public function index(): View
     {
         return view('panel.events.index', [
-            'events' => Event::query()->withCount(['signups', 'hotLaps'])->latestFirst()->get(),
+            'events' => Event::query()->withCount('signups')->latestFirst()->get(),
         ]);
     }
 
-    /** A new edition starts with the price and games of the latest one. */
-    public function create(): View
+    /**
+     * A new edition starts with the price and games of the latest one. The location is the one chosen
+     * in the settings, or else that of the latest edition.
+     */
+    public function create(SiteSettings $settings): View
     {
         $latest = Event::query()->latestFirst()->first();
 
@@ -36,8 +40,8 @@ class EventController extends Controller
                 'snack_car_price' => $latest->snack_car_price ?? 0,
                 // Only the time of day is shown; it is put behind the new start.
                 'ends_at' => $latest?->ends_at,
-                'location_name' => $latest?->location_label ?? Event::DEFAULT_LOCATION_NAME,
-                'location_address' => $latest?->address_label ?? Event::DEFAULT_LOCATION_ADDRESS,
+                'location_name' => $settings->chosen('location_name') ?? $latest?->location_label ?? $settings->locationName(),
+                'location_address' => $settings->chosen('location_address') ?? $latest?->address_label ?? $settings->locationAddress(),
             ]),
             'games' => $this->games(),
             'selectedGames' => $latest?->competitionGames->modelKeys() ?? [],
@@ -165,14 +169,9 @@ class EventController extends Controller
     /** Why the records of this edition do not allow deleting it, or null when nothing belongs to it. */
     private function reasonToKeep(Event $event): ?string
     {
-        $records = array_keys(array_filter([
-            'aanmeldingen' => $event->signups()->exists(),
-            'hotlaps' => $event->hotLaps()->exists(),
-        ]));
-
-        return $records === []
-            ? null
-            : 'Deze editie heeft '.implode(' en ', $records).' en kan daarom niet worden verwijderd.';
+        return $event->signups()->exists()
+            ? 'Deze editie heeft aanmeldingen en kan daarom niet worden verwijderd.'
+            : null;
     }
 
     /** @return Collection<int, CompetitionGame> */

@@ -205,7 +205,6 @@ return [
         'visitor' => 'bezoeker',
         'snack_car' => 'frietkar',
         'name' => 'naam',
-        'time' => 'rondetijd',
         'username' => 'gebruikersnaam',
         'password' => 'wachtwoord',
     ],

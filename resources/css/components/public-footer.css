@@ -27,8 +27,20 @@
     font-style: normal;
 }
 
-.public-footer__list {
+.public-footer__column {
     flex: 1 1 9rem;
+    min-width: 0;
+}
+
+.public-footer__heading {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: var(--font-size-small);
+    font-weight: 600;
+}
+
+.public-footer__list {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -38,6 +50,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 2.25rem;
+    overflow-wrap: anywhere;
     color: var(--color-text);
     text-decoration: none;
 }

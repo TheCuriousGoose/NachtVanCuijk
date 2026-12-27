@@ -56,6 +56,6 @@ class NavigationTest extends ComponentTestCase
             $this->texts('//a[contains(@class, "public-footer__link--social")][@target="_blank"][@rel="noopener noreferrer"]', $html),
         );
         $this->assertXpathCount(1, '//a[@class="public-footer__link"][@href="'.route('terms').'"]', $html);
-        $this->assertStringContainsString('Copyright &copy; Nacht Van Cuijk', $html);
+        $this->assertStringContainsString('Copyright © Nacht Van Cuijk', $html);
     }
 }

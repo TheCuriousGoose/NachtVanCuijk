@@ -3,5 +3,7 @@
 
 --
 https://nachtvancuijk.nl
-info@denachtvancuijk.nl
+@if (app(\App\Services\SiteSettings::class)->publicEmail() !== null)
+{!! app(\App\Services\SiteSettings::class)->publicEmail() !!}
+@endif
 {{ $footer ?? '' }}

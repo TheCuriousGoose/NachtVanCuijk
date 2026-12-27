@@ -13,6 +13,7 @@
     };
     $titleLabel = match ($type) {
         \App\Enums\BlockType::Facts => 'Groot',
+        \App\Enums\BlockType::Photos => 'Bijschrift onder de foto',
         \App\Enums\BlockType::Columns, \App\Enums\BlockType::CallToAction => 'Kop',
         default => 'Titel',
     };
@@ -40,17 +41,24 @@
     @if (in_array('icon', $type->itemFields(), true))
         @php($chosen = old("items.{$key}.icon", $item->icon?->value))
         <fieldset class="panel-icons">
-            <legend class="panel-icons__legend">Tekeningetje</legend>
+            <legend class="panel-icons__legend">Plaatje</legend>
             <label class="panel-icons__choice">
                 <input class="panel-icons__radio" type="radio" name="{{ $name('icon') }}" value="" @checked(blank($chosen))>
                 <span class="panel-icons__label">Geen</span>
             </label>
-            @foreach (\App\Enums\BlockIcon::cases() as $icon)
-                <label class="panel-icons__choice">
-                    <input class="panel-icons__radio" type="radio" name="{{ $name('icon') }}" value="{{ $icon->value }}" @checked($chosen === $icon->value)>
-                    <img class="panel-icons__image" src="{{ asset($icon->path()) }}" width="48" height="48" loading="lazy" alt="">
-                    <span class="panel-icons__label">{{ $icon->label() }}</span>
-                </label>
+            @foreach (collect(\App\Enums\BlockIcon::cases())->groupBy(fn (\App\Enums\BlockIcon $icon) => $icon->group()) as $group => $icons)
+                <p class="panel-icons__group">{{ $group }}</p>
+                @foreach ($icons as $icon)
+                    <label class="panel-icons__choice">
+                        <input class="panel-icons__radio" type="radio" name="{{ $name('icon') }}" value="{{ $icon->value }}" @checked($chosen === $icon->value)>
+                        @if ($icon->symbol())
+                            <x-icon :name="$icon->symbol()" class="panel-icons__image panel-icons__image--line" />
+                        @else
+                            <img class="panel-icons__image" src="{{ asset($icon->path()) }}" width="48" height="48" loading="lazy" alt="">
+                        @endif
+                        <span class="panel-icons__label">{{ $icon->label() }}</span>
+                    </label>
+                @endforeach
             @endforeach
         </fieldset>
     @endif

@@ -84,7 +84,7 @@ class InPlaceImportTest extends TestCase
         $this->seedOldData();
         $fail = true;
         DB::listen(function (QueryExecuted $query) use (&$fail): void {
-            if ($fail && preg_match('/^insert into .hot_laps./i', $query->sql)) {
+            if ($fail && preg_match('/^insert into .competition_game_signup./i', $query->sql)) {
                 throw new RuntimeException('Simulated failure.');
             }
         });
@@ -118,7 +118,7 @@ class InPlaceImportTest extends TestCase
     {
         $this->assertSame(0, Event::count());
 
-        foreach (['signups', 'classrooms', 'sponsors', 'competition_games', 'competition_game_event', 'competition_game_signup', 'hot_laps', 'users'] as $table) {
+        foreach (['signups', 'classrooms', 'sponsors', 'competition_games', 'competition_game_event', 'competition_game_signup', 'users'] as $table) {
             $this->assertSame(0, DB::table($table)->count(), $table);
         }
     }

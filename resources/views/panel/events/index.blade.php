@@ -56,7 +56,7 @@
                                     <p>Let op: deze editie ligt in het verleden.</p>
                                 @endif
                             </x-panel.confirm>
-                            @if ($event->signups_count === 0 && $event->hot_laps_count === 0)
+                            @if ($event->signups_count === 0)
                                 <x-panel.confirm :id="'delete-'.$event->id" :action="route('panel.events.destroy', $event->id)" method="DELETE" title="Editie verwijderen?" label="Verwijderen" danger>
                                     <p>{{ $event->select_label }} wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</p>
                                 </x-panel.confirm>

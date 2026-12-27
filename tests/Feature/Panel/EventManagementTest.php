@@ -5,7 +5,6 @@ namespace Tests\Feature\Panel;
 use App\Models\Classroom;
 use App\Models\CompetitionGame;
 use App\Models\Event;
-use App\Models\HotLap;
 use App\Models\Signup;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -52,15 +51,13 @@ class EventManagementTest extends PanelTestCase
         $empty = $this->edition();
         $withSignups = $this->edition();
         $this->signup($withSignups);
-        $withHotLaps = $this->edition();
-        HotLap::factory()->create(['event_id' => $withHotLaps->id]);
         $active = $this->edition(['is_active' => true]);
 
         $response = $this->get(route('panel.events.index'))->assertOk();
 
         $response->assertSee('id="delete-'.$empty->id.'"', false);
 
-        foreach ([$withSignups, $withHotLaps, $active] as $kept) {
+        foreach ([$withSignups, $active] as $kept) {
             $response->assertDontSee('id="delete-'.$kept->id.'"', false);
         }
     }
@@ -486,32 +483,6 @@ class EventManagementTest extends PanelTestCase
         $this->assertModelExists($event);
     }
 
-    public function test_an_edition_with_hot_laps_cannot_be_deleted(): void
-    {
-        $event = $this->edition();
-        $hotLap = HotLap::factory()->create(['event_id' => $event->id]);
-
-        $this->delete(route('panel.events.destroy', $event))
-            ->assertRedirect(route('panel.events.index'))
-            ->assertSessionHas('error', 'Deze editie heeft hotlaps en kan daarom niet worden verwijderd.');
-
-        $this->assertModelExists($event);
-        $this->assertModelExists($hotLap);
-    }
-
-    public function test_the_message_names_everything_that_keeps_an_edition(): void
-    {
-        $event = $this->edition();
-        $this->signup($event);
-        HotLap::factory()->create(['event_id' => $event->id]);
-
-        $this->delete(route('panel.events.destroy', $event))
-            ->assertSessionHas('error', 'Deze editie heeft aanmeldingen en hotlaps en kan daarom niet worden verwijderd.');
-
-        $this->followRedirects($this->delete(route('panel.events.destroy', $event)))
-            ->assertSee('Deze editie heeft aanmeldingen en hotlaps');
-    }
-
     public function test_a_signup_arriving_during_the_delete_is_reported(): void
     {
         $event = $this->edition();
@@ -523,17 +494,6 @@ class EventManagementTest extends PanelTestCase
 
         $this->assertModelExists($event);
         $this->assertSame(1, $event->signups()->count());
-    }
-
-    public function test_a_hot_lap_arriving_during_the_delete_is_reported(): void
-    {
-        $event = $this->edition();
-        $this->justBeforeDeletingEvents(fn () => HotLap::factory()->create(['event_id' => $event->id]));
-
-        $this->delete(route('panel.events.destroy', $event))
-            ->assertSessionHas('error', 'Deze editie heeft hotlaps en kan daarom niet worden verwijderd.');
-
-        $this->assertModelExists($event);
     }
 
     public function test_an_edition_activated_during_the_delete_is_kept(): void

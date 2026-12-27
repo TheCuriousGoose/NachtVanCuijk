@@ -5,7 +5,6 @@ namespace Tests\Feature\Database;
 use App\Models\Classroom;
 use App\Models\CompetitionGame;
 use App\Models\Event;
-use App\Models\HotLap;
 use App\Models\Signup;
 use App\Models\TimelineItem;
 use App\Models\User;
@@ -43,7 +42,6 @@ class SchemaTest extends TestCase
             ['competition_games', ['title', 'image_path']],
             ['competition_game_signup', ['signup_id', 'competition_game_id']],
             ['competition_game_event', ['event_id', 'competition_game_id']],
-            ['hot_laps', ['event_id', 'name', 'lap_time_ms']],
             ['timeline_items', ['title', 'happened_on', 'description', 'image_path']],
             ['event_blocks', ['event_id', 'page', 'type', 'position', 'is_visible', 'title', 'body', 'button_label', 'button_url', 'image_path', 'image_alt', 'image_focus']],
             ['event_block_items', ['event_block_id', 'position', 'title', 'body', 'icon', 'image_path', 'image_alt', 'image_focus', 'link_label', 'link_url']],
@@ -150,20 +148,18 @@ class SchemaTest extends TestCase
         $signup->event->delete();
     }
 
-    public function test_an_event_with_hot_laps_cannot_be_deleted(): void
+    public function test_the_hot_laps_are_gone_and_rolling_back_brings_the_table_back(): void
     {
-        $lap = HotLap::factory()->create();
+        $this->assertFalse(Schema::hasTable('hot_laps'));
 
-        $this->expectException(QueryException::class);
+        $migration = require database_path('migrations/2026_12_27_000410_drop_hot_laps_table.php');
 
-        $lap->event->delete();
-    }
+        $migration->down();
+        $this->assertTrue(Schema::hasColumns('hot_laps', ['event_id', 'name', 'lap_time_ms']));
+        $this->assertContains(['event_id', 'lap_time_ms'], array_column(Schema::getIndexes('hot_laps'), 'columns'));
 
-    public function test_hot_laps_are_indexed_per_edition(): void
-    {
-        $columns = array_column(Schema::getIndexes('hot_laps'), 'columns');
-
-        $this->assertContains(['event_id', 'lap_time_ms'], $columns);
+        $migration->up();
+        $this->assertFalse(Schema::hasTable('hot_laps'));
     }
 
     /** SQL Server logins with a Dutch language read "datetime" strings as year-day-month. */

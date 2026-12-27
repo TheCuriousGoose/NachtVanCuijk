@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BlockPage;
 use App\Http\Requests\StoreSignupRequest;
 use App\Models\Classroom;
 use App\Models\Event;
 use App\Models\Signup;
+use App\Services\EventPage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
@@ -22,16 +24,9 @@ class SignupController extends Controller
 
     private const CLOSED = 'Je inschrijving is niet opgeslagen: de inschrijving is gesloten.';
 
-    public function create(): View
+    public function create(EventPage $page): View
     {
-        $event = Event::current();
-
-        return view('pages.signup', [
-            'event' => $event,
-            'classrooms' => $event
-                ? Classroom::query()->withOccupancy($event)->orderBy('number')->get()
-                : collect(),
-        ]);
+        return $page->view(BlockPage::Signup, Event::current());
     }
 
     public function store(StoreSignupRequest $request): RedirectResponse
@@ -52,16 +47,16 @@ class SignupController extends Controller
         return to_route('signup.confirmation');
     }
 
-    public function confirmation(): View|RedirectResponse
+    public function confirmation(EventPage $page): View|RedirectResponse
     {
         if (! session()->has(self::CONFIRMATION)) {
             return to_route('signup.create');
         }
 
-        return view('pages.confirmation', [
-            'event' => Event::query()->find(session(self::CONFIRMATION)),
-            'ticket' => session(self::TICKET),
-        ]);
+        // The edition of the signup, which need not be the current one any more.
+        $event = Event::query()->find(session(self::CONFIRMATION));
+
+        return $page->view(BlockPage::Confirmation, $event, extra: ['ticket' => session(self::TICKET)]);
     }
 
     /**

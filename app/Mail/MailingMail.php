@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Mail\Concerns\UsesSiteSettings;
 use App\Models\Event;
 use App\Models\Mailing;
 use App\Models\MailingRecipient;
@@ -21,7 +22,7 @@ use Illuminate\Support\Str;
  */
 class MailingMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable, SerializesModels, UsesSiteSettings;
 
     /** Mail programs ignore most style sheets, so the Markdown output gets its styles inline. */
     private const INLINE_STYLES = [
@@ -49,7 +50,7 @@ class MailingMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: $this->subjectLine());
+        return $this->siteEnvelope($this->subjectLine());
     }
 
     public function headers(): Headers
@@ -70,7 +71,7 @@ class MailingMail extends Mailable
 
         // Markdown first, the values afterwards and escaped: a name can never add markup or a link.
         $html = Str::markdown($this->mailing->body, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
-        $html = strtr(strtr($html, self::INLINE_STYLES), array_map('e', $placeholders));
+        $html = strtr(strtr(EditionText::fillLinks($html), self::INLINE_STYLES), array_map('e', $placeholders));
 
         $hasButton = filled($this->mailing->button_label)
             && preg_match('~^(https?://|mailto:)~i', (string) $this->mailing->button_url) === 1;

@@ -3,7 +3,6 @@
 namespace Tests\Feature\Public;
 
 use App\Models\Classroom;
-use App\Models\HotLap;
 use App\Models\Signup;
 use App\Models\Sponsor;
 use Illuminate\Support\Facades\DB;
@@ -57,18 +56,16 @@ class PageTest extends PublicTestCase
         $this->get('/')->assertDontSee('public-hero__note', false);
     }
 
-    public function test_home_shows_the_games_of_the_current_edition_and_no_lap_times(): void
+    public function test_home_shows_the_games_of_the_current_edition_and_nothing_of_hot_laps(): void
     {
         $event = $this->currentEvent();
         $this->gameFor($event, 'Valorant');
         $this->gameFor($this->olderEvent(), 'Oude Game');
-        HotLap::factory()->for($event)->create(['name' => 'Snelste Rijder', 'lap_time_ms' => 64_158]);
 
         $this->get('/')
             ->assertSee('Valorant')
             ->assertDontSee('Oude Game')
-            ->assertDontSee('Snelste Rijder')
-            ->assertDontSee('f1-hotlaps', false);
+            ->assertDontSee('hotlap', false);
     }
 
     public function test_home_shows_places_left_per_classroom_without_names(): void
@@ -221,15 +218,6 @@ class PageTest extends PublicTestCase
         $this->assertMatchesRegularExpression('/name="wants_updates" value="1"\s*>/', $html);
     }
 
-    public function test_hot_laps_show_the_gap_to_the_leader(): void
-    {
-        $event = $this->currentEvent();
-        HotLap::factory()->for($event)->create(['name' => 'Snel', 'lap_time_ms' => 76_330]);
-        HotLap::factory()->for($event)->create(['name' => 'Traag', 'lap_time_ms' => 141_005]);
-
-        $this->get('/f1-hotlaps')->assertOk()->assertSee('Verschil')->assertSeeInOrder(['Snel', 'Traag', '2:21.005', '+64.675']);
-    }
-
     public function test_signup_page_has_recaptcha_widget_when_configured(): void
     {
         $this->currentEvent();
@@ -270,58 +258,15 @@ class PageTest extends PublicTestCase
             ->assertDontSee('Oude Game');
     }
 
-    public function test_hot_laps_without_times(): void
-    {
-        $this->currentEvent();
-
-        $this->get('/f1-hotlaps')->assertOk()->assertSee('Nog geen rondetijden.');
-    }
-
-    public function test_hot_laps_are_ordered_by_time(): void
-    {
-        $event = $this->currentEvent();
-        HotLap::factory()->for($event)->create(['name' => 'Traag', 'lap_time_ms' => 90_000]);
-        HotLap::factory()->for($event)->create(['name' => 'Snel', 'lap_time_ms' => 76_330]);
-        HotLap::factory()->for($event)->create(['name' => 'Midden', 'lap_time_ms' => 80_005]);
-
-        $this->get('/f1-hotlaps')
-            ->assertOk()
-            ->assertSeeInOrder(['Snel', '1:16.330', 'Midden', '1:20.005', 'Traag', '1:30.000']);
-    }
-
-    public function test_hot_laps_of_another_edition_are_not_shown(): void
-    {
-        $this->currentEvent();
-        HotLap::factory()->for($this->olderEvent())->create(['name' => 'Vorige Editie']);
-
-        $this->get('/f1-hotlaps')
-            ->assertOk()
-            ->assertSee('Nog geen rondetijden.')
-            ->assertDontSee('Vorige Editie');
-    }
-
-    public function test_hot_laps_without_an_event_have_no_form(): void
-    {
-        HotLap::factory()->for($this->olderEvent())->create(['name' => 'Vorige Editie']);
-
-        $this->get('/f1-hotlaps')
-            ->assertOk()
-            ->assertSee('Rondetijden invoeren kan zodra de datum bekend is.')
-            ->assertSee('Nog geen rondetijden.')
-            ->assertDontSee('Vorige Editie')
-            ->assertDontSee('name="time"', false);
-    }
-
     public function test_names_from_the_database_are_escaped(): void
     {
         $event = $this->currentEvent();
         $script = '<script>alert(1)</script>';
         Sponsor::factory()->create(['name' => $script, 'website_url' => 'javascript:alert(1)']);
-        HotLap::factory()->for($event)->create(['name' => $script]);
         Classroom::factory()->create(['number' => $script]);
         $this->gameFor($event, $script);
 
-        foreach (['/', '/inschrijven', '/competities', '/f1-hotlaps'] as $url) {
+        foreach (['/', '/inschrijven', '/competities'] as $url) {
             $this->get($url)
                 ->assertOk()
                 ->assertSee($script)
@@ -334,6 +279,8 @@ class PageTest extends PublicTestCase
     {
         $event = $this->currentEvent();
         $count = function (string $url): int {
+            // As a request of its own: what is read once per request is read again.
+            $this->app->forgetScopedInstances();
             DB::flushQueryLog();
             DB::enableQueryLog();
             $this->get($url)->assertOk();
@@ -343,11 +290,10 @@ class PageTest extends PublicTestCase
         $grow = function () use ($event): void {
             Classroom::factory()->create(['number' => fake()->unique()->numerify('Z###')]);
             Sponsor::factory()->create();
-            HotLap::factory()->for($event)->create();
             Signup::factory()->for($event)->create();
             $this->gameFor($event, fake()->unique()->word());
         };
-        $urls = ['/', '/inschrijven', '/competities', '/f1-hotlaps'];
+        $urls = ['/', '/inschrijven', '/competities'];
 
         $grow();
         $before = array_map($count, $urls);

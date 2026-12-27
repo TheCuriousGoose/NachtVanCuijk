@@ -14,18 +14,36 @@ class MailSettings
     /** @return array<string, string> */
     public static function summary(): array
     {
+        $settings = app(SiteSettings::class);
         $mailer = (string) config('mail.default');
         $host = config("mail.mailers.{$mailer}.host");
         $port = config("mail.mailers.{$mailer}.port");
-        $replyTo = config('mail.reply_to.address');
 
         return array_filter([
             'Mailer' => $mailer,
             'Server' => $host ? $host.($port ? ':'.$port : '') : null,
-            'Afzender' => trim(config('mail.from.name').' <'.config('mail.from.address').'>'),
-            'Antwoordadres' => $replyTo,
-            'Berichten van de contactpagina naar' => config('mail.contact.address') ?: 'niet ingesteld, berichten staan alleen in het panel',
+            'Afzender' => trim($settings->senderName().' <'.config('mail.from.address').'>'),
+            'Antwoordadres' => $settings->replyToAddress(),
+            'Berichten van de contactpagina naar' => implode(', ', $settings->contactAddresses()) ?: 'niet ingesteld, berichten staan alleen in het panel',
             'Mailings per minuut' => (string) config('mail.mailings.per_minute', 30),
         ]);
+    }
+
+    /**
+     * The passwords and keys that live in .env: only whether they are filled in, never a value.
+     *
+     * @return array<string, bool>
+     */
+    public static function secrets(): array
+    {
+        $mailer = (string) config('mail.default');
+        $database = (string) config('database.default');
+
+        return [
+            'Wachtwoord van de mailserver' => filled(config("mail.mailers.{$mailer}.password")),
+            'reCAPTCHA sitesleutel' => filled(config('services.recaptcha.site_key')),
+            'reCAPTCHA geheime sleutel' => filled(config('services.recaptcha.secret_key')),
+            'Wachtwoord van de database' => filled(config("database.connections.{$database}.password")),
+        ];
     }
 }

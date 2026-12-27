@@ -206,6 +206,8 @@ class BlockPageTest extends PublicTestCase
     {
         $this->currentEvent();
         $count = function (): int {
+            // As a request of its own: what is read once per request is read again.
+            $this->app->forgetScopedInstances();
             DB::flushQueryLog();
             DB::enableQueryLog();
             $this->get('/')->assertOk();

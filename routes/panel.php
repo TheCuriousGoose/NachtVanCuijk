@@ -7,11 +7,11 @@ use App\Http\Controllers\Panel\CompetitionGameController;
 use App\Http\Controllers\Panel\ContactMessageController;
 use App\Http\Controllers\Panel\EventController;
 use App\Http\Controllers\Panel\HomeController;
-use App\Http\Controllers\Panel\HotLapController;
 use App\Http\Controllers\Panel\LoginController;
 use App\Http\Controllers\Panel\MailingController;
 use App\Http\Controllers\Panel\MailingDeliveryController;
 use App\Http\Controllers\Panel\MailOptOutController;
+use App\Http\Controllers\Panel\MenuController;
 use App\Http\Controllers\Panel\PageController;
 use App\Http\Controllers\Panel\SettingsController;
 use App\Http\Controllers\Panel\SignupConfirmationController;
@@ -49,11 +49,6 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 
     Route::get('competitions', [CompetitionController::class, 'index'])->name('competitions.index');
 
-    Route::resource('hotlaps', HotLapController::class)
-        ->names('hot-laps')
-        ->parameters(['hotlaps' => 'hotLap'])
-        ->except('show');
-
     Route::post('edities/{event}/activate', [EventController::class, 'activate'])->name('events.activate');
     Route::post('edities/{event}/open', [EventController::class, 'open'])->name('events.open');
     Route::post('edities/{event}/close', [EventController::class, 'close'])->name('events.close');
@@ -77,6 +72,23 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
             Route::post('visibility', 'visibility')->name('visibility');
             Route::post('duplicate', 'duplicate')->name('duplicate');
         });
+    });
+
+    // Menu en footer: the links around every page of the website.
+    Route::controller(MenuController::class)->prefix('menu')->name('menu.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('links/create', 'create')->name('create');
+        Route::post('links', 'store')->name('store');
+        Route::get('links/{menuItem}/edit', 'edit')->name('edit');
+        Route::put('links/{menuItem}', 'update')->name('update');
+        Route::delete('links/{menuItem}', 'destroy')->name('destroy');
+        Route::post('links/{menuItem}/move', 'move')->name('move');
+        Route::post('links/{menuItem}/visibility', 'visibility')->name('visibility');
+        Route::put('button', 'button')->name('button');
+        Route::put('copyright', 'copyright')->name('copyright');
+        Route::post('columns', 'storeColumn')->name('columns.store');
+        Route::put('columns/{menuColumn}', 'updateColumn')->name('columns.update');
+        Route::delete('columns/{menuColumn}', 'destroyColumn')->name('columns.destroy');
     });
 
     Route::resource('klaslokalen', ClassroomController::class)
@@ -118,6 +130,8 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         ->only(['index', 'store', 'destroy']);
 
     Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
+    Route::get('settings/algemeen', [SettingsController::class, 'general'])->name('settings.general');
+    Route::put('settings/algemeen', [SettingsController::class, 'update'])->name('settings.general.update');
     Route::post('mail/test', TestMailController::class)->middleware('throttle:5,1,mail-test')->name('mail.test');
     Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
 
@@ -146,3 +160,6 @@ $legacy = [
 foreach ($legacy as $old => $name) {
     Route::get($old, fn () => redirect()->route($name, [], 301));
 }
+
+// The visual editor of the pages has its own file.
+require __DIR__.'/editor.php';

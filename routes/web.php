@@ -5,9 +5,9 @@ use App\Http\Controllers\CharityController;
 use App\Http\Controllers\CompetitionSignupController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\HotLapController;
 use App\Http\Controllers\MailingUnsubscribeController;
 use App\Http\Controllers\SignupController;
+use App\Http\Controllers\TermsController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
@@ -30,12 +30,10 @@ Route::controller(ContactController::class)->group(function (): void {
     Route::get('/contact', 'show')->name('contact');
     Route::post('/contact', 'store')->middleware('throttle:contact')->name('contact.store');
 });
-Route::view('/algemene-voorwaarden', 'pages.terms')->name('terms');
+Route::get('/algemene-voorwaarden', TermsController::class)->name('terms');
 
-Route::controller(HotLapController::class)->prefix('f1-hotlaps')->name('hot-laps.')->group(function (): void {
-    Route::get('/', 'index')->name('index');
-    Route::post('/', 'store')->middleware('throttle:hot-laps')->name('store');
-});
+// The F1 hot laps are gone; screens and bookmarks that still ask for them land on the home page.
+Route::permanentRedirect('/f1-hotlaps', '/');
 
 // The unsubscribe link of a mailing. The signature is the proof, so there is no login, and mail
 // programs can POST to it (one-click unsubscribe) without a CSRF token.
@@ -61,7 +59,7 @@ foreach ([
     '/make-a-wish.php' => '/make-a-wish',
     '/contact.php' => '/contact',
     '/algemene voorwaarden.php' => '/algemene-voorwaarden',
-    '/f1-hotlaps.php' => '/f1-hotlaps',
+    '/f1-hotlaps.php' => '/',
 ] as $old => $new) {
     Route::permanentRedirect($old, $new);
 }

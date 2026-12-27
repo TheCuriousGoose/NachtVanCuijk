@@ -96,10 +96,18 @@ mailprovider.
 
 `MAIL_FROM_ADDRESS` moet op hetzelfde domein zitten als deze records.
 
+## Wat in het panel staat
+
+Onder **Instellingen, Algemeen** kan de organisatie zelf de afzendernaam, het antwoordadres, het openbare e-mailadres
+en de adressen voor contactberichten aanpassen. Wat daar is opgeslagen, gaat voor op `MAIL_FROM_NAME`,
+`MAIL_REPLY_TO_ADDRESS` en `MAIL_CONTACT_ADDRESS`; zolang niemand iets aanpast, gelden de waarden uit `.env`.
+Het afzenderadres (`MAIL_FROM_ADDRESS`) en alle wachtwoorden blijven in `.env`. Mails in de wachtrij gebruiken de
+instellingen van het moment van versturen.
+
 ## Berichten van de contactpagina
 
-Elk bericht wordt in de database bewaard en staat in het panel onder **Berichten**. Staat er een adres in
-`MAIL_CONTACT_ADDRESS`, dan gaat er ook een mail naartoe; **Beantwoorden** in het mailprogramma gaat dan rechtstreeks
+Elk bericht wordt in de database bewaard en staat in het panel onder **Berichten**. Is er een adres ingevuld (bij
+**Instellingen**, of anders `MAIL_CONTACT_ADDRESS`), dan gaat er ook een mail naartoe; **Beantwoorden** in het mailprogramma gaat dan rechtstreeks
 naar de afzender (ook als `MAIL_REPLY_TO_ADDRESS` is ingevuld). Is het leeg, dan wordt er niets verstuurd. Lukt het
 versturen niet, dan merkt de bezoeker daar niets van: het bericht staat in het panel en `storage/logs` noemt het
 nummer van het bericht, zonder namen of adressen. Deze mail gaat direct weg en heeft de planner niet nodig.

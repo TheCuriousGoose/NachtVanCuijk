@@ -1,6 +1,5 @@
 @props([
     'title' => null,
-    'bare' => false,
     /* The header lies over the photo that starts the page. */
     'overlay' => false,
     /* The edition whose address the footer shows; the current one when not given. */
@@ -10,7 +9,9 @@
     'description' => 'De Nacht van Cuijk is een game-evenement dat twee keer per jaar wordt gehouden op De KW1C in Cuijk. Het doel is dan om iedereen bij elkaar te brengen over een gezamenlijke hobby. Het wordt met vol trusts georganiseerd door leerlingen van Koning Willem 1 College. De Nacht van Cuijk is voor het eerst georganiseerd in 2009.',
 ])
 @php
-    $pageTitle = filled($title) ? $title.' - Nacht Van Cuijk' : 'Nacht Van Cuijk';
+    // The capital V is how the titles have always been written; a chosen name is used as typed.
+    $siteName = app(\App\Services\SiteSettings::class)->chosen('organisation_name') ?? 'Nacht Van Cuijk';
+    $pageTitle = filled($title) ? $title.' - '.$siteName : $siteName;
     $canonical = url()->current();
     $shareImage = asset('images/logo.png');
 @endphp
@@ -47,23 +48,17 @@
     @stack('head')
 </head>
 <body {{ $attributes->class(['public-body']) }}>
-@if ($bare)
-    <main>
+<div class="public-layout">
+    <a class="public-layout__skip" href="#main">Naar de inhoud</a>
+    @if ($preview)
+        <p class="public-layout__preview">Voorbeeld van {{ $event?->select_label ?? 'de website' }}. Alleen zichtbaar voor de organisatie.</p>
+    @endif
+    <x-public.nav :overlay="$overlay" />
+    <main class="public-layout__main" id="main">
         {{ $slot }}
     </main>
-@else
-    <div class="public-layout">
-        <a class="public-layout__skip" href="#main">Naar de inhoud</a>
-        @if ($preview)
-            <p class="public-layout__preview">Voorbeeld van {{ $event?->select_label ?? 'de website' }}. Alleen zichtbaar voor de organisatie.</p>
-        @endif
-        <x-public.nav :overlay="$overlay" />
-        <main class="public-layout__main" id="main">
-            {{ $slot }}
-        </main>
-        <x-public.footer :event="$event" />
-    </div>
-@endif
+    <x-public.footer :event="$event" />
+</div>
 @stack('scripts')
 </body>
 </html>

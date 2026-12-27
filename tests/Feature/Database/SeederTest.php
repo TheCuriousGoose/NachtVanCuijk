@@ -5,7 +5,6 @@ namespace Tests\Feature\Database;
 use App\Models\Classroom;
 use App\Models\CompetitionGame;
 use App\Models\Event;
-use App\Models\HotLap;
 use App\Models\Signup;
 use App\Models\Sponsor;
 use App\Models\TimelineItem;
@@ -27,7 +26,6 @@ class SeederTest extends TestCase
         $this->assertGreaterThan(0, $event->signups()->count());
         $this->assertGreaterThan(0, Classroom::count());
         $this->assertGreaterThan(0, Signup::has('competitionGames')->count());
-        $this->assertGreaterThan(0, $event->hotLaps()->count());
         // The history of the event is not something to make up.
         $this->assertSame(0, TimelineItem::count());
         $this->assertSame(0, User::count());
@@ -54,7 +52,6 @@ class SeederTest extends TestCase
         $previous = Event::where('is_active', false)->sole();
         $this->assertTrue($previous->starts_at->lessThan(Event::current()->starts_at));
         $this->assertGreaterThan(0, $previous->signups()->count());
-        $this->assertGreaterThan(0, $previous->hotLaps()->count());
 
         // Nobody is entered for a game their edition does not offer.
         foreach (Signup::with('competitionGames', 'event.competitionGames')->get() as $signup) {
@@ -68,10 +65,10 @@ class SeederTest extends TestCase
     public function test_it_can_run_twice(): void
     {
         $this->seed();
-        $counts = [Event::count(), Classroom::count(), Sponsor::count(), CompetitionGame::count(), Signup::count(), HotLap::count()];
+        $counts = [Event::count(), Classroom::count(), Sponsor::count(), CompetitionGame::count(), Signup::count()];
 
         $this->seed();
 
-        $this->assertSame($counts, [Event::count(), Classroom::count(), Sponsor::count(), CompetitionGame::count(), Signup::count(), HotLap::count()]);
+        $this->assertSame($counts, [Event::count(), Classroom::count(), Sponsor::count(), CompetitionGame::count(), Signup::count()]);
     }
 }

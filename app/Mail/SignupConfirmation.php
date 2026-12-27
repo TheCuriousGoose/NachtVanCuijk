@@ -2,7 +2,9 @@
 
 namespace App\Mail;
 
+use App\Mail\Concerns\UsesSiteSettings;
 use App\Models\Signup;
+use App\Services\SiteSettings;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -11,13 +13,13 @@ use Illuminate\Queue\SerializesModels;
 
 class SignupConfirmation extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable, SerializesModels, UsesSiteSettings;
 
     public function __construct(public Signup $signup) {}
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Nacht van Cuijk - Inschrijving');
+        return $this->siteEnvelope(app(SiteSettings::class)->organisationName().' - Inschrijving');
     }
 
     public function content(): Content

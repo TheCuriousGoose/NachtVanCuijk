@@ -1,3 +1,4 @@
+@inject('site', 'App\Services\SiteSettings')
 <x-mail.text>
 {!! $bodyText !!}
 @if ($buttonUrl !== null)
@@ -6,7 +7,7 @@
 @endif
 <x-slot:footer>
 
-Je krijgt deze mail omdat je je eerder hebt ingeschreven voor de Nacht van Cuijk.
+Je krijgt deze mail omdat je je eerder hebt ingeschreven voor de {!! $site->organisationName() !!}.
 @if ($unsubscribeUrl !== null)
 Uitschrijven voor deze mails: {!! $unsubscribeUrl !!}
 @endif

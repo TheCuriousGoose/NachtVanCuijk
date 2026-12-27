@@ -1,4 +1,5 @@
-<x-mail.layout title="Nacht van Cuijk - Nieuw bericht via de website">
+@inject('site', 'App\Services\SiteSettings')
+<x-mail.layout :title="$site->organisationName().' - Nieuw bericht via de website'">
     <x-mail.card>
         <p style="margin:0 0 16px;">Er is een bericht binnengekomen via de contactpagina.</p>
         <p style="margin:0 0 16px;"><strong>{{ $name }}</strong><br>{{ $email }}</p>

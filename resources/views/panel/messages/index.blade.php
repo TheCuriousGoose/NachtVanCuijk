@@ -8,7 +8,7 @@
         {{ $unread === 0 ? 'Alles is gelezen.' : ($unread === 1 ? '1 bericht is nog ongelezen.' : $unread.' berichten zijn nog ongelezen.') }}
     </p>
 
-    <x-panel.table stack label="Berichten" empty="Er zijn nog geen berichten." :paginator="$messages" :headers="['Van', 'Bericht', 'Ontvangen', 'Status']">
+    <x-panel.table stack label="Berichten" empty="Er zijn nog geen berichten." empty-icon="inbox" :paginator="$messages" :headers="['Van', 'Bericht', 'Ontvangen', 'Status']">
         @foreach ($messages as $contactMessage)
             <tr @class(['panel-table__row', 'messages__row--unread' => $contactMessage->read_at === null])>
                 <td class="panel-table__cell" data-label="Van">

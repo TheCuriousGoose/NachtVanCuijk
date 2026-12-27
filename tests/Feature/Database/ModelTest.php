@@ -5,7 +5,6 @@ namespace Tests\Feature\Database;
 use App\Models\Classroom;
 use App\Models\CompetitionGame;
 use App\Models\Event;
-use App\Models\HotLap;
 use App\Models\Signup;
 use App\Models\Sponsor;
 use App\Models\TimelineItem;
@@ -238,16 +237,6 @@ class ModelTest extends TestCase
         $this->assertArrayNotHasKey('password', $user->toArray());
     }
 
-    public function test_hot_laps_belong_to_one_edition(): void
-    {
-        [$old, $new] = Event::factory()->count(2)->create()->all();
-        $lap = HotLap::factory()->for($old)->create()->fresh();
-
-        $this->assertTrue($lap->event->is($old));
-        $this->assertSame([$lap->id], $old->hotLaps->modelKeys());
-        $this->assertSame(0, $new->hotLaps()->count());
-    }
-
     public function test_timeline_items_have_a_date_and_optional_text_and_image(): void
     {
         $item = TimelineItem::factory()
@@ -262,7 +251,6 @@ class ModelTest extends TestCase
     public function test_the_other_factories_create_records(): void
     {
         $this->assertModelExists(Sponsor::factory()->create());
-        $this->assertModelExists(HotLap::factory()->create());
         $this->assertModelExists(CompetitionGame::factory()->create());
     }
 }

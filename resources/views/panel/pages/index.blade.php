@@ -18,7 +18,8 @@
 @endphp
 <x-layouts.panel title="Pagina's">
     <x-panel.page-header title="Pagina's">
-        <x-button :href="route('panel.pages.preview', [$event, $page->value])" variant="small" target="_blank">Voorbeeld bekijken</x-button>
+        <x-button :href="route('panel.editor.show', [$event, $page->value])" variant="small"><x-icon name="pencil" /> Pagina bewerken</x-button>
+        <x-button :href="route('panel.pages.preview', [$event, $page->value])" variant="secondary small" target="_blank">Voorbeeld bekijken</x-button>
         <x-button :href="route('panel.events.index')" variant="quiet small">Andere editie</x-button>
     </x-panel.page-header>
 
@@ -30,17 +31,17 @@
     <x-alert type="success" :message="session('success')" />
     <x-alert type="error" :message="session('error')" />
 
-    <nav class="pages__tabs" aria-label="Pagina kiezen">
-        @foreach (BlockPage::cases() as $tab)
-            <a class="pages__tab" href="{{ route('panel.pages.index', [$event, $tab->value]) }}" @if ($tab === $page) aria-current="page" @endif>{{ $tab->label() }}</a>
-        @endforeach
-    </nav>
+    <x-panel.tabs label="Pagina kiezen" :tabs="collect(BlockPage::cases())->mapWithKeys(fn (BlockPage $tab) => [$tab->label() => [route('panel.pages.index', [$event, $tab->value]), $tab === $page]])->all()" />
+
+    <x-alert type="warning" :message="$hasDraft ? 'Let op: voor deze pagina staat een concept uit de editor klaar. Pas je hieronder iets aan, dan kun je dat concept niet meer bijwerken. Open eerst de editor en kies Bijwerken, of gooi het concept daar weg.' : null" />
+    <p class="pages__edition"><strong>Eenvoudig formulier.</strong> Werkt de editor niet, of pas je liever een blok tegelijk aan? Dat kan hieronder.</p>
 
     <ol class="pages__list">
         @forelse ($blocks as $block)
             @php
                 $image = $block->image() ?? $block->items->first(fn ($item) => filled($item->image_path))?->image();
                 $isHero = $block->type === BlockType::Hero;
+                $isFixed = app(\App\Support\FixedBlocks::class)->isFixed($block->type);
                 $name = $block->type->label().': '.$summary($block);
                 $firstMovable = $loop->first || $blocks[$loop->index - 1]->type === BlockType::Hero;
             @endphp
@@ -56,6 +57,9 @@
                         <x-panel.badge :tone="$block->is_visible ? 'success' : 'warning'">{{ $block->is_visible ? 'Zichtbaar' : 'Verborgen' }}</x-panel.badge>
                     </h2>
                     <p class="pages__summary">{{ $summary($block) }}</p>
+                    @if ($isFixed)
+                        <p class="pages__summary">Hoort vast bij deze pagina.</p>
+                    @endif
                 </div>
                 <div class="panel-actions pages__actions">
                     <x-button :href="route('panel.blocks.edit', [$event, $block])" variant="secondary small" :aria-label="'Bewerken: '.$name">Bewerken</x-button>
@@ -67,20 +71,24 @@
                                 <x-button variant="quiet small" :disabled="$stuck" :aria-label="$label.': '.$name">{{ $label }}</x-button>
                             </form>
                         @endforeach
-                        <form method="POST" action="{{ route('panel.blocks.visibility', [$event, $block]) }}">
-                            @csrf
-                            <input type="hidden" name="visible" value="{{ $block->is_visible ? '0' : '1' }}">
-                            <x-button variant="quiet small" :aria-label="($block->is_visible ? 'Verbergen: ' : 'Tonen: ').$name">{{ $block->is_visible ? 'Verbergen' : 'Tonen' }}</x-button>
-                        </form>
-                        @unless ($block->type->isSingle())
+                        @unless ($isFixed && $block->is_visible)
+                            <form method="POST" action="{{ route('panel.blocks.visibility', [$event, $block]) }}">
+                                @csrf
+                                <input type="hidden" name="visible" value="{{ $block->is_visible ? '0' : '1' }}">
+                                <x-button variant="quiet small" :aria-label="($block->is_visible ? 'Verbergen: ' : 'Tonen: ').$name">{{ $block->is_visible ? 'Verbergen' : 'Tonen' }}</x-button>
+                            </form>
+                        @endunless
+                        @unless ($block->type->isSingle() || $isFixed)
                             <form method="POST" action="{{ route('panel.blocks.duplicate', [$event, $block]) }}">
                                 @csrf
                                 <x-button variant="quiet small" :aria-label="'Dupliceren: '.$name">Dupliceren</x-button>
                             </form>
                         @endunless
-                        <x-panel.confirm :id="'delete-block-'.$block->id" :action="route('panel.blocks.destroy', [$event, $block])" method="DELETE" title="Blok verwijderen?" label="Verwijderen" danger>
-                            <p>{{ $name }} wordt van de pagina gehaald, met de teksten en foto's. Alleen even niet tonen kan met Verbergen.</p>
-                        </x-panel.confirm>
+                        @unless ($isFixed)
+                            <x-panel.confirm :id="'delete-block-'.$block->id" :action="route('panel.blocks.destroy', [$event, $block])" method="DELETE" title="Blok verwijderen?" label="Verwijderen" danger>
+                                <p>{{ $name }} wordt van de pagina gehaald, met de teksten en foto's. Alleen even niet tonen kan met Verbergen.</p>
+                            </x-panel.confirm>
+                        @endunless
                     @endunless
                 </div>
             </li>

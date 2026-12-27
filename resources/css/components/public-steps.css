@@ -23,6 +23,13 @@
     opacity: 0.9;
 }
 
+/* A line icon stands in the box of a drawing, in the same cream and about the same stroke. */
+.public-steps__picture--line {
+    width: 5.5rem;
+    color: var(--color-cream);
+    stroke-width: 1.25;
+}
+
 .public-steps__title {
     margin: 0;
 }
@@ -55,5 +62,9 @@
         max-height: 4.5rem;
         margin: 0;
         object-position: 50% 0;
+    }
+
+    .public-steps__picture--line {
+        width: 4.5rem;
     }
 }

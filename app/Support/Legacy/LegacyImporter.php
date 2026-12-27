@@ -27,6 +27,7 @@ class LegacyImporter
         'Sponsors' => 'SponsorName',
         'CompetitionGames' => 'GameTitle',
         'SignUpCompetition' => 'CompetitionPersonId',
+        // Not imported: the site no longer has hot laps. It is still moved aside with the others.
         'f1HotLaps' => 'hotlap_time',
         'Users' => 'UserPassword',
     ];
@@ -74,8 +75,7 @@ class LegacyImporter
             $this->assertTargetIsEmpty();
 
             $signups = $this->rows('SignUp')->sortBy(fn (array $row) => (int) ($row['personid'] ?? 0));
-            $laps = $this->rows('f1HotLaps');
-            $eventId = $this->importEvent($signups->isNotEmpty() || $laps->isNotEmpty());
+            $eventId = $this->importEvent($signups->isNotEmpty());
 
             $this->importUsers();
             $this->importSponsors();
@@ -86,11 +86,8 @@ class LegacyImporter
             }
             $signupIds = $eventId === null ? [] : $this->importSignups($signups, $eventId);
             $this->importCompetitionEntries($signupIds, $gameIds);
-            if ($eventId !== null) {
-                $this->importHotLaps($laps, $eventId);
-            }
 
-            return collect(['events', 'users', 'sponsors', 'classrooms', 'competition_games', 'competition_game_event', 'signups', 'competition_game_signup', 'hot_laps'])
+            return collect(['events', 'users', 'sponsors', 'classrooms', 'competition_games', 'competition_game_event', 'signups', 'competition_game_signup'])
                 ->mapWithKeys(fn (string $table) => [$table => DB::table($table)->count()])
                 ->all();
         });
@@ -163,7 +160,7 @@ class LegacyImporter
 
         if ($dates->isEmpty()) {
             if ($isRequired) {
-                throw new RuntimeException('Legacy import: there are signups or hot laps but the Date table has no date. Add the event date to the old Date table and run the import again.');
+                throw new RuntimeException('Legacy import: there are signups but the Date table has no date. Add the event date to the old Date table and run the import again.');
             }
 
             return null;
@@ -348,30 +345,6 @@ class LegacyImporter
         $this->insertMany('competition_game_signup', array_values($entries));
     }
 
-    /** @param  Collection<int, array<string, mixed>>  $rows */
-    private function importHotLaps(Collection $rows, int $eventId): void
-    {
-        $laps = [];
-
-        foreach ($rows as $row) {
-            $milliseconds = $this->milliseconds($row['hotlap_time'] ?? null);
-
-            if ($milliseconds === null) {
-                Log::warning('Legacy import: skipped a hot lap without a readable time.');
-
-                continue;
-            }
-
-            $laps[] = [
-                'event_id' => $eventId,
-                'name' => $this->text($row['name'] ?? null, 'f1HotLaps.name'),
-                'lap_time_ms' => $milliseconds,
-            ];
-        }
-
-        $this->insertMany('hot_laps', $laps);
-    }
-
     /** @param  array<string, mixed>  $values */
     private function insert(string $table, array $values): int
     {
@@ -453,21 +426,5 @@ class LegacyImporter
         $value = (string) preg_replace('/(\d{1,2}:\d{2}:\d{2})\.\d+/', '$1', $value);
 
         return CarbonImmutable::parse($value)->format('Y-m-d H:i:s');
-    }
-
-    /** Converts a SQL time such as "00:01:16.3300000" to milliseconds. */
-    private function milliseconds(mixed $value): ?int
-    {
-        if ($value instanceof DateTimeInterface) {
-            $value = $value->format('H:i:s.u');
-        }
-
-        if (! preg_match('/(\d{1,2}):(\d{2}):(\d{2})(?:\.(\d+))?\s*$/', (string) $value, $parts)) {
-            return null;
-        }
-
-        $seconds = (int) $parts[1] * 3600 + (int) $parts[2] * 60 + (int) $parts[3];
-
-        return $seconds * 1000 + (int) str_pad(substr($parts[4] ?? '', 0, 3), 3, '0');
     }
 }

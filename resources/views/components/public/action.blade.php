@@ -3,10 +3,13 @@
 @props(['label', 'url', 'event' => null, 'button' => null])
 @php
     $text = \App\Support\EditionText::plain($label, $event);
-    $url = trim((string) $url);
+    $written = trim((string) $url);
+    // A placeholder such as {discord} is filled in; an empty setting leaves nothing to show.
+    $url = (string) \App\Support\EditionText::link($written);
+    $discord = $written === '{discord}' || preg_match('~^https://(www\.)?discord\.(gg|com)/~i', $url) === 1;
     $safe = preg_match('~^(/(?![/\\\\])|https?://|mailto:)~i', $url) === 1;
     $external = preg_match('~^https?://~i', $url) === 1;
-    $asButton = $button ?? ($external && ! str_contains($url, 'discord.gg')) || $url === '/inschrijven';
+    $asButton = $button ?? ($external && ! $discord) || $url === '/inschrijven';
     // Own paths go through url(), so the site also works in a subfolder.
     $href = str_starts_with($url, '/') ? url($url) : $url;
 @endphp

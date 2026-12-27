@@ -2,12 +2,11 @@
 
 namespace App\Http\Requests\Panel;
 
-use App\Enums\BlockIcon;
 use App\Enums\BlockType;
 use App\Enums\ImageFocus;
 use App\Http\Requests\Panel\Concerns\ValidatesImage;
 use App\Models\EventBlock;
-use App\Rules\SafeLink;
+use App\Support\BlockRules;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -66,35 +65,17 @@ class BlockRequest extends FormRequest
         $this->merge(['items' => $kept]);
     }
 
-    /** @return array<string, array<int, mixed>> */
+    /** @return array<string, array<int, mixed>> The texts and choices are shared with the visual editor. */
     public function rules(): array
     {
         $type = $this->eventBlock()->type;
-        $fields = $type->fields();
         $rules = [
             'action' => ['nullable', 'string', 'regex:/^(save|stay|(up|down):\d{1,18})$/'],
+            ...BlockRules::block($type),
         ];
 
-        if (in_array('title', $fields, true)) {
-            $rules['title'] = [$type === BlockType::Hero ? 'required' : 'nullable', 'string', 'max:255'];
-        }
-
-        if (in_array('body', $fields, true)) {
-            $rules['body'] = ['nullable', 'string', 'max:10000'];
-        }
-
-        if (in_array('button_url', $fields, true)) {
-            $rules['button_label'] = ['nullable', 'required_with:button_url', 'string', 'max:100'];
-            $rules['button_url'] = ['nullable', 'required_with:button_label', 'bail', 'string', 'max:2048', new SafeLink];
-        }
-
-        // A form block has a button of its own: a text, no link.
-        if (in_array('button_label', $fields, true) && ! in_array('button_url', $fields, true)) {
-            $rules['button_label'] = ['nullable', 'string', 'max:100'];
-        }
-
-        if (in_array('image_path', $fields, true)) {
-            $rules += $this->photoRules('');
+        if (in_array('image_path', $type->fields(), true)) {
+            $rules += $this->fileRules('');
         }
 
         return $rules + $this->itemRules($type);
@@ -121,17 +102,12 @@ class BlockRequest extends FormRequest
     public function messages(): array
     {
         return [
+            ...BlockRules::messages('items.*.'),
             ...$this->imageMessages('image'),
             ...$this->imageMessages('items.*.image'),
             ...$this->imageMessages('new_photos.*'),
             'new_photos.max' => 'Kies hooguit '.self::MAX_NEW_PHOTOS.' foto\'s tegelijk.',
-            'button_label.required_with' => 'Vul ook een knoptekst in, of haal de link weg.',
-            'button_url.required_with' => 'Vul ook een link in, of haal de knoptekst weg.',
-            'items.*.link_label.required_with' => 'Vul ook een linktekst in, of haal de link weg.',
-            'items.*.link_url.required_with' => 'Vul ook een link in, of haal de linktekst weg.',
             'items.*.title.required_without' => 'Vul dit in, of vink "Verwijderen" aan.',
-            'items.*.title.required_with' => 'Vul ook een kop in, of maak beide velden leeg.',
-            'items.*.body.required_with' => 'Vul ook een tekst in, of maak beide velden leeg.',
             'items.*.id.exists' => 'Dit onderdeel bestaat niet meer. Laad de pagina opnieuw.',
         ];
     }
@@ -139,18 +115,7 @@ class BlockRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return [
-            'title' => 'titel',
-            'body' => 'tekst',
-            'button_label' => 'knoptekst',
-            'button_url' => 'knoplink',
-            'image_alt' => 'omschrijving van de foto',
-            'items.*.title' => 'titel',
-            'items.*.body' => 'tekst',
-            'items.*.link_label' => 'linktekst',
-            'items.*.link_url' => 'link',
-            'items.*.image_alt' => 'omschrijving van de foto',
-        ];
+        return BlockRules::attributes('items.*.');
     }
 
     /** @return array<string, mixed> The columns of the block, without the image file itself. */
@@ -201,13 +166,11 @@ class BlockRequest extends FormRequest
             : null;
     }
 
-    /** @return array<string, array<int, mixed>> */
-    private function photoRules(string $prefix): array
+    /** @return array<string, array<int, mixed>> the upload itself; the form can also take a photo away */
+    private function fileRules(string $prefix): array
     {
         return [
             "{$prefix}image" => $this->imageRules(false),
-            "{$prefix}image_alt" => ['nullable', 'string', 'max:255'],
-            "{$prefix}image_focus" => ['nullable', Rule::enum(ImageFocus::class)],
             "{$prefix}remove_image" => ['nullable', 'boolean'],
         ];
     }
@@ -221,37 +184,15 @@ class BlockRequest extends FormRequest
             return [];
         }
 
-        $text = ['nullable', 'string', 'max:2000'];
         $rules = [
             'items' => ['array', 'max:40'],
             'items.*.id' => ['nullable', 'bail', 'integer', 'distinct', Rule::exists('event_block_items', 'id')->where('event_block_id', $this->eventBlock()->getKey())],
             'items.*.remove' => ['nullable', 'boolean'],
+            ...BlockRules::item($type, 'items.*.'),
         ];
 
-        if (in_array('title', $fields, true)) {
-            $required = match ($type) {
-                BlockType::Facts, BlockType::Steps => ['required_without:items.*.remove'],
-                BlockType::CallToAction => ['required_with:items.*.body'],
-                default => [],
-            };
-            $rules['items.*.title'] = [...$required, 'nullable', 'string', 'max:255'];
-        }
-
-        if (in_array('body', $fields, true)) {
-            $rules['items.*.body'] = $type === BlockType::CallToAction ? ['required_with:items.*.title', ...$text] : $text;
-        }
-
-        if (in_array('icon', $fields, true)) {
-            $rules['items.*.icon'] = ['nullable', Rule::enum(BlockIcon::class)];
-        }
-
-        if (in_array('link_url', $fields, true)) {
-            $rules['items.*.link_label'] = ['nullable', 'required_with:items.*.link_url', 'string', 'max:100'];
-            $rules['items.*.link_url'] = ['nullable', 'required_with:items.*.link_label', 'bail', 'string', 'max:2048', new SafeLink];
-        }
-
         if (in_array('image_path', $fields, true)) {
-            $rules += $this->photoRules('items.*.');
+            $rules += $this->fileRules('items.*.');
         }
 
         if ($type === BlockType::Photos) {

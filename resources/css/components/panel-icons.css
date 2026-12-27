@@ -44,6 +44,19 @@
     object-fit: contain;
 }
 
+/* The two sets, each on its own line. */
+.panel-icons__group {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.panel-icons__image--line {
+    padding: var(--space-2);
+    color: var(--color-nav-text);
+}
+
 .panel-icons__radio {
     margin: 0;
     accent-color: var(--color-accent);

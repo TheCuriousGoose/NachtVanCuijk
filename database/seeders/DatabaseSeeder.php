@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Classroom;
 use App\Models\CompetitionGame;
 use App\Models\Event;
-use App\Models\HotLap;
 use App\Models\Signup;
 use App\Models\Sponsor;
 use App\Services\PageBlocks;
@@ -64,10 +63,6 @@ class DatabaseSeeder extends Seeder
 
         $this->seedPreviousEdition($event, $classrooms, $games);
 
-        if (! $event->hotLaps()->exists()) {
-            HotLap::factory()->count(5)->for($event)->create();
-        }
-
         if ($event->signups()->exists()) {
             return;
         }
@@ -107,7 +102,6 @@ class DatabaseSeeder extends Seeder
             'starts_at' => $current->starts_at->copy()->subMonths(6),
             'snack_car_price' => 7.00,
         ]);
-        HotLap::factory()->count(3)->for($previous)->create();
         $this->seedPages($previous);
 
         $offered = $games->take(3);

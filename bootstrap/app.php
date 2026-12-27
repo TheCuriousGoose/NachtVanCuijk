@@ -30,8 +30,11 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         // Too many or too large photos in one go. PHP drops the whole request before the session
-        // starts, so the panel gets its own page instead of a redirect with a message.
-        $exceptions->render(fn (PostTooLargeException $exception, Request $request) => $request->is('panel/*')
-            ? response()->view('panel.too-large', [], 413)
-            : null);
+        // starts, so the panel gets its own page instead of a redirect with a message; the visual
+        // editor, which asks for JSON, gets the message as JSON.
+        $exceptions->render(fn (PostTooLargeException $exception, Request $request) => match (true) {
+            ! $request->is('panel/*') => null,
+            $request->expectsJson() => response()->json(['message' => 'Dit is te groot om te versturen. Kies een kleinere foto.'], 413),
+            default => response()->view('panel.too-large', [], 413),
+        });
     })->create();

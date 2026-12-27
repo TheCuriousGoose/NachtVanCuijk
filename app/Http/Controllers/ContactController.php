@@ -8,6 +8,7 @@ use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
 use App\Models\Event;
 use App\Services\EventPage;
+use App\Services\SiteSettings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
@@ -38,14 +39,14 @@ class ContactController extends Controller
     /** The message is stored already, so a mail problem is only logged and the visitor sees nothing of it. */
     private function notifyOrganisation(ContactMessage $message): void
     {
-        $address = config('mail.contact.address');
+        $addresses = app(SiteSettings::class)->contactAddresses();
 
-        if (blank($address)) {
+        if ($addresses === []) {
             return;
         }
 
         try {
-            Mail::to($address)->send(new ContactMessageReceived($message));
+            Mail::to($addresses)->send(new ContactMessageReceived($message));
         } catch (Throwable $exception) {
             // Mail server messages often quote addresses, so only the type is logged.
             Log::error('Contact message notification failed.', [
