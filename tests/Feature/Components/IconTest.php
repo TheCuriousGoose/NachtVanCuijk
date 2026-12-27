@@ -19,6 +19,13 @@ class IconTest extends ComponentTestCase
         $this->assertStringNotContainsString('<img', $html);
     }
 
+    public function test_an_icon_adds_no_text_to_a_button(): void
+    {
+        $html = $this->render('<button><x-icon name="log-out" />Uitloggen</button>');
+
+        $this->assertXpathCount(1, '//button[.="Uitloggen"]', $html);
+    }
+
     public function test_a_label_names_the_icon_and_is_escaped_once(): void
     {
         $label = 'Verwijder "A" & <B> $1';
@@ -58,6 +65,26 @@ class IconTest extends ComponentTestCase
     {
         $this->assertArrayNotHasKey('lucide-plus', app('blade.compiler')->getClassComponentAliases());
         $this->assertArrayNotHasKey('icon', app('blade.compiler')->getClassComponentAliases());
+    }
+
+    public function test_every_menu_item_has_an_icon_of_its_own_next_to_its_label(): void
+    {
+        $html = $this->render('<x-panel.nav />');
+
+        $links = $this->xpath($html)->query('//*[contains(concat(" ", @class, " "), " panel-nav__link ")]');
+        $drawings = [];
+
+        foreach ($links as $link) {
+            $icons = $link->getElementsByTagName('svg');
+            $this->assertSame(1, $icons->length, $link->textContent);
+            $this->assertSame('true', $icons->item(0)->getAttribute('aria-hidden'));
+            $this->assertNotSame('', trim($link->textContent));
+            $drawings[] = $link->ownerDocument->saveHTML($icons->item(0));
+        }
+
+        $this->assertNotEmpty($drawings);
+        $this->assertCount($links->length, $drawings);
+        $this->assertSame($drawings, array_unique($drawings), 'Two menu items share an icon.');
     }
 
     /** A misspelled name only fails when that part of a page is drawn, so check them all. */

@@ -11,5 +11,7 @@
         'focusable' => 'false',
         ...(filled($label) ? ['role' => 'img', 'aria-label' => $label] : ['aria-hidden' => 'true']),
     ]);
+
+    // Echoed from here, and without the line breaks of the file: an icon adds no text to a button or link.
+    echo \Illuminate\Support\Str::replaceFirst('<svg', '<svg '.$drawing, preg_replace('/>\s+</', '><', svg('lucide-'.$name)->contents()));
 @endphp
-{!! \Illuminate\Support\Str::replaceFirst('<svg', '<svg '.$drawing, svg('lucide-'.$name)->contents()) !!}
