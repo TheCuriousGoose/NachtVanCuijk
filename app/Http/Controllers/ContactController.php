@@ -32,7 +32,7 @@ class ContactController extends Controller
             $this->notifyOrganisation($message);
         }
 
-        return redirect(route('contact').'#formulier')->with('contact_status', self::SENT);
+        return redirect()->route('contact')->with('contact_status', self::SENT);
     }
 
     /** The message is stored already, so a mail problem is only logged and the visitor sees nothing of it. */

@@ -7,7 +7,7 @@
     $status = session('contact_status');
 @endphp
 <section class="public-section public-section--page public-contact">
-    <div class="public-section__inner public-section__inner--form" id="formulier">
+    <div class="public-section__inner public-section__inner--form">
         @if (filled($title))
             <{{ $heading }} class="public-section__title">{{ $title }}</{{ $heading }}>
         @endif

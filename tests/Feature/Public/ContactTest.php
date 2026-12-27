@@ -63,7 +63,7 @@ class ContactTest extends PublicTestCase
     public function test_without_an_edition_the_standard_page_takes_messages(): void
     {
         $this->get('/contact')->assertOk()->assertSee('action="'.route('contact.store').'"', false);
-        $this->post('/contact', $this->input())->assertRedirect(route('contact').'#formulier');
+        $this->post('/contact', $this->input())->assertRedirect(route('contact'));
 
         $this->assertNull(ContactMessage::query()->sole()->event_id);
     }
@@ -73,7 +73,7 @@ class ContactTest extends PublicTestCase
         $event = $this->currentEvent();
 
         $this->post('/contact', $this->input(['message' => "  Regel 1\r\nRegel 2  "]))
-            ->assertRedirect(route('contact').'#formulier')
+            ->assertRedirect(route('contact'))
             ->assertSessionHas('contact_status');
 
         $message = ContactMessage::query()->sole();
@@ -102,7 +102,7 @@ class ContactTest extends PublicTestCase
         Mail::shouldReceive('to')->once()->andThrow(new RuntimeException('550 jan@example.com refused'));
 
         $this->post('/contact', $this->input())
-            ->assertRedirect(route('contact').'#formulier')
+            ->assertRedirect(route('contact'))
             ->assertSessionHas('contact_status')
             ->assertSessionDoesntHaveErrors();
 
@@ -118,7 +118,7 @@ class ContactTest extends PublicTestCase
         $this->currentEvent();
 
         $this->from('/contact')->post('/contact', ['name' => '', 'email' => 'geen-adres', 'message' => ''])
-            ->assertRedirect(route('contact').'#formulier');
+            ->assertRedirect(route('contact'));
 
         $this->get('/contact')
             ->assertSee('Je bericht is niet verstuurd.')
@@ -162,7 +162,7 @@ class ContactTest extends PublicTestCase
         $this->currentEvent();
 
         $this->post('/contact', $this->input(['website' => 'https://spam.example']))
-            ->assertRedirect(route('contact').'#formulier')
+            ->assertRedirect(route('contact'))
             ->assertSessionHas('contact_status');
 
         $this->assertSame(0, ContactMessage::query()->count());

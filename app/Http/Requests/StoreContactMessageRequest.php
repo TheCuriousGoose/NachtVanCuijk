@@ -18,7 +18,7 @@ class StoreContactMessageRequest extends FormRequest
 
     protected function getRedirectUrl(): string
     {
-        return route('contact').'#formulier';
+        return route('contact');
     }
 
     /** Without the form on the page there is nothing to post to. */
