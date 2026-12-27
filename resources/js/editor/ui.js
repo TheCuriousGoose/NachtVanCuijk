@@ -48,6 +48,10 @@ export const TYPE_ICONS = {
     sponsors: 'heart-handshake',
     timeline: 'history',
     'contact-form': 'mail',
+    'signup-form': 'clipboard-pen',
+    'confirmation-summary': 'clipboard-check',
+    'competition-form': 'trophy',
+    'long-text': 'file-text',
 };
 
 export const typeIcon = (type, document) => icon(TYPE_ICONS[type] ?? 'layout-list', document);

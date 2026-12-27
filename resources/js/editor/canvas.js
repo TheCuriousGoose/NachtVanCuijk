@@ -646,6 +646,14 @@ export function createCanvas(app, frame) {
                 tool('bold', 'Vet (Ctrl+B)', 'bold', () => rich.format(field, 'bold'), { onMousedown: press }),
                 tool('link', 'Link (Ctrl+K)', 'link', () => openLink(field), { onMousedown: press }),
             );
+
+            // Only a long text has room for subheadings and new lists.
+            if (block.type === 'long-text') {
+                parts.push(
+                    tool('heading', 'Tussenkop', 'heading', () => rich.toggleHeading(field), { onMousedown: press }),
+                    tool('list', 'Lijstje', 'list', () => rich.toggleList(field), { onMousedown: press }),
+                );
+            }
         }
 
         if (takesTokens) {
@@ -686,7 +694,18 @@ export function createCanvas(app, frame) {
             const toolbar = overlay.querySelector('.editor-toolbar');
 
             if (above < win.scrollY + 4 || (toolbar && hits(toolbar, above))) {
-                return { top: below, left: at.left };
+                if (below + self.offsetHeight <= win.scrollY + win.innerHeight) {
+                    return { top: below, left: at.left };
+                }
+
+                // A long text reaches past the screen: the buttons stay in view, under those of the block.
+                let stuck = win.scrollY + 8;
+
+                if (toolbar && hits(toolbar, stuck)) {
+                    stuck = box(toolbar).top + box(toolbar).height + 6;
+                }
+
+                return { top: Math.min(Math.max(stuck, above), below), left: at.left };
             }
 
             return { top: covers(above) && !covers(below) ? below : above, left: at.left };

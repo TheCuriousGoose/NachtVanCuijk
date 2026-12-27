@@ -130,8 +130,8 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         ->only(['index', 'store', 'destroy']);
 
     Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
-    Route::get('settings/algemeen', [SettingsController::class, 'general'])->name('settings.general');
-    Route::put('settings/algemeen', [SettingsController::class, 'update'])->name('settings.general.update');
+    Route::get('settings/general', [SettingsController::class, 'general'])->name('settings.general');
+    Route::put('settings/general', [SettingsController::class, 'update'])->name('settings.general.update');
     Route::post('mail/test', TestMailController::class)->middleware('throttle:5,1,mail-test')->name('mail.test');
     Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
 

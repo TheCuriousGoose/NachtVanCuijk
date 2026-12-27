@@ -1,6 +1,6 @@
 /*
- * The stored texts are a small piece of Markdown: paragraphs, bold, italic, links, simple lists,
- * line breaks and {placeholders}. This module reads it, writes it and converts it to and from the
+ * The stored texts are a small piece of Markdown: paragraphs, subheadings, bold, italic, links,
+ * simple lists, line breaks and {placeholders}. This module reads it, writes it and converts it to and from the
  * editable DOM. The rule that matters most: a paragraph nobody changed is written back exactly as
  * it was, byte for byte. It has no dependencies, so node can test it.
  */
@@ -10,9 +10,12 @@ const ASCII_PUNCTUATION = /[!-/:-@[-`{-~]/;
 const ALNUM = /[\p{L}\p{N}]/u;
 const LIST_LINE = /^ {0,3}([-*+]|\d{1,9}[.)])(?:[ \t]+|$)/;
 
+// A subheading; one without words is left to the plain text field.
+const HEADING = /^ {0,3}(#{1,6})[ \t]+(?=[^ \t#])(.*?)(?:[ \t]+#+)?[ \t]*$/;
+const HEADING_START = /^ {0,3}#{1,6}(?:[ \t]|$)/;
+
 /** Markdown this editor cannot show in place. Such a text is edited as plain source instead. */
 const UNSUPPORTED = [
-    /^ {0,3}#{1,6}(?:[ \t]|$)/m, // heading
     /^ {0,3}>/m, // quote
     /^ {0,3}(?:```|~~~)/m, // code fence
     /^(?: {4}|\t)/m, // indented code or nested list
@@ -39,6 +42,11 @@ export function isSupported(raw) {
     return text.split(/\n[ \t]*\n/).every((chunk) => {
         const lines = chunk.split('\n').filter((line) => line.trim() !== '');
         const listed = lines.filter((line) => LIST_LINE.test(line)).length;
+
+        // A subheading stands alone between empty lines.
+        if (lines.some((line) => HEADING_START.test(line))) {
+            return lines.length === 1 && HEADING.test(lines[0]);
+        }
 
         return listed === 0 || listed === lines.length;
     });
@@ -300,6 +308,11 @@ export function parseInline(source, tokens = []) {
 
 function readBlock(source, tokens) {
     const lines = source.split('\n');
+    const heading = lines.length === 1 ? lines[0].match(HEADING) : null;
+
+    if (heading) {
+        return { type: 'heading', level: heading[1].length, inlines: trim(parseInline(heading[2], tokens)) };
+    }
 
     if (lines.every((line) => LIST_LINE.test(line))) {
         const marker = lines[0].match(LIST_LINE)[1];
@@ -577,13 +590,29 @@ function writeInlines(inlines, lineStart = true, nextChar = '', prevChar = '') {
     return out;
 }
 
+/** Headings and list items are one line: a new line within them becomes a space. */
+const oneLine = (inlines) => mergeText(inlines.map((node) => {
+    if (node.type === 'break') {
+        return { type: 'text', value: ' ' };
+    }
+
+    return node.children ? { ...node, children: oneLine(node.children) } : node;
+}));
+
 export function writeBlock(block) {
+    if (block.type === 'heading') {
+        const words = writeInlines(trim(tidyEmphasis(oneLine(block.inlines))), false).replace(/\n/g, ' ');
+
+        // A "#" at the end would be read as the closing marks of the heading.
+        return words === '' ? '' : `${'#'.repeat(block.level)} ${words.replace(/(^|[ \t])(#*)#$/, '$1$2\\#')}`;
+    }
+
     if (block.type === 'list') {
         return block.items
             .map((item, index) => {
                 const marker = block.ordered ? `${block.start + index}${block.marker ?? '.'}` : (block.marker ?? '-');
 
-                return `${marker} ${writeInlines(trim(tidyEmphasis(item)), false).replace(/\n/g, ' ')}`;
+                return `${marker} ${writeInlines(trim(tidyEmphasis(oneLine(item))), false).replace(/\n/g, ' ')}`;
             })
             .join('\n');
     }
@@ -625,9 +654,11 @@ export function signature(block) {
         return [node.type, node.href ?? '', node.children.map(inline)];
     };
 
-    return JSON.stringify(block.type === 'list'
-        ? ['list', block.ordered, block.items.map((item) => item.map(inline))]
-        : ['p', block.inlines.map(inline)]);
+    if (block.type === 'list') {
+        return JSON.stringify(['list', block.ordered, block.items.map((item) => item.map(inline))]);
+    }
+
+    return JSON.stringify([block.type === 'heading' ? `h${block.level}` : 'p', block.inlines.map(inline)]);
 }
 
 /* To and from the editable DOM ----------------------------------------------------------------- */
@@ -697,6 +728,11 @@ export function toDom(raw, element, { tokens = [], tokenValue = (token) => token
                 item.forEach((child) => li.appendChild(inlineToDom(child, document, tokenValue)));
                 node.appendChild(li);
             });
+        } else if (block.type === 'heading') {
+            // As on the site, where a page has only one main heading.
+            node = document.createElement(`h${Math.max(2, block.level)}`);
+            node.setAttribute('data-md-level', String(block.level));
+            block.inlines.forEach((child) => node.appendChild(inlineToDom(child, document, tokenValue)));
         } else {
             node = document.createElement('p');
             block.inlines.forEach((child) => node.appendChild(inlineToDom(child, document, tokenValue)));
@@ -791,6 +827,11 @@ function blocksFromDom(element) {
             }
         } else if ([...node.childNodes].some((child) => child.nodeType === 1 && BLOCK_NAMES.has(nameOf(child)))) {
             blocks.push(...blocksFromDom(node));
+        } else if (/^H[1-6]$/.test(name)) {
+            const tag = Number(name[1]);
+            const written = Number(node.getAttribute('data-md-level'));
+            const level = written && Math.max(2, written) === tag ? written : tag;
+            blocks.push({ node, block: { type: 'heading', level, inlines: trim(inlinesFromDom([...node.childNodes])) } });
         } else {
             blocks.push({ node, block: { type: 'p', inlines: trim(inlinesFromDom([...node.childNodes])) } });
         }
@@ -804,7 +845,7 @@ function blocksFromDom(element) {
 export function fromDom(element, memory) {
     const field = memory.get(element) ?? { eol: '\n', prefix: '', suffix: '' };
     const blocks = blocksFromDom(element)
-        .filter(({ block }) => block.type === 'list' || block.inlines.length)
+        .filter(({ block }) => block.type === 'list' || block.inlines.some((inline) => inline.type !== 'break'))
         .map(({ node, block }) => {
             const known = node ? memory.get(node) : null;
 

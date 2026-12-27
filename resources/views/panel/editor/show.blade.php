@@ -4,11 +4,11 @@
 
     $current = $page instanceof BlockPage ? $page : BlockPage::from($page);
     $icons = [
-        'arrow-up', 'arrow-down', 'bold', 'link', 'chevron-up', 'chevron-down', 'copy', 'external-link', 'eye', 'eye-off',
+        'arrow-up', 'arrow-down', 'bold', 'link', 'heading', 'list', 'chevron-up', 'chevron-down', 'copy', 'external-link', 'eye', 'eye-off',
         'grip-vertical', 'image', 'image-plus', 'info', 'lock', 'plus', 'sliders-horizontal', 'trash-2', 'triangle-alert', 'x',
         // One per kind of block.
         'armchair', 'columns-3', 'gamepad-2', 'heart-handshake', 'history', 'images', 'layout-list', 'list-ordered', 'mail',
-        'megaphone', 'panel-top', 'star',
+        'megaphone', 'panel-top', 'star', 'clipboard-pen', 'clipboard-check', 'trophy', 'file-text',
     ];
 @endphp
 <!doctype html>

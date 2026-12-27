@@ -32,7 +32,7 @@ export function caretToEnd(field) {
     let inner = field;
 
     // Into the last paragraph or list item, not behind it.
-    while (inner.lastElementChild && /^(P|DIV|UL|OL|LI)$/.test(inner.lastElementChild.nodeName)) {
+    while (inner.lastElementChild && /^(P|DIV|UL|OL|LI|H[1-6])$/.test(inner.lastElementChild.nodeName)) {
         inner = inner.lastElementChild;
     }
 
@@ -113,17 +113,69 @@ export function selectedText(field) {
 
     const holder = field.ownerDocument.createElement('div');
     holder.append(range.cloneContents());
-    const blocks = [...holder.children].filter((child) => /^(P|DIV|UL|OL|LI)$/.test(child.nodeName));
 
-    return blocks.length
-        ? blocks.map((block) => plainFromDom(block)).join('\n\n')
-        : plainFromDom(holder);
+    return wordsOf(holder);
+}
+
+/** The words of copied content: an empty line between paragraphs, one line per list item. */
+function wordsOf(element) {
+    const parts = [];
+    let loose = null;
+
+    for (const child of [...element.childNodes]) {
+        if (child.nodeType === 1 && /^(P|DIV|UL|OL|LI|H[1-6])$/.test(child.nodeName)) {
+            loose = null;
+            parts.push({ item: child.nodeName === 'LI', words: wordsOf(child) });
+        } else {
+            if (!loose) {
+                loose = element.ownerDocument.createElement('span');
+                parts.push({ item: false, holder: loose });
+            }
+
+            loose.append(child);
+        }
+    }
+
+    return parts
+        .map((part) => ({ item: part.item, words: part.holder ? plainFromDom(part.holder) : part.words }))
+        .filter((part) => part.words.trim() !== '' || parts.length === 1)
+        .reduce((text, part, index, all) => text + (index === 0 ? '' : part.item && all[index - 1].item ? '\n' : '\n\n') + part.words, '');
 }
 
 export function format(field, command) {
     field.ownerDocument.execCommand('styleWithCSS', false, false);
     field.ownerDocument.execCommand(command);
     changed(field);
+}
+
+/** The element around the cursor that matches, inside the field. */
+function around(field, selector) {
+    const node = selectionIn(field)?.startContainer;
+    const found = (node?.nodeType === 1 ? node : node?.parentElement)?.closest(selector);
+
+    return found && found !== field && field.contains(found) ? found : null;
+}
+
+/** Turns the line with the cursor into a subheading, or a subheading back into text. */
+export function toggleHeading(field) {
+    if (!selectionIn(field) || around(field, 'li')) {
+        return;
+    }
+
+    field.ownerDocument.execCommand('formatBlock', false, around(field, 'h2, h3, h4, h5, h6') ? 'p' : 'h2');
+    changed(field);
+}
+
+export function toggleList(field) {
+    if (!selectionIn(field)) {
+        return;
+    }
+
+    if (around(field, 'h2, h3, h4, h5, h6')) {
+        field.ownerDocument.execCommand('formatBlock', false, 'p');
+    }
+
+    format(field, 'insertUnorderedList');
 }
 
 export function linkAt(field, range) {

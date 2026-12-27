@@ -245,7 +245,7 @@ final class DefaultBlocks
         return [[
             'type' => BlockType::ConfirmationSummary,
             'title' => 'Bedankt voor het inschrijven!',
-            'body' => 'De conformatie mail kan in spam terecht komen',
+            'body' => 'De bevestigingsmail kan in je spam terechtkomen.',
             'button_label' => 'Terug naar home',
         ]];
     }

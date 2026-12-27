@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Event;
 use App\Models\Signup;
 use App\Rules\Recaptcha;
+use App\Services\SiteSettings;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -45,7 +46,8 @@ class StoreCompetitionSignupRequest extends FormRequest
                     ->first();
 
                 if ($this->signup === null) {
-                    $fail('Meld je eerst aan voor Nacht van Cuijk voordat je jezelf aanmeldt voor een competitie');
+                    $organisation = app(SiteSettings::class)->organisationName();
+                    $fail("Meld je eerst aan voor {$organisation} voordat je jezelf aanmeldt voor een competitie");
                 }
             }],
             'games' => ['bail', 'required', 'array'],

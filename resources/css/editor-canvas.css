@@ -13,6 +13,8 @@
 
 [data-editor] {
     scroll-behavior: auto;
+    /* Keeps the line being typed clear of the buttons at the top. */
+    scroll-padding-top: 8rem;
 }
 
 [data-editor-dragging] {

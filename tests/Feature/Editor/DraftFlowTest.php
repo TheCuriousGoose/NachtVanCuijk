@@ -119,6 +119,26 @@ class DraftFlowTest extends EditorTestCase
         $this->assertNotEmpty(DefaultBlocks::for(BlockPage::Home));
     }
 
+    public function test_opening_an_empty_form_page_gives_it_the_standard_blocks_and_a_long_text_survives(): void
+    {
+        foreach ([BlockPage::Signup, BlockPage::Terms] as $page) {
+            $config = $this->open($page);
+            $this->assertCount(1, $config['blocks']);
+            $body = $config['blocks'][0]['body'];
+
+            $this->change(function (array $blocks): array {
+                $blocks[0]['title'] = 'Nieuw';
+
+                return $blocks;
+            }, $page)->assertOk();
+
+            $block = EventBlock::query()->where('page', $page->value)->sole();
+            $this->assertSame(['Nieuw', $body], [$block->title, $block->body]);
+        }
+
+        $this->assertStringContainsString("\\\n1.2. ", str_replace("\r\n", "\n", EventBlock::query()->where('page', 'terms')->sole()->body));
+    }
+
     public function test_publishing_without_a_draft_changes_nothing(): void
     {
         $this->block();

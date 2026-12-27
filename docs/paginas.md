@@ -1,14 +1,13 @@
 # De pagina's van de website aanpassen
 
-De pagina's **Home**, **Over ons**, **Make-A-Wish** en **Contact** bestaan uit blokken onder elkaar: de grote openingsfoto, een tekst met foto, een rij foto's, enzovoort. Je past ze aan in het panel. Elke editie heeft haar eigen blokken, dus wat je voor de volgende editie klaarzet, verandert niets aan de website van nu.
+Alle pagina's van de website (**Home**, **Over ons**, **Make-A-Wish**, **Contact**, **Inschrijven**, **Bevestiging**, **Competities** en **Algemene voorwaarden**) bestaan uit blokken onder elkaar: de grote openingsfoto, een tekst met foto, een rij foto's, enzovoort. Je past ze aan in het panel. Elke editie heeft haar eigen blokken, dus wat je voor de volgende editie klaarzet, verandert niets aan de website van nu.
 
 ## Waar vind je het?
 
 1. Log in op het panel.
 2. Kies **Pagina's** in het menu. Je komt bij de actieve editie.
 3. Wil je een andere editie, ga dan naar **Edities** en kies **Pagina's** bij die editie.
-4. Kies bovenaan de pagina: Home, Over ons, Make-A-Wish of Contact.
-
+4. Kies bovenaan de pagina die je wilt aanpassen.
 5. Kies **Pagina bewerken** om de editor te openen.
 
 ## De editor: aanpassen op de pagina zelf
@@ -91,6 +90,8 @@ Sommige blokken hebben een rijtje: weetjes, stappen, foto's of kolommen.
 
 - **Toevoegen:** vul het lege vakje onderaan in en sla op. Met **Opslaan en nog een toevoegen** blijf je op het formulier.
 - **Foto's toevoegen:** in een fotoblok kies je er tot 20 tegelijk.
+- **Bijschrift:** bij elke foto in een fotoblok kun je een bijschrift invullen. Het staat onder de foto; leeg laten mag.
+- **Plaatje bij een stap:** kies een van onze tekeningen of een pictogram. Kies voor alle stappen uit dezelfde set, dat oogt rustiger.
 - **Volgorde:** met **Omhoog** en **Omlaag**. Dat slaat ook je andere wijzigingen op.
 - **Weghalen:** vink **Verwijderen bij opslaan** aan en sla op.
 
@@ -112,6 +113,34 @@ Een aantal blokken haalt de inhoud ergens anders vandaan. Die pas je daar aan:
 | Vrije plekken | de klaslokalen en aanmeldingen; alleen zichtbaar als de inschrijving open is |
 | Sponsors | **Sponsors** |
 | Tijdlijn | **Tijdlijn** |
+
+## Inschrijven, bevestiging en competities
+
+Deze drie pagina's hebben elk een vast blok: het inschrijfformulier, de bevestiging en het aanmelden voor competities. Van zo'n blok pas je de kop, een inleiding en de tekst op de knop aan. Laat je de tekst op de knop leeg, dan staan de gewone woorden er. De velden van de formulieren liggen vast. Je kunt het blok verplaatsen, maar niet verbergen, kopiëren of verwijderen. Erboven of eronder mag je een tekst, foto's of kolommen zetten; houd het bij een formulier rustig.
+
+Wat er verder op staat, komt ergens anders vandaan:
+
+- de datum, de frietkarprijs en of de inschrijving open is: **Edities**;
+- de plekken die je kunt kiezen: **Klaslokalen**;
+- de games: de games die bij de editie zijn aangevinkt;
+- de knop naar Discord: **Instellingen, Algemeen**.
+
+In het voorbeeld en in de editor kun je niets versturen. De bevestiging toont daar een voorbeeldnaam, nooit de gegevens van een bezoeker.
+
+## De algemene voorwaarden
+
+Deze pagina is een blok **Lange tekst**. Je kunt er dit in gebruiken:
+
+| Je typt | Je krijgt |
+| --- | --- |
+| `## Kop` | een tussenkop (`### Kop` is een kleinere) |
+| `- punt` of `1. punt` op elke regel | een lijstje |
+| een lege regel | een nieuwe alinea |
+| `\` aan het eind van een regel | een nieuwe regel binnen dezelfde alinea |
+
+Laat rond een tussenkop en een lijstje een lege regel. De voorwaarden horen bij een editie, net als de andere pagina's. Verander je ze, doe dat dan ook bij een editie die al klaarstaat.
+
+Heeft een editie voor een van deze vier pagina's helemaal geen blokken, dan toont de website de standaardinhoud.
 
 ## De contactpagina en de berichten
 

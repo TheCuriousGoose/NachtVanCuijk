@@ -369,9 +369,9 @@ export function createSidebar(app, root) {
 
         return section('Waar komt de inhoud vandaan?',
             h('p', {}, type.source.text),
-            h('ul', { class: 'editor-links' }, type.source.links.map((link) => h('li', {},
-                h('a', { href: link.url, target: '_blank', rel: 'noopener' }, link.label, ' ', icon('external-link'))))),
-            h('p', { class: 'editor-field__help' }, 'De links openen in een nieuw tabblad. Herlaad daarna deze pagina om het resultaat te zien.'));
+            type.source.links.length ? h('ul', { class: 'editor-links' }, type.source.links.map((link) => h('li', {},
+                h('a', { href: link.url, target: '_blank', rel: 'noopener' }, link.label, ' ', icon('external-link'))))) : null,
+            type.source.links.length ? h('p', { class: 'editor-field__help' }, 'De links openen in een nieuw tabblad. Herlaad daarna deze pagina om het resultaat te zien.') : null);
     }
 
     function placeholders() {

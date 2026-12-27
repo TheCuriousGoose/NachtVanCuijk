@@ -224,6 +224,23 @@ class EditorRenderTest extends EditorTestCase
         $this->assertSame(['Verstuur'], $this->values($xpath, '//button/span[@data-editor-field="button_label"]'));
     }
 
+    public function test_forms_cannot_be_sent_from_the_editor_and_show_no_visitor(): void
+    {
+        Classroom::factory()->create();
+        $this->withSession(['signup_confirmation' => $this->event->id, 'signup_ticket' => ['name' => 'Echte Bezoeker', 'classroom' => '9.99']]);
+
+        foreach ([BlockPage::Signup, BlockPage::Confirmation, BlockPage::Competitions] as $page) {
+            app(PageBlocks::class)->ensure($this->event, $page);
+            $html = $this->get($this->url('document', $page))->assertOk()->assertDontSee('Echte Bezoeker')->getContent();
+
+            $this->assertSame(0, $this->xpath($html)->query('//main//form[@action or @method!="dialog"]')->length, $page->value);
+            $this->assertStringNotContainsString('recaptcha', $html);
+            $this->assertContains('button_label', $this->values($this->xpath($html), '//main//@data-editor-field'), $page->value);
+        }
+
+        $this->get($this->url('document', BlockPage::Confirmation))->assertSee('Sam Voorbeeld');
+    }
+
     public function test_an_empty_page_renders(): void
     {
         $this->get($this->url('document'))->assertOk()->assertSee('<h1 class="visually-hidden">Nacht van Cuijk</h1>', false);

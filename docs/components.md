@@ -113,7 +113,7 @@ app(EventPage::class)->view(BlockPage::Home, $event, preview: true);
 
 Zonder editie verschijnt de standaardinhoud (`App\Support\DefaultBlocks`). Een editie waarvan alle blokken weg zijn, geeft een lege pagina met alleen een onzichtbare kop.
 
-De views `pages/home`, `about`, `make-a-wish` en `contact` geven alles door aan `<x-public.blocks>`, dat per blok `<x-blocks.{type}>` rendert (props: `block`, `event`, `data`, `page`, `heading`, `reverse`). Alle teksten gaan door `App\Support\EditionText`, zodat `{datum}`, `{tijd}` en dergelijke ingevuld worden. Een blok zonder inhoud of gegevens rendert niets. De eerste openingsfoto (of anders het eerste tekstblok of contactformulier) levert de `<h1>`; `data['preview']` is waar in het voorbeeld van het panel.
+De views in `pages/` (`home`, `about`, `make-a-wish`, `contact`, `signup`, `confirmation`, `competitions`, `terms`; de waarde van `BlockPage`) geven alles door aan `<x-public.blocks>`, dat per blok `<x-blocks.{type}>` rendert (props: `block`, `event`, `data`, `page`, `heading`, `reverse`). Alle teksten gaan door `App\Support\EditionText`, zodat `{datum}`, `{tijd}` en dergelijke ingevuld worden. Een blok zonder inhoud of gegevens rendert niets. De eerste openingsfoto (of anders het eerste tekstblok of contactformulier) levert de `<h1>`; `data['preview']` is waar in het voorbeeld van het panel.
 
 | Component | Toont | Verschijnt niet als |
 | --- | --- | --- |
@@ -129,6 +129,12 @@ De views `pages/home`, `about`, `make-a-wish` en `contact` geven alles door aan 
 | `blocks.sponsors` | alle sponsors op het lichte vlak | er geen sponsors zijn |
 | `blocks.timeline` | de tijdlijn | er geen momenten zijn |
 | `blocks.contact-form` | het contactformulier (alleen op Contact); zonder zichtbaar blok geeft `POST /contact` een 404 | (altijd) |
+| `blocks.signup-form` | het inschrijfformulier, of de melding dat inschrijven niet kan; vast blok van Inschrijven | (altijd) |
+| `blocks.confirmation-summary` | datum, naam en plek na het inschrijven; vast blok van Bevestiging | (altijd) |
+| `blocks.competition-form` | de games om te kiezen; vast blok van Competities | (altijd) |
+| `blocks.long-text` | lange tekst met tussenkoppen en lijstjes (`.prose`), zoals de voorwaarden | er geen titel of tekst is |
+
+Een pagina waar `BlockPage::needsContent()` waar is (de drie formulierpagina's en de voorwaarden) toont zonder eigen blokken de standaardblokken, en een vast blok ontbreekt er nooit (`EventPage`). `PageBlocks::ensure()` legt ze vast zodra het panel of de editor de pagina opent. Voorbeeld en editor sturen niets: de formulieren hebben daar `method="dialog"` en geen adres, en de bevestiging toont voorbeeldgegevens. Markdown gaat door `EditionText::markdown()`: getypte HTML en onveilige links vallen weg en `#` wordt `##`.
 
 Een nieuw bloktype: voeg het toe aan `BlockType`, maak `components/blocks/{waarde}.blade.php` en `css/components/public-{naam}.css` (in `app.css`), en haal de gegevens zo nodig op in `EventPage`. Geef het ook de attributen voor de editor (zie hieronder) en een voorbeeld in `tests/Feature/Editor/BlockSamples.php`.
 
@@ -147,7 +153,7 @@ Een nieuw bloktype: voeg het toe aan `BlockType`, maak `components/blocks/{waard
 
 Een concept is een rij in `event_page_drafts` (per editie en pagina). `App\Services\PageDrafts` doet openen, opslaan, renderen, publiceren en weggooien; `App\Services\DraftBlocks` controleert alles wat de browser stuurt. De regels per veld staan in `App\Support\BlockRules`, gedeeld met het formulier. Een concept mag onvolledig zijn, publiceren niet; onveilige waarden worden altijd geweigerd (422). Een verouderde `revision` of een intussen aangepaste pagina geeft 409 (`reason` is `draft` of `live`). Publiceren behoudt de ids van blokken en onderdelen. De rij blijft na publiceren en weggooien bestaan, zodat `revision` alleen oploopt.
 
-Een vast blok (`BlockType::isFixed()`, via `App\Support\FixedBlocks`) kan niet weg, niet verborgen, niet dubbel en niet naar een andere pagina. Nu is geen enkel type vast.
+Een vast blok (`BlockType::isFixed()`, via `App\Support\FixedBlocks`) kan niet weg, niet verborgen, niet dubbel en niet naar een andere pagina. Vast zijn `signup-form`, `confirmation-summary` en `competition-form`.
 
 De blokcomponenten krijgen in de editor `$data['editor']`, een `App\Support\EditorMarkup`. Daarbuiten geeft die precies de gewone HTML; `PublicHtmlUnchangedTest` bewaakt dat. In de editor:
 
@@ -160,7 +166,7 @@ De blokcomponenten krijgen in de editor `$data['editor']`, een `App\Support\Edit
 | `data-editor-token` | een woord tussen accolades, met de ingevulde waarde erin |
 | `data-editor-blank`, `data-editor-note` | een blok zonder iets om te tonen, en de uitleg daarbij |
 
-Componenten hiervoor staan in `components/editor/` (`block`, `document`, `rich`, `action`, `image`, `empty`).
+Componenten hiervoor staan in `components/editor/` (`block`, `document`, `rich`, `copy`, `label`, `action`, `image`, `empty`).
 
 ## Publieke componenten
 

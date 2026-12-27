@@ -69,7 +69,7 @@ class EditorController extends Controller
             ->view('components.editor.document', [
                 'event' => $event,
                 // As the views in resources/views/pages do.
-                'title' => $page === BlockPage::Home ? null : $page->label(),
+                'title' => $page->title(),
             ] + $rendered)
             ->header('X-Robots-Tag', 'noindex, nofollow')
             ->header('Cache-Control', 'no-store, private')

@@ -2,9 +2,10 @@
     margin: var(--space-7) 0 var(--space-3);
 }
 
+/* On phones each value goes under its name; from tablet up they are two columns. */
 .settings__mail {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1) var(--space-4);
     max-width: var(--container-form);
     margin: 0 0 var(--space-4);
@@ -15,7 +16,7 @@
 }
 
 .settings__value {
-    margin: 0;
+    margin: 0 0 var(--space-2);
     overflow-wrap: anywhere;
 }
 
@@ -60,6 +61,14 @@
 }
 
 @media (min-width: 40em) {
+    .settings__mail {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .settings__value {
+        margin: 0;
+    }
+
     .settings__group {
         grid-template-columns: 1fr 1fr;
     }

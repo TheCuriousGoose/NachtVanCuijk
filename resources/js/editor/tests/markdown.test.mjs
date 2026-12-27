@@ -223,7 +223,7 @@ test('lists are kept and can grow', () => {
 
 test('other markdown is left to the text field in the sidebar', () => {
     const others = [
-        '# Kop', '> citaat', '```\ncode\n```', 'met `code`', '<b>html</b>', 'a &amp; b', '![foto](x.png)',
+        '> citaat', '## Kop\ntekst eronder', 'tekst\n## Kop', '##', 'Kop\n===', '```\ncode\n```', 'met `code`', '<b>html</b>', 'a &amp; b', '![foto](x.png)',
         'Kop\n===', 'a\n- lijst eraan vast', '- een\n  verder', '    ingesprongen', '| a |\n|---|', '---', '~~door~~',
     ];
 
@@ -280,4 +280,52 @@ test('random typing survives the round trip', () => {
 
         assert.equal(seen, text, `typed ${JSON.stringify(text)}, stored ${JSON.stringify(saved)}`);
     }
+});
+
+const TERMS = '## 1. Tickets\n\n1.1. Eerste regel op {datum}.\\\n1.2. Tweede regel.\n\n### Onder *andere*\n\n- punt\n- nog een punt\n\n## 2. Media ##';
+
+test('a long text with subheadings is edited in place and stays byte for byte', () => {
+    for (const raw of [TERMS, TERMS.replace(/\n/g, '\r\n'), '# Groot\n\n  ## Ingesprongen   ']) {
+        assert.ok(isSupported(raw), JSON.stringify(raw));
+        assert.equal(open(raw).save(), raw);
+        assert.deepEqual(meaning(rewritten(raw)), meaning(raw));
+    }
+
+    assert.deepEqual(open(TERMS).field.childNodes.map((node) => node.nodeName), ['H2', 'P', 'H3', 'UL', 'H2']);
+    assert.equal(open('# Groot').field.childNodes[0].nodeName, 'H2');
+});
+
+test('changing a subheading keeps its level and leaves the rest as written', () => {
+    const { field, save } = open(TERMS);
+    field.childNodes[2].childNodes[0].nodeValue = 'Onder de ';
+    assert.equal(save(), TERMS.replace('### Onder *andere*', '### Onder de *andere*'));
+
+    const big = open('# Groot');
+    big.field.childNodes[0].textContent = 'Groter';
+    assert.equal(big.save(), '# Groter');
+});
+
+test('a new subheading, and one that ends in a hash, read back as typed', () => {
+    const { field, save } = open('Tekst.');
+    field.appendChild(element('h2', 'Over C #'));
+    field.appendChild(element('p', '## geen kop'));
+    const saved = save();
+    assert.equal(saved, 'Tekst.\n\n## Over C \\#\n\n\\## geen kop');
+    assert.ok(isSupported(saved));
+    assert.deepEqual(open(saved).field.childNodes.map((node) => node.textContent), ['Tekst.', 'Over C #', '## geen kop']);
+});
+
+test('a new line inside a heading or list item becomes a space', () => {
+    const wrapped = element('br');
+    wrapped.setAttribute('data-md-break', '\\\n');
+    const field = document.createElement('div');
+    field.appendChild(element('h2', 'Twee', element('br'), 'regels'));
+    field.appendChild(element('ul', element('li', 'een', wrapped, 'twee')));
+    assert.equal(fromDom(field, new WeakMap()), '## Twee regels\n\n- een twee');
+});
+
+test('an emptied subheading disappears', () => {
+    const { field, save } = open('## Kop\n\nTekst.');
+    field.childNodes[0].childNodes = [element('br')];
+    assert.equal(save(), 'Tekst.');
 });
