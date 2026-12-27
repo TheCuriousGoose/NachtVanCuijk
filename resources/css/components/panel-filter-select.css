@@ -22,7 +22,6 @@
     font-size: var(--font-size-control);
 }
 
-/* A filter that is in use. */
 .panel-filter-select__label--active {
     color: var(--color-accent);
 }

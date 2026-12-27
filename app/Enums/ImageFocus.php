@@ -2,7 +2,6 @@
 
 namespace App\Enums;
 
-/** Which part of a photo must stay in sight when it is cropped. */
 enum ImageFocus: string
 {
     case TopLeft = 'top-left';
@@ -30,7 +29,6 @@ enum ImageFocus: string
         };
     }
 
-    /** The CSS value for object-position. */
     public function objectPosition(): string
     {
         return match ($this) {

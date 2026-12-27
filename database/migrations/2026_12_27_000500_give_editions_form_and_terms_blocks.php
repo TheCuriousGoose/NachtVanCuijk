@@ -1,8 +1,8 @@
 <?php
 
-use App\Enums\BlockPage;
+use App\Enums\StandardPage;
 use App\Models\Event;
-use App\Services\Content\PageBlocks;
+use App\Services\Content\BlockService;
 use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
@@ -13,14 +13,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $pages = [BlockPage::Signup, BlockPage::Confirmation, BlockPage::Competitions, BlockPage::Terms];
+        $pages = [StandardPage::Signup, StandardPage::Confirmation, StandardPage::Competitions, StandardPage::Terms];
 
         foreach (Event::query()->orderBy('id')->get() as $event) {
             $used = $event->blocks()->toBase()->distinct()->pluck('page')->all();
-            $missing = array_values(array_filter($pages, fn (BlockPage $page) => ! in_array($page->value, $used, true)));
+            $missing = array_values(array_filter($pages, fn (StandardPage $page) => ! in_array($page->value, $used, true)));
 
             if ($missing !== []) {
-                app(PageBlocks::class)->createDefaults($event, $missing);
+                app(BlockService::class)->createDefaults($event, $missing);
             }
         }
     }

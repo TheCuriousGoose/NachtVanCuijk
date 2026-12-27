@@ -2,16 +2,16 @@
 
 namespace Tests\Feature\Panel\Content;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\MenuItem;
 use App\Models\Page;
-use App\Services\Content\PageBlocks;
-use App\Services\Content\PageDrafts;
+use App\Services\Content\BlockService;
+use App\Services\Content\PageDraftService;
 use App\Services\Content\PageService;
-use App\Services\Images\ImageUploads;
+use App\Services\Images\ImageUploadService;
 use App\Services\Settings\SiteMenu;
 use App\Services\Settings\SiteSettings;
 use App\Support\Content\PageSlugGenerator;
@@ -34,7 +34,7 @@ class CustomPageTest extends PanelTestCase
         Storage::fake('public');
         $this->actingAs($this->panelUser());
         $this->event = Event::factory()->active()->create(['starts_at' => '2027-03-05 17:00']);
-        app(PageBlocks::class)->createDefaults($this->event);
+        app(BlockService::class)->createDefaults($this->event);
     }
 
     /** A request of its own: pages and menu are read once per request. */
@@ -220,14 +220,14 @@ class CustomPageTest extends PanelTestCase
         $page = $this->make('Regels');
         $this->fill($page);
         $home = EventBlock::create([
-            'event_id' => $this->event->id, 'page' => BlockPage::Home, 'type' => BlockType::TextImage, 'position' => 99,
+            'event_id' => $this->event->id, 'page' => StandardPage::Home, 'type' => BlockType::TextImage, 'position' => 99,
             'body' => 'Lees [de regels](/regels#tijd), niet [/regels](https://example.com/regels) of [dit](/regelsboek).',
             'button_label' => 'Regels', 'button_url' => '/regels?taal=nl',
         ]);
         app(SiteMenu::class)->add('Regels', '/regels', null);
-        $drafts = app(PageDrafts::class);
-        $draft = $drafts->open($this->event, BlockPage::Home);
-        $drafts->save($this->event, BlockPage::Home, $draft['revision'], $draft['blocks'], null);
+        $drafts = app(PageDraftService::class);
+        $draft = $drafts->open($this->event, StandardPage::Home);
+        $drafts->save($this->event, StandardPage::Home, $draft['revision'], $draft['blocks'], null);
 
         $rename = function (string $slug) use ($page): void {
             $this->app->forgetScopedInstances();
@@ -241,7 +241,7 @@ class CustomPageTest extends PanelTestCase
         $this->assertSame('Lees [de regels](/huisregels#tijd), niet [/regels](https://example.com/regels) of [dit](/regelsboek).', $home->body);
         $this->assertSame('/huisregels', MenuItem::query()->where('label', 'Regels')->sole()->link);
         $this->app->forgetScopedInstances();
-        $opened = app(PageDrafts::class)->open($this->event, BlockPage::Home);
+        $opened = app(PageDraftService::class)->open($this->event, StandardPage::Home);
         $this->assertFalse($opened['liveChanged']);
         $this->assertContains('/huisregels?taal=nl', array_column($opened['blocks'], 'button_url'));
         $this->visit('/regels?bron=poster')->assertStatus(301)->assertRedirect(url('huisregels').'?bron=poster');
@@ -304,7 +304,7 @@ class CustomPageTest extends PanelTestCase
         $this->post(route('contact.store'), [])->assertNotFound();
         $this->visit(route('panel.pages.index', $this->event).'?filter=hidden')->assertSee('Over ons')->assertSee('Verborgen (2)');
 
-        $this->assertFalse(app(PageService::class)->isHidden(BlockPage::About, Event::factory()->create()));
+        $this->assertFalse(app(PageService::class)->isHidden(StandardPage::About, Event::factory()->create()));
 
         $this->post(route('panel.pages.visibility', [$this->event, 'about']), ['visible' => '1']);
         $this->visit('/about')->assertOk();
@@ -316,7 +316,7 @@ class CustomPageTest extends PanelTestCase
             $this->post(route('panel.pages.visibility', [$this->event, $key]), ['visible' => '0'])->assertNotFound();
         }
 
-        foreach (BlockPage::cases() as $page) {
+        foreach (StandardPage::cases() as $page) {
             $this->post(route('panel.pages.duplicate', [$this->event, $page->value]))->assertNotFound();
             $this->delete(route('panel.pages.trash', [$this->event, $page->value]))->assertNotFound();
         }
@@ -331,10 +331,10 @@ class CustomPageTest extends PanelTestCase
         $this->post(route('panel.pages.visibility', [$this->event, 'about']), ['visible' => '0']);
 
         $next = Event::factory()->create();
-        app(PageBlocks::class)->copy($this->event, $next);
+        app(BlockService::class)->copy($this->event, $next);
         EventBlock::query()->where('event_id', $next->id)->where('page', $page->key())->update(['body' => 'Regels van straks.']);
         $this->app->forgetScopedInstances();
-        $this->assertTrue(app(PageService::class)->isHidden(BlockPage::About, $next));
+        $this->assertTrue(app(PageService::class)->isHidden(StandardPage::About, $next));
 
         $this->visit('/huisregels')->assertSee('Regels van nu.')->assertDontSee('Regels van straks.');
         $next->activate();
@@ -357,7 +357,7 @@ class CustomPageTest extends PanelTestCase
         $this->get(route('panel.pages.preview', [$this->event, $copy->key(), 'draft' => 1]))->assertSee('Niet rennen.');
 
         $new = $this->make('Meer regels', ['start' => $page->key()]);
-        $this->assertSame(['Niet rennen.'], app(PageDrafts::class)->current($this->event, $new)->pluck('body')->all());
+        $this->assertSame(['Niet rennen.'], app(PageDraftService::class)->current($this->event, $new)->pluck('body')->all());
         $this->post(route('panel.pages.store', $this->event), ['title' => 'Fout', 'start' => 'about'])->assertSessionHasErrors('start');
     }
 
@@ -418,7 +418,7 @@ class CustomPageTest extends PanelTestCase
     {
         $page = $this->make('Huisregels', ['menu' => '1', 'footer' => '1']);
         $block = $this->fill($page);
-        $photo = app(ImageUploads::class)->store(UploadedFile::fake()->image('foto.jpg', 800, 600), 'blocks');
+        $photo = app(ImageUploadService::class)->store(UploadedFile::fake()->image('foto.jpg', 800, 600), 'blocks');
         $block->update(['image_path' => $photo]);
         $this->assertSame(2, MenuItem::query()->where('link', 'page:'.$page->key())->count());
 
@@ -472,7 +472,7 @@ class CustomPageTest extends PanelTestCase
 
         $this->visit(route('panel.pages.index', $this->event))->assertSee('name="q"', false)->assertSee('Concepten (3)');
         $this->visit(route('panel.pages.index', [$this->event, 'filter' => 'drafts']))
-            ->assertSee('/parkeren')->assertDontSee('<span class="pages__address">/about</span>', false);
+            ->assertSee('/parkeren')->assertDontSee('<span class="page-list__address">/about</span>', false);
         $this->visit(route('panel.pages.index', [$this->event, 'q' => 'PARK']))->assertSee('/parkeren')->assertDontSee('/aankomst');
         $this->visit(route('panel.pages.index', [$this->event, 'q' => 'niets van dit']))->assertSee('Geen pagina gevonden.');
         $this->visit(route('panel.pages.index', [$this->event, 'filter' => ['x'], 'q' => ['y']]))->assertOk();
@@ -486,7 +486,7 @@ class CustomPageTest extends PanelTestCase
         $this->get(route('panel.pages.index', $this->event))->assertDontSee($line);
         $this->visit(route('panel.pages.index', $next))->assertSee($line);
 
-        $this->post(route('panel.edition.choose'), ['edition' => $next->id, 'from' => 'panel.pages.index'])
+        $this->post(route('panel.event-selection.update'), ['event' => $next->id, 'from' => 'panel.pages.index'])
             ->assertRedirect(route('panel.pages.index', $next));
         $this->visit(route('panel.pages.index', $next))->assertDontSee($line);
     }

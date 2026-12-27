@@ -4,10 +4,10 @@
     <x-alert type="error" :message="session('error')" />
     <x-panel.mail-warnings />
 
-    @if ($edition === null)
+    @if ($event === null)
         <x-alert type="warning" class="panel-note">Er is geen actieve editie: <code>{datum}</code> wordt "Datum volgt" en de andere woorden krijgen de standaardwaarden.</x-alert>
-    @elseif ($edition->hasPassed())
-        <x-alert type="warning" class="panel-note">De actieve editie ({{ $edition->select_label }}) is al geweest. Zet eerst de nieuwe editie actief als de mail die moet aankondigen.</x-alert>
+    @elseif ($event->hasPassed())
+        <x-alert type="warning" class="panel-note">De actieve editie ({{ $event->select_label }}) is al geweest. Zet eerst de nieuwe editie actief als de mail die moet aankondigen.</x-alert>
     @endif
 
     <dl class="mailing__summary">

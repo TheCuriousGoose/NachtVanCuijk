@@ -11,14 +11,13 @@ use App\Http\Requests\Panel\Mail\TestMailRequest;
 use App\Mail\MailingMail;
 use App\Models\Mailing;
 use App\Models\MailOptOut;
-use App\Services\Editions\CurrentEdition;
-use App\Services\Mail\Audience;
+use App\Services\Events\CurrentEventService;
+use App\Services\Mail\MailingAudienceQuery;
 use App\Services\Mail\MailingSender;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** Writing mailings and following how they went. Sending is in MailingDeliveryController. */
 class MailingController extends Controller
 {
     use SendsTestMail;
@@ -27,7 +26,7 @@ class MailingController extends Controller
 
     private const NOT_A_DRAFT = 'Alleen een concept kan worden gewijzigd of verwijderd. Maak een kopie om de tekst opnieuw te gebruiken.';
 
-    public function __construct(private readonly Audience $audience, private readonly MailingSender $sender) {}
+    public function __construct(private readonly MailingAudienceQuery $audience, private readonly MailingSender $sender) {}
 
     public function index(): View
     {
@@ -71,7 +70,6 @@ class MailingController extends Controller
                 ->paginate(self::PER_PAGE);
         }
 
-        // The same view as the real mail, without a working unsubscribe link.
         return view('panel.mail.mailings.show', $data + ['preview' => (new MailingMail($mailing))->render()]);
     }
 
@@ -114,7 +112,7 @@ class MailingController extends Controller
         return view('panel.mail.mailings.form', [
             'mailing' => $mailing,
             'audiences' => collect(MailingAudience::cases())->mapWithKeys(fn (MailingAudience $audience) => [$audience->value => $audience->label()]),
-            'editions' => app(CurrentEdition::class)->options(),
+            'events' => app(CurrentEventService::class)->options(),
         ]);
     }
 

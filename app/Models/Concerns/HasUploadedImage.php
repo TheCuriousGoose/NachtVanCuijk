@@ -2,32 +2,24 @@
 
 namespace App\Models\Concerns;
 
-use App\Services\Images\ImageUploads;
+use App\Services\Images\ImageUploadService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
-/**
- * A model with one image whose column holds a path usable with asset(). Uploads go through
- * App\Services\Images\ImageUploads. Other paths, such as the bundled "images/..." files, are never touched.
- */
 trait HasUploadedImage
 {
-    /** The column with the path. */
     abstract public function imageColumn(): string;
 
-    /** The folder on the public disk for uploads. */
     abstract public function imageFolder(): string;
 
     /**
-     * Saves the attributes and, when given, a new image. A new file is removed again when saving fails;
-     * the old one is only removed after saving succeeded.
+     * The old image is only removed after saving succeeded, a new one is removed when it fails.
      *
      * @param  array<string, mixed>  $attributes
-     * @param  string  $field  the form field to report a failed upload on
      *
-     * @throws ValidationException when the file cannot be written
+     * @throws ValidationException
      */
     public function saveWithImage(array $attributes, ?UploadedFile $image, string $field): void
     {
@@ -36,7 +28,7 @@ trait HasUploadedImage
         $stored = null;
 
         if ($image !== null) {
-            $stored = app(ImageUploads::class)->store($image, $this->imageFolder(), $field);
+            $stored = app(ImageUploadService::class)->store($image, $this->imageFolder(), $field);
             $attributes[$column] = $stored;
         }
 
@@ -44,7 +36,7 @@ trait HasUploadedImage
             $this->fill($attributes)->save();
         } catch (Throwable $exception) {
             if ($stored !== null) {
-                app(ImageUploads::class)->delete($stored, $this->imageFolder());
+                app(ImageUploadService::class)->delete($stored, $this->imageFolder());
             }
 
             throw $exception;
@@ -55,7 +47,6 @@ trait HasUploadedImage
         }
     }
 
-    /** Deletes the record and after that its uploaded file. */
     public function deleteWithImage(): void
     {
         $path = $this->getAttribute($this->imageColumn());
@@ -70,7 +61,7 @@ trait HasUploadedImage
     private function removeUpload(?string $path): void
     {
         if ($path !== null && ! static::query()->where($this->imageColumn(), $path)->exists()) {
-            app(ImageUploads::class)->delete($path, $this->imageFolder());
+            app(ImageUploadService::class)->delete($path, $this->imageFolder());
         }
     }
 }

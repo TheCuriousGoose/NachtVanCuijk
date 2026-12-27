@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Panel\Content;
 
-use App\Enums\BlockPage;
+use App\Enums\StandardPage;
 use App\Models\Event;
 use App\Models\MenuColumn;
 use App\Models\MenuItem;
@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Panel\PanelTestCase;
 
-/** Menu en footer: what the panel changes and what every page of the website then shows. */
 class MenuTest extends PanelTestCase
 {
     private const TOP = '//nav[@id="public-nav-menu"]//a';
@@ -26,7 +25,6 @@ class MenuTest extends PanelTestCase
 
     private function page(string $url = '/'): DOMXPath
     {
-        // A request of its own: the menu is read once per request.
         $this->app->forgetScopedInstances();
         $document = new DOMDocument;
         libxml_use_internal_errors(true);
@@ -110,7 +108,6 @@ class MenuTest extends PanelTestCase
         $this->assertSame(['Home', 'Over ons', 'Competities', 'Make-A-Wish', 'Contact'], $this->texts(self::TOP));
     }
 
-    /** The button of the list that holds the focus, outside the confirm dialogs. */
     private function focused(): string
     {
         // A kept controller would keep the menu it read for an earlier request of this test.
@@ -129,7 +126,6 @@ class MenuTest extends PanelTestCase
         $this->post(route('panel.menu.move', $item), ['direction' => 'down']);
         $this->assertSame('Omlaag: Over ons', $this->focused());
 
-        // At the end of the list the other button takes over.
         $this->post(route('panel.menu.move', $item), ['direction' => 'down']);
         $this->post(route('panel.menu.move', $item), ['direction' => 'down']);
         $this->post(route('panel.menu.move', $item), ['direction' => 'down']);
@@ -166,7 +162,6 @@ class MenuTest extends PanelTestCase
         $this->actingAs($this->panelUser());
 
         $this->assertSame([route('signup.create')], $this->texts(self::CTA.'[@aria-current="page"]/@href', '/signup'));
-        // Closing the signup leaves the button, as before: the page itself says it is closed.
         Event::factory()->active()->create(['signups_open' => false]);
         $this->assertSame(['Inschrijven'], $this->texts(self::CTA));
 
@@ -189,7 +184,6 @@ class MenuTest extends PanelTestCase
         $this->post(route('panel.menu.columns.store'))->assertSessionHas('success');
         $this->post(route('panel.menu.columns.store'))->assertSessionHas('error');
         $this->assertSame(3, MenuColumn::count());
-        // Without a link there is nothing to show.
         $this->assertSame(2, $this->page()->query('//footer//ul')->length);
 
         $this->addLink(['menu' => 'footer', 'column' => $this->column(3)->id, 'label' => 'Over de nacht', 'target' => 'page:about']);
@@ -297,9 +291,9 @@ class MenuTest extends PanelTestCase
 
     public function test_one_list_of_pages_for_menus_and_link_suggestions(): void
     {
-        $this->assertSame(['/about', '/signup', '/competitions', '/make-a-wish', '/contact', '/terms'], BlockPage::linkPaths());
+        $this->assertSame(['/about', '/signup', '/competitions', '/make-a-wish', '/contact', '/terms'], StandardPage::linkPaths());
 
-        foreach (BlockPage::linkable() as $page) {
+        foreach (StandardPage::linkable() as $page) {
             $this->assertNotNull(MenuLink::resolve('page:'.$page->value), $page->value);
         }
     }

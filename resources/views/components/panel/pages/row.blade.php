@@ -4,17 +4,17 @@
     $editor = route('panel.editor.show', [$event, $row['key']]);
 @endphp
 <tr class="panel-table__row">
-    <td class="panel-table__cell pages__cell" data-label="Pagina">
-        <div class="pages__page">
-            <a class="pages__title" href="{{ $editor }}">{{ $title }}</a>
-            <span class="pages__address">{{ $row['path'] }}</span>
+    <td class="panel-table__cell page-list__cell" data-label="Pagina">
+        <div class="page-list__page">
+            <a class="page-list__title" href="{{ $editor }}">{{ $title }}</a>
+            <span class="page-list__address">{{ $row['path'] }}</span>
             @if ($row['standard'])
-                <span class="pages__fixed"><x-icon name="lock" /> Hoort vast bij de site</span>
+                <span class="page-list__fixed"><x-icon name="lock" /> Hoort vast bij de site</span>
             @endif
             @foreach ($row['warnings'] as $warning)
-                <span class="pages__broken">{{ $warning }}</span>
+                <span class="page-list__broken">{{ $warning }}</span>
             @endforeach
-            <div class="pages__actions">
+            <div class="page-list__actions">
                 <x-button :href="$editor" variant="quiet small" :aria-label="'Bewerken: '.$title">Bewerken</x-button>
                 <x-button :href="$row['viewUrl']" variant="quiet small" target="_blank" :aria-label="'Bekijken: '.$title">Bekijken</x-button>
                 <x-button :href="route('panel.pages.edit', [$event, $row['key']])" variant="quiet small" :aria-label="'Instellingen: '.$title">Instellingen</x-button>
@@ -44,9 +44,9 @@
     <td class="panel-table__cell" data-label="In menu">{{ $row['menu'] }}</td>
     <td class="panel-table__cell" data-label="Laatst aangepast">
         @if ($row['changed'] === null)
-            <span class="pages__unchanged">Nog niet</span>
+            <span class="page-list__unchanged">Nog niet</span>
         @else
-            <span>{{ $row['changed']['at']->translatedFormat('j M Y, H:i') }}@if ($row['changed']['by'] !== null) <span class="pages__by">door {{ $row['changed']['by'] }}</span>@endif</span>
+            <span>{{ $row['changed']['at']->translatedFormat('j M Y, H:i') }}@if ($row['changed']['by'] !== null) <span class="page-list__by">door {{ $row['changed']['by'] }}</span>@endif</span>
         @endif
     </td>
 </tr>

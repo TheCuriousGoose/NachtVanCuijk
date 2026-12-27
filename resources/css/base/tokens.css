@@ -1,7 +1,4 @@
-/* One source for colour, type, space, shape and size. Public values; base/panel.css overrides for the panel.
-   Sizes are rem (the root stays at the browser default), media queries are em. */
 :root {
-    /* Brand: the only accent, used for primary actions, links, selection and focus. */
     --color-brand: #b100fe;
     --color-brand-hover: #9a00de;
     --color-brand-active: #8200bc;
@@ -9,7 +6,6 @@
     /* Lighter tint: the brand purple itself is too dark for small text on navy. */
     --color-accent: #d79bff;
 
-    /* One navy hue in three steps: page, header/footer/alternate bands, cards */
     --color-bg: #12102f;
     --color-surface-deep: #18153b;
     --color-surface: #221f4b;
@@ -18,7 +14,6 @@
     --color-text-muted: #bbb7de;
     --color-overlay-rgb: 18 16 47;
 
-    /* Form controls */
     --color-field: #12102f;
     --color-field-text: #f5f3ff;
     --color-field-line: #807bae;
@@ -26,18 +21,15 @@
     --color-field-invalid: #ff6b7d;
     --color-scheme: dark;
 
-    /* Light plate behind sponsor logos */
     --color-plate: #f1eff9;
     --color-plate-text: #17152e;
     --color-plate-outline: rgb(0 0 0 / 0.7);
 
-    /* Status */
     --color-error: #ff9d9d;
     --color-success: #6ee7a0;
     --color-warning: #ffd27a;
     --color-focus: #d79bff;
 
-    /* Type */
     --font-ui: 'Montserrat', system-ui, sans-serif;
     --font-size-small: 0.875rem;
     --font-size-body: 1rem;
@@ -49,7 +41,6 @@
     --line-heading: 1.15;
     --line-text: 1.55;
 
-    /* Space: quarter rem steps */
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-3: 0.75rem;
@@ -62,14 +53,12 @@
     --space-card: clamp(1rem, 0.75rem + 1vw, 1.5rem);
     --gutter: clamp(1rem, 4vw, 2rem);
 
-    /* Shape */
     --radius-control: 0.5rem;
     --radius-card: 0.75rem;
     --radius-round: 999rem;
     --border: 0.0625rem;
     --focus-width: 0.125rem;
 
-    /* Size */
     --container: 70rem;
     --container-form: 40rem;
     --measure: 68ch;
@@ -78,6 +67,5 @@
     --header-height: 4rem;
     --logo-height: 3rem;
 
-    /* Motion: colour, border and opacity only */
     --duration: 150ms;
 }

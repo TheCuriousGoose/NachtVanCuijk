@@ -89,7 +89,6 @@ class MailSettingsTest extends PanelTestCase
             ->assertSee('anna@example.com')
             ->assertDontSee('bert@example.com');
 
-        // A wildcard is searched for literally.
         $this->get(route('panel.opt-outs.index', ['search' => '%']))
             ->assertSee('a%b@example.com')
             ->assertDontSee('anna@example.com');

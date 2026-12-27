@@ -5,18 +5,18 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Models\PageRedirect;
-use App\Services\Content\EventPage;
+use App\Services\Content\PageRenderer;
 use App\Services\Content\PageService;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Events\CurrentEventService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class CustomPageController extends Controller
 {
-    public function __invoke(Request $request, EventPage $view, PageService $pages, CurrentEdition $editions, string $slug): View|RedirectResponse
+    public function __invoke(Request $request, PageRenderer $view, PageService $pages, CurrentEventService $currentEvent, string $slug): View|RedirectResponse
     {
-        $event = $editions->active();
+        $event = $currentEvent->active();
         $page = $pages->findByPath($slug);
 
         if ($page instanceof Page) {

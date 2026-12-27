@@ -6,8 +6,6 @@
     gap: var(--space-1);
 }
 
-/* The track is 1.5rem high; the transparent border makes the hit area as high as a control
-   (2.25rem with a mouse, 2.75rem on touch). The knob position, not only the colour, shows the state. */
 .panel-toggle__input {
     appearance: none;
     flex: none;

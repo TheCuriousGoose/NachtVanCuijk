@@ -1,7 +1,4 @@
-/*
- * Dragging in a vertical list with mouse, pen and finger (pointer events, so no library needed).
- * The handle keeps the pointer; a line shows where the dragged thing will land.
- */
+/* Pointer events, so mouse, pen and finger work without a library. */
 export function draggable(handle, { document, items, from, line, scroller = null, onDrop }) {
     handle.addEventListener('pointerdown', (down) => {
         if (down.button !== 0) {
@@ -24,7 +21,6 @@ export function draggable(handle, { document, items, from, line, scroller = null
 
         const place = () => {
             const list = items();
-            // The gap the pointer is in: 0 is above the first one.
             let gap = list.findIndex((element) => {
                 const box = element.getBoundingClientRect();
 
@@ -36,7 +32,6 @@ export function draggable(handle, { document, items, from, line, scroller = null
             line(gap < list.length ? box.top : box.bottom, box, target !== source);
         };
 
-        // Near the top or bottom the page scrolls along.
         const scroll = () => {
             const box = scroller ? scroller.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
             const edge = 64;

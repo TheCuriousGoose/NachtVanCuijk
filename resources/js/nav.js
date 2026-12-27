@@ -1,4 +1,3 @@
-// Menu button on small screens (public and panel). The menu names its own "open" class in data-open-class.
 const button = document.querySelector('[data-nav-toggle]');
 const menu = document.querySelector('[data-nav-menu]');
 

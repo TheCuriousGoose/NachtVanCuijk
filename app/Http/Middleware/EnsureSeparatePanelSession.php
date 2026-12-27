@@ -7,13 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * The panel has its own cookie and session folder: the short sessions of the website would otherwise
- * expire and garbage-collect the longer panel sessions.
- */
+/** Own cookie and folder: the short website sessions would garbage-collect the longer panel ones. */
 class EnsureSeparatePanelSession
 {
-    /** @param  Closure(Request): Response  $next */
+    /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->is('panel', 'panel/*')) {

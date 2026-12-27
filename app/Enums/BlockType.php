@@ -90,7 +90,6 @@ enum BlockType: string
         return match ($this) {
             self::Facts => ['title', 'body'],
             self::Steps => ['title', 'body', 'icon'],
-            // The title of a photo is the caption under it.
             self::Photos => ['title', ...self::IMAGE],
             self::Columns => ['title', 'body', ...self::IMAGE, 'link_label', 'link_url'],
             self::CallToAction => ['title', 'body'],
@@ -115,6 +114,12 @@ enum BlockType: string
         return in_array($this, [self::SignupForm, self::ConfirmationSummary, self::CompetitionForm], true);
     }
 
+    /** @return list<self> */
+    public static function fixedOn(SitePage $page): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $type) => $type->isFixed() && $type->allowedOn($page)));
+    }
+
     public function buttonFallback(): ?string
     {
         return match ($this) {
@@ -125,7 +130,6 @@ enum BlockType: string
         };
     }
 
-    // At most one of these a page.
     public function isSingle(): bool
     {
         return in_array($this, [self::Hero, self::Competitions, self::Places, self::Sponsors, self::Timeline, self::ContactForm], true);
@@ -134,9 +138,9 @@ enum BlockType: string
     public function allowedOn(SitePage $page): bool
     {
         $fixed = match ($this) {
-            self::SignupForm => BlockPage::Signup,
-            self::ConfirmationSummary => BlockPage::Confirmation,
-            self::CompetitionForm => BlockPage::Competitions,
+            self::SignupForm => StandardPage::Signup,
+            self::ConfirmationSummary => StandardPage::Confirmation,
+            self::CompetitionForm => StandardPage::Competitions,
             default => null,
         };
 
@@ -145,24 +149,24 @@ enum BlockType: string
         }
 
         // The contact form only posts from its own page.
-        if (! $page instanceof BlockPage) {
+        if (! $page instanceof StandardPage) {
             return $this !== self::ContactForm;
         }
 
         // Around a form and on the terms only calm blocks.
         if ($page->needsContent()) {
-            return in_array($this, $page === BlockPage::Terms
+            return in_array($this, $page === StandardPage::Terms
                 ? [self::LongText, self::TextImage]
                 : [self::LongText, self::TextImage, self::Photos, self::Columns], true);
         }
 
         return match ($this) {
             // A standard page cannot lose its hero, so only those that start with a photo get one.
-            self::Hero => $page === BlockPage::Home || $page === BlockPage::About,
-            self::Sponsors => $page !== BlockPage::Charity,
-            self::ContactForm => $page === BlockPage::Contact,
-            self::Competitions, self::Places => $page === BlockPage::Home,
-            self::Timeline => $page === BlockPage::About,
+            self::Hero => $page === StandardPage::Home || $page === StandardPage::About,
+            self::Sponsors => $page !== StandardPage::MakeAWish,
+            self::ContactForm => $page === StandardPage::Contact,
+            self::Competitions, self::Places => $page === StandardPage::Home,
+            self::Timeline => $page === StandardPage::About,
             default => true,
         };
     }

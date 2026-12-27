@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Tests\TestCase;
 
-/** The new application uses the old database: old tables are renamed to legacy_<OldName>. */
 class InPlaceImportTest extends TestCase
 {
     use MigratesOldDatabase;
@@ -51,7 +50,6 @@ class InPlaceImportTest extends TestCase
         $this->assertTrue(Schema::hasColumn('Classrooms', 'ClassroomNumber'));
         $this->assertSame($before, $this->oldRows());
 
-        // And the same database can be migrated again.
         $this->runMigrations();
         $this->assertSame(5, Signup::count());
     }

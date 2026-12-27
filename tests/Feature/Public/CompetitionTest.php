@@ -47,7 +47,7 @@ class CompetitionTest extends PublicTestCase
         $this->assertDatabaseCount('competition_game_signup', 0);
     }
 
-    public function test_signup_of_an_older_edition_does_not_count(): void
+    public function test_signup_of_an_older_event_does_not_count(): void
     {
         $event = $this->currentEvent();
         $game = $this->gameFor($event);
@@ -58,7 +58,7 @@ class CompetitionTest extends PublicTestCase
         $this->assertDatabaseCount('competition_game_signup', 0);
     }
 
-    public function test_game_of_another_edition_is_refused(): void
+    public function test_game_of_another_event_is_refused(): void
     {
         $event = $this->currentEvent();
         $current = $this->gameFor($event, 'Valorant');

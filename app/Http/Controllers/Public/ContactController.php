@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\StoreContactMessageRequest;
 use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Events\CurrentEventService;
 use App\Services\Settings\SiteSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
@@ -17,11 +17,11 @@ class ContactController extends Controller
 {
     private const SENT = 'Bedankt, je bericht is verstuurd.';
 
-    public function store(StoreContactMessageRequest $request, CurrentEdition $editions): RedirectResponse
+    public function store(StoreContactMessageRequest $request, CurrentEventService $currentEvent): RedirectResponse
     {
         // A program that fills in the hidden field gets the same answer as a visitor.
         if (! $request->filledByProgram()) {
-            $message = ContactMessage::create($request->messageAttributes() + ['event_id' => $editions->active()?->getKey()]);
+            $message = ContactMessage::create($request->messageAttributes() + ['event_id' => $currentEvent->active()?->getKey()]);
 
             $this->notifyOrganisation($message);
         }

@@ -3,9 +3,8 @@
 namespace App\Support\Images;
 
 use App\Enums\ImageFocus;
-use App\Services\Images\ImageUploads;
+use App\Services\Images\ImageUploadService;
 
-/** Everything a page needs for one photo: an <img> with srcset, size, alt and object-position. */
 final readonly class PageImage
 {
     public function __construct(
@@ -17,15 +16,13 @@ final readonly class PageImage
         public string $objectPosition,
     ) {}
 
-    /** @return self|null null without a path, or when the file is not there */
     public static function for(?string $path, ?string $alt = null, ?ImageFocus $focus = null): ?self
     {
-        if (blank($path) || ! is_file($file = ImageUploads::absolutePath($path))) {
+        if (blank($path) || ! is_file($file = ImageUploadService::absolutePath($path))) {
             return null;
         }
 
-        // Uploads carry their size in the name; other files are measured.
-        $size = ImageUploads::sizeFromName($path) ?? (getimagesize($file) ?: null);
+        $size = ImageUploadService::sizeFromName($path) ?? (getimagesize($file) ?: null);
 
         if ($size === null) {
             return null;
@@ -34,7 +31,7 @@ final readonly class PageImage
         [$width, $height] = $size;
         $srcset = [];
 
-        foreach (ImageUploads::widths($path, $width) as $variantWidth => $variant) {
+        foreach (ImageUploadService::widths($path, $width) as $variantWidth => $variant) {
             $srcset[] = asset($variant).' '.$variantWidth.'w';
         }
 

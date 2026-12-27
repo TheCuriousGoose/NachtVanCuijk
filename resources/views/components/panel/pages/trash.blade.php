@@ -3,17 +3,17 @@
     $count = fn (int $number, string $one, string $more) => $number.' '.($number === 1 ? $one : $more);
 @endphp
 @if ($pages !== [])
-    <p class="pages__edition">Wat hier staat is van de website af, in alle edities. Er wordt niets vanzelf verwijderd.</p>
+    <p class="page-list__event">Wat hier staat is van de website af, in alle edities. Er wordt niets vanzelf verwijderd.</p>
 @endif
 <x-panel.table stack label="Prullenbak" :headers="['Pagina', 'In de prullenbak sinds']" empty="De prullenbak is leeg.">
     @foreach ($pages as ['page' => $page, 'usage' => $usage, 'by' => $by])
         @php($title = $page->label())
         <tr class="panel-table__row">
-            <td class="panel-table__cell pages__cell" data-label="Pagina">
-                <div class="pages__page">
-                    <span class="pages__title">{{ $title }}</span>
-                    <span class="pages__address">/{{ $page->restore_slug }}</span>
-                    <div class="pages__actions">
+            <td class="panel-table__cell page-list__cell" data-label="Pagina">
+                <div class="page-list__page">
+                    <span class="page-list__title">{{ $title }}</span>
+                    <span class="page-list__address">/{{ $page->restore_slug }}</span>
+                    <div class="page-list__actions">
                         <form method="POST" action="{{ route('panel.pages.restore', [$event, $page->key()]) }}">
                             @csrf
                             <x-button variant="quiet small" :aria-label="'Terugzetten: '.$title">Terugzetten</x-button>
@@ -31,7 +31,7 @@
                 </div>
             </td>
             <td class="panel-table__cell" data-label="In de prullenbak sinds">
-                <span>{{ $page->trashed_at->translatedFormat('j M Y, H:i') }}@if ($by !== null) <span class="pages__by">door {{ $by }}</span>@endif</span>
+                <span>{{ $page->trashed_at->translatedFormat('j M Y, H:i') }}@if ($by !== null) <span class="page-list__by">door {{ $by }}</span>@endif</span>
             </td>
         </tr>
     @endforeach

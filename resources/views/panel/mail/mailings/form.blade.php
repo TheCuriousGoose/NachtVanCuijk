@@ -14,7 +14,7 @@
             <x-form.select :options="$audiences" :selected="$mailing->audience->value" :placeholder="false" />
         </x-form.field>
         <x-form.field name="event_id" label="Editie" hint='Alleen nodig bij "Eén editie".'>
-            <x-form.select :options="$editions" :selected="$mailing->event_id" />
+            <x-form.select :options="$events" :selected="$mailing->event_id" />
         </x-form.field>
         <x-form.checkbox class="panel-form__full" name="exclude_current" label="Sla over wie al voor de huidige editie is ingeschreven" :checked="$mailing->exclude_current" />
 
@@ -25,7 +25,7 @@
             <label class="form-field__label" for="body">Tekst<span class="form-field__required">(verplicht)</span></label>
             <p class="form-field__hint" id="body-hint">
                 Markdown: <code>**vet**</code>, <code>[tekst](https://...)</code>, <code>- lijst</code>.
-                Deze woorden worden ingevuld: <code>{voornaam}</code>@foreach (array_keys(\App\Support\Content\EditionText::PLACEHOLDERS) as $word), <code>{{ $word }}</code>@endforeach.
+                Deze woorden worden ingevuld: <code>{voornaam}</code>@foreach (array_keys(\App\Support\Content\EventPlaceholders::PLACEHOLDERS) as $word), <code>{{ $word }}</code>@endforeach.
             </p>
             <textarea class="form-input form-input--area mailing-form__body" id="body" name="body" rows="12" maxlength="20000" required aria-describedby="body-hint{{ $bodyInvalid ? ' body-error' : '' }}" @if ($bodyInvalid) aria-invalid="true" @endif>{{ old('body', $mailing->body) }}</textarea>
             @error('body')

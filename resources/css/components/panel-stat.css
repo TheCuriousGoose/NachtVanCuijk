@@ -17,12 +17,10 @@
     font-weight: 600;
 }
 
-/* In the corner of the tile, so the label and the figure keep one left edge. */
 .panel-stat__icon {
     font-size: 1rem;
 }
 
-/* Proportional figures: tabular ones look loose at this size. */
 .panel-stat__value {
     margin: var(--space-1) 0;
     font-size: 1.75rem;
@@ -38,7 +36,6 @@
     font-size: var(--font-size-small);
 }
 
-/* The one number the page leads with. */
 .panel-stat--hero .panel-stat__value {
     font-size: 3rem;
 }

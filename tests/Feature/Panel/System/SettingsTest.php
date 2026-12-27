@@ -7,7 +7,6 @@ use App\Services\Settings\SiteSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Panel\PanelTestCase;
 
-/** Instellingen > Algemeen: what is shown, what is saved and what is refused. */
 class SettingsTest extends PanelTestCase
 {
     protected function setUp(): void
@@ -21,7 +20,7 @@ class SettingsTest extends PanelTestCase
         ]);
     }
 
-    /** @return array<string, string> the form as it is shown before anything changed, plus changes */
+    /** @return array<string, string> */
     private function form(array $changes = []): array
     {
         return $changes + app(SiteSettings::class)->defaults();
@@ -80,14 +79,12 @@ class SettingsTest extends PanelTestCase
         $this->save([])->assertRedirect(route('panel.settings.general'))->assertSessionHas('success', 'Instellingen opgeslagen.');
         $this->assertSame(0, Setting::count());
 
-        // The address of .env keeps counting until somebody types another one.
         config(['mail.contact.address' => 'nieuw-in-env@example.com']);
         $this->assertSame(['nieuw-in-env@example.com'], app(SiteSettings::class)->contactAddresses());
 
         $this->save(['organisation_name' => 'LAN Cuijk', 'facebook_url' => ''])->assertSessionHasNoErrors();
         $this->assertSame(['facebook_url' => '', 'organisation_name' => 'LAN Cuijk'], Setting::query()->orderBy('key')->pluck('value', 'key')->map(fn ($value) => (string) $value)->all());
 
-        // Back to the built-in value: the row goes.
         $this->save(['organisation_name' => 'Nacht van Cuijk', 'facebook_url' => 'https://www.facebook.com/NachtvanCuijk/']);
         $this->assertSame(0, Setting::count());
     }

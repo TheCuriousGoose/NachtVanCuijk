@@ -1,8 +1,8 @@
 <?php
 
-use App\Enums\BlockPage;
+use App\Enums\StandardPage;
 use App\Models\Event;
-use App\Services\Content\PageBlocks;
+use App\Services\Content\BlockService;
 use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
@@ -11,12 +11,12 @@ return new class extends Migration
     public function up(): void
     {
         $without = Event::query()
-            ->whereDoesntHave('blocks', fn ($blocks) => $blocks->where('page', BlockPage::Contact->value))
+            ->whereDoesntHave('blocks', fn ($blocks) => $blocks->where('page', StandardPage::Contact->value))
             ->orderBy('id')
             ->get();
 
         foreach ($without as $event) {
-            app(PageBlocks::class)->createDefaults($event, [BlockPage::Contact]);
+            app(BlockService::class)->createDefaults($event, [StandardPage::Contact]);
         }
     }
 

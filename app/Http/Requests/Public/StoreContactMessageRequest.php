@@ -2,11 +2,11 @@
 
 namespace App\Http\Requests\Public;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Rules\Recaptcha;
 use App\Rules\SafePersonName;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Events\CurrentEventService;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreContactMessageRequest extends FormRequest
@@ -14,7 +14,6 @@ class StoreContactMessageRequest extends FormRequest
     // The address ends up in mail headers.
     private const SINGLE_LINE = 'not_regex:/[\x00-\x1F\x7F]/';
 
-    // Honeypot: only programs fill this field in.
     public const TRAP = 'website';
 
     protected function getRedirectUrl(): string
@@ -24,10 +23,10 @@ class StoreContactMessageRequest extends FormRequest
 
     public function authorize(): bool
     {
-        $event = $this->container->make(CurrentEdition::class)->active();
+        $event = $this->container->make(CurrentEventService::class)->active();
 
         abort_unless($event === null || $event->blocks()
-            ->forPage(BlockPage::Contact)
+            ->forPage(StandardPage::Contact)
             ->visible()
             ->where('type', BlockType::ContactForm->value)
             ->exists(), 404);

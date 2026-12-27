@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Legacy\MigratesOldDatabase;
 use Tests\TestCase;
 
-/** The mail migrations are added to databases that already hold data. */
 class MailMigrationTest extends TestCase
 {
     use MigratesOldDatabase;
@@ -36,7 +35,6 @@ class MailMigrationTest extends TestCase
         $this->assertNull($signup->confirmation_sent_at);
         $this->assertNull($signup->confirmation_failed_at);
 
-        // And back again, which on SQL Server has to drop the default constraint first.
         $this->artisan('migrate:rollback', ['--step' => $added])->assertSuccessful()->run();
         $this->assertSame(1, DB::table('signups')->count());
         $this->assertFalse(Schema::hasColumn('signups', 'wants_updates'));

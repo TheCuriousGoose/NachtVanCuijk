@@ -7,12 +7,12 @@ use App\Http\Requests\Panel\Content\StorePageRequest;
 use App\Http\Requests\Panel\Content\UpdatePageRequest;
 use App\Models\Event;
 use App\Models\Page;
-use App\Services\Content\EventPage;
-use App\Services\Content\PageDrafts;
+use App\Services\Content\PageDraftService;
 use App\Services\Content\PageLinkFinder;
 use App\Services\Content\PageListQuery;
+use App\Services\Content\PageRenderer;
 use App\Services\Content\PageService;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Events\CurrentEventService;
 use App\Services\Settings\SiteMenu;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,12 +24,12 @@ class PageController extends Controller
 {
     public function __construct(private readonly PageService $pages) {}
 
-    public function current(CurrentEdition $events): RedirectResponse
+    public function current(CurrentEventService $currentEvent): RedirectResponse
     {
-        return to_route('panel.pages.index', $events->forPanel());
+        return to_route('panel.pages.index', $currentEvent->forPanel());
     }
 
-    public function index(Request $request, PageListQuery $list, CurrentEdition $events, Event $event): View
+    public function index(Request $request, PageListQuery $list, CurrentEventService $currentEvent, Event $event): View
     {
         // Both may come as a list in a made up address.
         $text = fn (string $name) => is_string($request->query($name)) ? $request->query($name) : '';
@@ -39,7 +39,7 @@ class PageController extends Controller
 
         return view('panel.content.pages.index', [
             'event' => $event,
-            'chosen' => $events->forPanel()?->is($event) ? null : $events->forPanel(),
+            'chosen' => $currentEvent->forPanel()?->is($event) ? null : $currentEvent->forPanel(),
             'filter' => $filter,
             'search' => $search,
             'searchable' => $all->count() > 10 || $search !== '',
@@ -57,7 +57,7 @@ class PageController extends Controller
         ]);
     }
 
-    public function store(StorePageRequest $request, PageDrafts $drafts, SiteMenu $menu, Event $event): RedirectResponse
+    public function store(StorePageRequest $request, PageDraftService $drafts, SiteMenu $menu, Event $event): RedirectResponse
     {
         $data = $request->validated();
         $page = $this->pages->create($data['title'], $data['slug'] ?? null, $request->user()->getKey());
@@ -101,7 +101,7 @@ class PageController extends Controller
         ]);
     }
 
-    public function update(UpdatePageRequest $request, PageLinkFinder $links, CurrentEdition $events, Event $event, string $page): RedirectResponse
+    public function update(UpdatePageRequest $request, PageLinkFinder $links, CurrentEventService $currentEvent, Event $event, string $page): RedirectResponse
     {
         $page = $this->pages->findOrFail($page);
         $data = $request->validated();
@@ -119,10 +119,10 @@ class PageController extends Controller
 
         return to_route('panel.pages.index', $event)
             ->with('success', "De instellingen van {$data['title']} zijn opgeslagen.")
-            ->with('warning', $hides ? $links->warningFor($page, $event, $events->active()) : null);
+            ->with('warning', $hides ? $links->warningFor($page, $event, $currentEvent->active()) : null);
     }
 
-    public function preview(Request $request, EventPage $view, PageDrafts $drafts, Event $event, string $page = 'home'): Response
+    public function preview(Request $request, PageRenderer $view, PageDraftService $drafts, Event $event, string $page = 'home'): Response
     {
         $page = $this->pages->findOrFail($page);
         $draft = $request->boolean('draft') && $drafts->hasDraft($event, $page)

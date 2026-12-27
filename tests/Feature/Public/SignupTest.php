@@ -31,7 +31,6 @@ class SignupTest extends PublicTestCase
         $this->assertFalse($signup->is_present);
         $this->assertFalse($signup->has_paid_snack_car);
 
-        // A reload keeps working.
         foreach ([1, 2] as $visit) {
             $this->get('/signup/confirmation')
                 ->assertOk()
@@ -129,7 +128,6 @@ class SignupTest extends PublicTestCase
         $response = $this->from('/signup')->post('/signup', $this->signupInput(overrides: [$field => $value]));
 
         $response->assertRedirect('/signup')->assertSessionHasErrors($field);
-        // A too long address can break more than one rule; the message only has to be Dutch.
         if (! ($field === 'email' && strlen($value) > 255)) {
             $this->assertSame($message, session('errors')->first($field));
         }
@@ -153,7 +151,7 @@ class SignupTest extends PublicTestCase
         $this->assertMatchesRegularExpression('/name="classroom_id" value="'.$classroom->id.'" data-place="[^"]*"\s+checked/', $html);
     }
 
-    public function test_email_can_sign_up_once_per_edition(): void
+    public function test_email_can_sign_up_once_per_event(): void
     {
         $event = $this->currentEvent();
         Signup::factory()->for($event)->create(['email' => 'Jan@Example.com']);
@@ -165,7 +163,7 @@ class SignupTest extends PublicTestCase
         Mail::assertNothingSent();
     }
 
-    public function test_email_of_an_older_edition_can_sign_up_again(): void
+    public function test_email_of_an_older_event_can_sign_up_again(): void
     {
         $event = $this->currentEvent();
         Signup::factory()->for($this->olderEvent())->create(['email' => 'jan@example.com']);
@@ -189,7 +187,7 @@ class SignupTest extends PublicTestCase
         Mail::assertNothingSent();
     }
 
-    public function test_capacity_is_counted_per_edition(): void
+    public function test_capacity_is_counted_per_event(): void
     {
         $event = $this->currentEvent();
         $classroom = Classroom::factory()->create(['capacity' => 1]);
@@ -264,7 +262,6 @@ class SignupTest extends PublicTestCase
         Mail::assertSent(SignupConfirmation::class, function (SignupConfirmation $mail): bool {
             $mail->assertSeeInHtml('&lt;b&gt;Jan&lt;/b&gt; van &#039;t Hof', false);
             $mail->assertDontSeeInHtml('<b>Jan</b>', false);
-            // Plain text is not HTML, so no entities there.
             $mail->assertSeeInText('<b>Jan</b> van \'t Hof');
 
             return true;

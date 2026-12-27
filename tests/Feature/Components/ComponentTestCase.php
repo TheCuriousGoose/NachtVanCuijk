@@ -24,7 +24,6 @@ abstract class ComponentTestCase extends TestCase
         $this->withoutVite();
         $this->withViewErrors([]);
 
-        // Stand-ins for pages that do not exist (yet); real routes win.
         foreach (self::ROUTES as $name) {
             if (! Route::has($name)) {
                 Route::get('/_dummy/'.str_replace('.', '/', $name), fn () => '')->name($name);

@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureCanonicalHost;
-use App\Http\Middleware\RequireEdition;
+use App\Http\Middleware\EnsureEventExists;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustHosts(at: fn () => EnsureCanonicalHost::trustedHosts(), subdomains: false);
         $middleware->append(EnsureCanonicalHost::class);
 
-        $middleware->alias(['panel.edition' => RequireEdition::class]);
+        $middleware->alias(['panel.event' => EnsureEventExists::class]);
         $middleware->redirectGuestsTo(fn () => route('panel.login'));
         $middleware->redirectUsersTo(fn () => route('panel.home'));
     })

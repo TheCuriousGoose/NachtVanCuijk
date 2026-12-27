@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests\Panel\Concerns;
 
-use App\Services\Images\ImageUploads;
+use App\Services\Images\ImageUploadService;
 
-/** The rules for an uploaded image: JPG, PNG or WebP, judged by content and by extension. Never SVG. */
 trait ValidatesImage
 {
     /** @return array<int, string> */
@@ -17,7 +16,7 @@ trait ValidatesImage
             'image',
             'mimes:jpg,jpeg,png,webp',
             'extensions:jpg,jpeg,png,webp',
-            'max:'.ImageUploads::MAX_KILOBYTES,
+            'max:'.ImageUploadService::MAX_KILOBYTES,
         ];
     }
 

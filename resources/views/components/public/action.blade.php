@@ -1,11 +1,8 @@
-{{-- A button or link written in the panel. Signing up and other sites get a button, other pages a text link.
-     Renders nothing without a label and a safe address. --}}
 @props(['label', 'url', 'event' => null, 'button' => null])
 @php
-    $text = \App\Support\Content\EditionText::plain($label, $event);
+    $text = \App\Support\Content\EventPlaceholders::plain($label, $event);
     $written = trim((string) $url);
-    // A placeholder such as {discord} is filled in; an empty setting leaves nothing to show.
-    $url = (string) \App\Support\Content\EditionText::link($written);
+    $url = (string) \App\Support\Content\EventPlaceholders::link($written);
     $discord = $written === '{discord}' || preg_match('~^https://(www\.)?discord\.(gg|com)/~i', $url) === 1;
     $safe = preg_match('~^(/(?![/\\\\])|https?://|mailto:)~i', $url) === 1;
     $external = preg_match('~^https?://~i', $url) === 1;

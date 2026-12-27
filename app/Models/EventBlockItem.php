@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** A fact, step, photo or column within a block. */
 #[Fillable([
     'event_block_id', 'position', 'title', 'body', 'icon', 'image_path', 'image_alt', 'image_focus', 'link_label', 'link_url',
 ])]

@@ -37,8 +37,7 @@ class PageTest extends PublicTestCase
             ->assertSee('Mede mogelijk gemaakt door')
             ->assertSee('Ubisoft')
             ->assertSee('https://ubisoft.example')
-            // Nothing to show yet: no games, lap times or classrooms.
-            ->assertDontSee('public-games', false)
+            ->assertDontSee('public-competitions', false)
             ->assertDontSee('Er is nog plek');
     }
 
@@ -56,7 +55,7 @@ class PageTest extends PublicTestCase
         $this->get('/')->assertDontSee('public-hero__note', false);
     }
 
-    public function test_home_shows_the_games_of_the_current_edition_and_nothing_of_hot_laps(): void
+    public function test_home_shows_the_games_of_the_current_event_and_nothing_of_hot_laps(): void
     {
         $event = $this->currentEvent();
         $this->gameFor($event, 'Valorant');
@@ -98,7 +97,7 @@ class PageTest extends PublicTestCase
         $this->get('/')->assertDontSee('Er is nog plek')->assertDontSee('2.05B');
     }
 
-    public function test_home_without_an_edition_shows_no_blocks_that_need_one(): void
+    public function test_home_without_an_event_shows_no_blocks_that_need_one(): void
     {
         $this->olderEvent();
         Classroom::factory()->create(['number' => '1.19C']);
@@ -108,9 +107,9 @@ class PageTest extends PublicTestCase
             ->assertSee('Datum volgt')
             ->assertSee('Vul je gegevens in en geef door of je mee-eet bij de frietkar (prijs volgt).')
             ->assertDontSee('public-hero__note', false)
-            ->assertDontSee('public-games', false)
-            ->assertDontSee('public-rooms', false)
-            ->assertDontSee('public-cta', false)
+            ->assertDontSee('public-competitions', false)
+            ->assertDontSee('public-places', false)
+            ->assertDontSee('public-call-to-action', false)
             ->assertDontSee('1.19C');
     }
 
@@ -124,13 +123,13 @@ class PageTest extends PublicTestCase
             ->assertSee('Vul je gegevens in en geef door of je mee-eet bij de frietkar (gratis).')
             ->getContent();
 
-        $this->assertSame(1, substr_count($html, 'class="public-rooms__number"'));
+        $this->assertSame(1, substr_count($html, 'class="public-places__number"'));
 
         Classroom::factory()->count(14)->sequence(fn ($sequence) => ['number' => 'A'.$sequence->index, 'capacity' => 4])->create();
 
         $html = $this->get('/')->assertSee('Nog 60 van de 60 plekken vrij, verdeeld over 15 lokalen.')->getContent();
 
-        $this->assertSame(15, substr_count($html, 'class="public-rooms__number"'));
+        $this->assertSame(15, substr_count($html, 'class="public-places__number"'));
     }
 
     public function test_home_counter_changes_at_fifty_signups(): void
@@ -145,7 +144,7 @@ class PageTest extends PublicTestCase
         $this->get('/')->assertSee('De aanmeldingen gaan al hard!');
     }
 
-    public function test_home_counter_ignores_older_editions(): void
+    public function test_home_counter_ignores_older_events(): void
     {
         $this->currentEvent();
         Signup::factory()->count(50)->visitor()->for($this->olderEvent())->create();
@@ -190,7 +189,7 @@ class PageTest extends PublicTestCase
             ->assertSee('Er zijn geen lokalen met vrije plekken.');
     }
 
-    public function test_signup_page_lists_free_places_of_the_current_edition(): void
+    public function test_signup_page_lists_free_places_of_the_current_event(): void
     {
         $event = $this->currentEvent();
         $free = Classroom::factory()->create(['number' => '1.19C', 'capacity' => 2]);
@@ -201,7 +200,6 @@ class PageTest extends PublicTestCase
 
         $html = $this->get('/signup')
             ->assertOk()
-            // Signups of another edition do not take places.
             ->assertSeeInOrder(['1.19C', '1 vrij', '2.05B', 'vol'])
             ->getContent();
 
@@ -209,7 +207,7 @@ class PageTest extends PublicTestCase
         $this->assertMatchesRegularExpression('/value="'.$full->id.'" data-place="2\.05B"\s+disabled/', $html);
     }
 
-    public function test_signup_page_offers_news_about_later_editions_unticked(): void
+    public function test_signup_page_offers_news_about_later_events_unticked(): void
     {
         $this->currentEvent();
 
@@ -245,7 +243,7 @@ class PageTest extends PublicTestCase
             ->assertDontSee('Oude Game');
     }
 
-    public function test_competitions_lists_only_games_of_the_current_edition(): void
+    public function test_competitions_lists_only_games_of_the_current_event(): void
     {
         $event = $this->currentEvent();
         $game = $this->gameFor($event, 'Valorant');
@@ -279,7 +277,6 @@ class PageTest extends PublicTestCase
     {
         $event = $this->currentEvent();
         $count = function (string $url): int {
-            // As a request of its own: what is read once per request is read again.
             $this->app->forgetScopedInstances();
             DB::flushQueryLog();
             DB::enableQueryLog();

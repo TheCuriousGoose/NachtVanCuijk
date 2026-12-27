@@ -1,4 +1,3 @@
-/* One hue: the track is a light step of the fill, so the state reads over the whole bar. */
 .panel-meter {
     --meter-fill: var(--color-accent);
     display: block;

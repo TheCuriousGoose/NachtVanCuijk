@@ -5,7 +5,7 @@ namespace Tests\Feature\Mail;
 use App\Enums\MailingAudience;
 use App\Models\Mailing;
 use App\Models\MailOptOut;
-use App\Services\Mail\Audience;
+use App\Services\Mail\MailingAudienceQuery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,7 +18,7 @@ class AudienceTest extends TestCase
     {
         parent::setUp();
 
-        $this->createEditions();
+        $this->createEvents();
     }
 
     public function test_addresses_are_unique_whatever_their_case_and_take_the_latest_first_name(): void
@@ -31,12 +31,12 @@ class AudienceTest extends TestCase
 
         $this->assertSame(
             [['email' => 'jan@example.com', 'first_name' => 'Jan'], ['email' => 'kim@example.com', 'first_name' => 'Kim']],
-            app(Audience::class)->recipients($mailing)->all(),
+            app(MailingAudienceQuery::class)->recipients($mailing)->all(),
         );
-        $this->assertSame(2, app(Audience::class)->count($mailing));
+        $this->assertSame(2, app(MailingAudienceQuery::class)->count($mailing));
     }
 
-    public function test_previous_leaves_out_who_already_signed_up_for_the_current_edition(): void
+    public function test_previous_leaves_out_who_already_signed_up_for_the_current_event(): void
     {
         $this->signup($this->previous, 'returning@example.com');
         $this->signup($this->previous, 'gone@example.com');
@@ -50,7 +50,7 @@ class AudienceTest extends TestCase
         );
     }
 
-    public function test_previous_without_a_current_edition_is_everyone(): void
+    public function test_previous_without_a_current_event_is_everyone(): void
     {
         $this->signup($this->previous, 'jan@example.com');
         $this->signup($this->current, 'kim@example.com');
@@ -74,21 +74,20 @@ class AudienceTest extends TestCase
         $this->assertSame(['current@example.com', 'yes@example.com'], $this->emails($mailing));
     }
 
-    public function test_one_edition_can_be_chosen_including_the_current_one(): void
+    public function test_one_event_can_be_chosen_including_the_current_one(): void
     {
         $this->signup($this->previous, 'old@example.com');
         $this->signup($this->current, 'new@example.com');
 
-        $this->assertSame(['old@example.com'], $this->emails(Mailing::factory()->forEdition($this->previous)->make()));
-        // exclude_current must not empty the audience of the current edition itself.
-        $this->assertSame(['new@example.com'], $this->emails(Mailing::factory()->forEdition($this->current)->make()));
+        $this->assertSame(['old@example.com'], $this->emails(Mailing::factory()->forEvent($this->previous)->make()));
+        $this->assertSame(['new@example.com'], $this->emails(Mailing::factory()->forEvent($this->current)->make()));
     }
 
-    public function test_an_edition_mailing_without_edition_reaches_nobody(): void
+    public function test_an_event_mailing_without_event_reaches_nobody(): void
     {
         $this->signup($this->previous, 'old@example.com');
 
-        $mailing = Mailing::factory()->make(['audience' => MailingAudience::Edition, 'event_id' => null]);
+        $mailing = Mailing::factory()->make(['audience' => MailingAudience::Event, 'event_id' => null]);
 
         $this->assertSame([], $this->emails($mailing));
     }
@@ -101,20 +100,19 @@ class AudienceTest extends TestCase
         $this->signup($this->previous, 'two@@example.com');
         $this->signup($this->previous, '');
         MailOptOut::add(' OUT@example.com ');
-        // Even consent ticked again later does not undo an opt-out.
         $this->signup($this->previous, 'out@example.com', ['wants_updates' => true]);
 
         foreach ([MailingAudience::Previous, MailingAudience::Consented] as $audience) {
             $mailing = Mailing::factory()->make(['audience' => $audience]);
 
             $this->assertSame(['jan@example.com'], $this->emails($mailing));
-            $this->assertSame(1, app(Audience::class)->count($mailing));
+            $this->assertSame(1, app(MailingAudienceQuery::class)->count($mailing));
         }
     }
 
     /** @return list<string> */
     private function emails(Mailing $mailing): array
     {
-        return app(Audience::class)->recipients($mailing)->pluck('email')->sort()->values()->all();
+        return app(MailingAudienceQuery::class)->recipients($mailing)->pluck('email')->sort()->values()->all();
     }
 }

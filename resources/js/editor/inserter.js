@@ -1,4 +1,3 @@
-/* "Blok toevoegen": the types that fit on this page, with a search field. */
 import { canAdd } from './model.js';
 import { h, typeIcon } from './ui.js';
 
@@ -55,7 +54,6 @@ export function createInserter(app, dialog) {
     });
 
     return {
-        /** at: the place in the page; without it the block goes under the selected one. */
         open(at = null) {
             opener = document.activeElement;
             chosen = false;

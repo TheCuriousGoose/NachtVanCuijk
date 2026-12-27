@@ -22,7 +22,7 @@ class MailContentTest extends TestCase
     {
         parent::setUp();
 
-        $this->createEditions();
+        $this->createEvents();
     }
 
     public function test_placeholders_are_filled_in_subject_and_body(): void
@@ -34,7 +34,7 @@ class MailContentTest extends TestCase
         $mail->assertSeeInText('Op **5 maart 2027** om 17:00, Jan!');
     }
 
-    public function test_placeholders_have_a_fallback_without_an_edition_or_name(): void
+    public function test_placeholders_have_a_fallback_without_an_event_or_name(): void
     {
         $this->current->update(['is_active' => false]);
 
@@ -149,7 +149,7 @@ class MailContentTest extends TestCase
         (new SignupConfirmation($visitor))->assertSeeInHtml('>Plek</span><br><strong>Bezoeker</strong>', false);
     }
 
-    public function test_the_confirmation_takes_the_end_time_and_address_from_the_edition(): void
+    public function test_the_confirmation_takes_the_end_time_and_address_from_the_event(): void
     {
         $this->current->update([
             'ends_at' => $this->current->starts_at->copy()->addDay()->setTime(8, 30),

@@ -1,10 +1,10 @@
 @props(['block', 'event', 'data' => [], 'page' => 'signup', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkupRenderer::from($data, $event);
     $preview = $data['preview'] ?? false;
     $inert = $editor->on || $preview;
     $classrooms = $data['classrooms'] ?? collect();
-    $title = \App\Support\Content\EditionText::plain($block->title, $event);
+    $title = \App\Support\Content\EventPlaceholders::plain($block->title, $event);
     $discord = $site->link('discord');
 @endphp
 <section{{ $editor->block($block) }} class="public-section public-section--page">
@@ -13,7 +13,7 @@
             <{{ $heading }} class="public-section__title"{{ $editor->field('title') }}>{{ $editor->text($block->title) }}</{{ $heading }}>
         @endif
         <p class="signup__when">{{ $event ? $event->formatted_date.' · aanvang vanaf '.$event->formatted_time : 'Datum volgt' }}</p>
-        <x-editor.rich :editor="$editor" name="body" :text="$block->body" :event="$event" class="signup__intro" />
+        <x-editor.rich-text :editor="$editor" name="body" :text="$block->body" :event="$event" class="signup__intro" />
 
         @unless ($inert)
             <x-alert type="error" :message="session('error')" class="form-alert" tabindex="-1" autofocus />
@@ -90,7 +90,7 @@
                     <p class="signup__hint" id="classroom_id-hint">{{ $allFull ? 'Er zijn geen lokalen met vrije plekken.' : 'Kies een lokaal' }}</p>
                     <div class="signup__places">
                         @foreach ($classrooms as $classroom)
-                            <x-public.place :id="$classroom->id" :number="$classroom->number" :capacity="$classroom->capacity" :taken="$classroom->signups_count"
+                            <x-public.classroom-choice :id="$classroom->id" :number="$classroom->number" :capacity="$classroom->capacity" :taken="$classroom->signups_count"
                                 :checked="$chosen === (string) $classroom->id" :invalid="(bool) $placeError" />
                         @endforeach
                     </div>
@@ -108,14 +108,14 @@
                     @if ($preview)
                         <p class="signup__terms">In het voorbeeld kun je niets versturen.</p>
                     @endif
-                    <x-button variant="large block" :disabled="$preview"><x-editor.label :editor="$editor" :block="$block" :event="$event" /></x-button>
+                    <x-button variant="large block" :disabled="$preview"><x-editor.button-label :editor="$editor" :block="$block" :event="$event" /></x-button>
                 </div>
             </form>
         @endif
 
         @if ($editor->on && ! $event?->signups_open)
             {{ $editor->note(true, 'De knop van het formulier, dat nu niet te zien is:') }}
-            <x-button type="button" variant="large block"><x-editor.label :editor="$editor" :block="$block" :event="$event" /></x-button>
+            <x-button type="button" variant="large block"><x-editor.button-label :editor="$editor" :block="$block" :event="$event" /></x-button>
         @endif
 
         @if ($discord !== null)

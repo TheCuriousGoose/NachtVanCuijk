@@ -9,7 +9,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/css/panel.css',
                 'resources/js/panel.js',
-                'resources/js/page-address.js',
+                'resources/js/page-slug.js',
                 // The visual page editor: its own screen, and the extra styles inside the page being edited.
                 'resources/css/editor.css',
                 'resources/css/editor-canvas.css',

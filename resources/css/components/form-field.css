@@ -9,8 +9,7 @@
     display: none;
 }
 
-/* The classroom is only asked from participants. This hides it before classroom.js runs, so there is no
-   flash; without scripts it stays visible and the server ignores it for visitors. */
+/* Hides the classroom before signup-classroom-field.js runs; without scripts it stays visible. */
 @media (scripting: enabled) {
     form:has([data-visitor-select] option[value='0']:not(:checked)) [data-classroom-field] {
         display: none;
@@ -42,7 +41,6 @@
     font-weight: 600;
 }
 
-/* Filter bars */
 .form-field__label--small {
     color: var(--color-text-muted);
 }

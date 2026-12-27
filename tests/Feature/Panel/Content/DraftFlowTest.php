@@ -3,17 +3,16 @@
 namespace Tests\Feature\Panel\Content;
 
 use App\Enums\BlockIcon;
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\EventBlockItem;
 use App\Models\User;
-use App\Services\Content\PageBlocks;
-use App\Support\Content\DefaultBlocks;
+use App\Services\Content\BlockService;
+use App\Support\Content\DefaultBlockBuilder;
 use Illuminate\Support\Facades\DB;
 
-/** Opening, autosaving, publishing and discarding a draft. */
 class DraftFlowTest extends EditorTestCase
 {
     public function test_opening_gives_the_published_blocks_and_what_the_screen_needs(): void
@@ -31,7 +30,7 @@ class DraftFlowTest extends EditorTestCase
         $this->assertSame(false, $config['blocks'][1]['visible']);
         $this->assertSame(false, $config['blocks'][1]['fixed']);
         $this->assertSame('i'.$facts->items[0]->id, $config['blocks'][1]['items'][0]['key']);
-        $this->assertSame(array_column(array_map(fn (BlockPage $page) => [$page->value], BlockPage::cases()), 0), array_keys($config['urls']['pages']));
+        $this->assertSame(array_column(array_map(fn (StandardPage $page) => [$page->value], StandardPage::cases()), 0), array_keys($config['urls']['pages']));
         $this->assertContains(['token' => '{datum}', 'value' => '5 maart 2027', 'label' => 'de datum'], $config['placeholders']);
         $this->assertCount(count(BlockType::cases()), $config['types']);
         $this->assertCount(count(BlockIcon::cases()), $config['icons']);
@@ -74,7 +73,6 @@ class DraftFlowTest extends EditorTestCase
 
         $response = $this->change(function (array $blocks): array {
             [$first, $facts] = $blocks;
-            // Swap the blocks and the items, drop one item and the last block, add new ones.
             $facts['items'] = [$facts['items'][1], $this->newItem(['title' => 'C', 'body' => 'c'])];
             $facts['visible'] = false;
 
@@ -95,7 +93,6 @@ class DraftFlowTest extends EditorTestCase
         $this->assertSame([$b, 'B', 'C'], [$blocks[0]->items[0]->id, ...$blocks[0]->items->pluck('title')->all()]);
         $this->assertNull(EventBlock::find($gone->id));
         $this->assertNull(EventBlockItem::find($a));
-        // Untouched text is exactly what it was.
         $this->assertSame("Regel\r\n\r\nNog een", $blocks[1]->body);
 
         $this->assertFalse($this->draft()->hasDraft());
@@ -105,23 +102,23 @@ class DraftFlowTest extends EditorTestCase
 
     public function test_publishing_unchanged_blocks_writes_nothing(): void
     {
-        foreach (BlockPage::cases() as $page) {
-            app(PageBlocks::class)->createDefaults($this->event, [$page]);
+        foreach (StandardPage::cases() as $page) {
+            app(BlockService::class)->createDefaults($this->event, [$page]);
         }
         $before = $this->snapshot();
         $this->travel(1)->minutes();
 
-        foreach (BlockPage::cases() as $page) {
+        foreach (StandardPage::cases() as $page) {
             $this->change(fn (array $blocks) => $blocks, $page)->assertOk();
         }
 
         $this->assertEquals($before, $this->snapshot());
-        $this->assertNotEmpty(DefaultBlocks::for(BlockPage::Home));
+        $this->assertNotEmpty(DefaultBlockBuilder::for(StandardPage::Home));
     }
 
     public function test_opening_an_empty_form_page_gives_it_the_standard_blocks_and_a_long_text_survives(): void
     {
-        foreach ([BlockPage::Signup, BlockPage::Terms] as $page) {
+        foreach ([StandardPage::Signup, StandardPage::Terms] as $page) {
             $config = $this->open($page);
             $this->assertCount(1, $config['blocks']);
             $body = $config['blocks'][0]['body'];
@@ -149,7 +146,7 @@ class DraftFlowTest extends EditorTestCase
             ->assertJsonPath('message', 'Er was niets te wijzigen.');
     }
 
-    public function test_publishing_an_edition_that_is_not_active_says_so(): void
+    public function test_publishing_an_event_that_is_not_active_says_so(): void
     {
         $this->event->update(['is_active' => false]);
         $this->block();
@@ -171,7 +168,6 @@ class DraftFlowTest extends EditorTestCase
             ->assertJsonPath('blocks.0.title', 'Gepubliceerd');
 
         $this->assertFalse($this->draft()->hasDraft());
-        // An editor that still has the old draft cannot bring it back.
         $this->save($revision, $blocks)->assertStatus(409)->assertJsonPath('reason', 'draft');
     }
 
@@ -204,7 +200,6 @@ class DraftFlowTest extends EditorTestCase
         $revision = $this->save($config['revision'], $blocks)->json('revision');
 
         $this->save($config['revision'], $blocks)->assertOk()->assertJsonPath('revision', $revision);
-        // Other words with the old revision are a conflict.
         $blocks[0]['title'] = 'Anders';
         $this->save($config['revision'], $blocks)->assertStatus(409);
     }
@@ -213,7 +208,6 @@ class DraftFlowTest extends EditorTestCase
     {
         $block = $this->block(BlockType::TextImage, ['title' => 'Start']);
         $config = $this->open();
-        // Changed outside the editor before it saved anything.
         $block->update(['title' => 'Buiten de editor']);
 
         $this->save($config['revision'], $config['blocks'])->assertStatus(409)->assertJsonPath('reason', 'live');
@@ -227,24 +221,22 @@ class DraftFlowTest extends EditorTestCase
         $this->publish($revision)->assertStatus(409)->assertJsonPath('reason', 'live');
         $this->assertSame(2, EventBlock::count());
         $this->assertTrue($this->open()['liveChanged']);
-        // Discarding is the way out.
         $this->discard($revision)->assertOk()->assertJsonCount(2, 'blocks');
     }
 
-    public function test_drafts_are_per_page_and_edition(): void
+    public function test_drafts_are_per_page_and_event(): void
     {
         $this->block(BlockType::TextImage, ['title' => 'Home']);
-        $this->block(BlockType::TextImage, ['title' => 'Over'], page: BlockPage::About);
+        $this->block(BlockType::TextImage, ['title' => 'Over'], page: StandardPage::About);
         $home = $this->open();
-        $about = $this->open(BlockPage::About);
+        $about = $this->open(StandardPage::About);
         $this->save($home['revision'], $home['blocks'])->assertOk();
 
-        $this->save($about['revision'], $about['blocks'], BlockPage::About)->assertOk();
+        $this->save($about['revision'], $about['blocks'], StandardPage::About)->assertOk();
         $this->assertSame(2, DB::table('event_page_drafts')->count());
 
         $next = Event::factory()->create();
-        app(PageBlocks::class)->copy($this->event, $next);
-        // A new edition gets what is published, not the drafts.
+        app(BlockService::class)->copy($this->event, $next);
         $this->assertSame(0, DB::table('event_page_drafts')->where('event_id', $next->id)->count());
     }
 
@@ -262,7 +254,7 @@ class DraftFlowTest extends EditorTestCase
         $this->assertSame(0, DB::table('event_page_drafts')->count());
     }
 
-    public function test_unknown_editions_and_pages_are_not_found(): void
+    public function test_unknown_events_and_pages_are_not_found(): void
     {
         $this->get('/panel/events/999/pages/home/editor')->assertNotFound();
         $this->get("/panel/events/{$this->event->id}/pages/nergens/editor")->assertNotFound();
@@ -283,7 +275,7 @@ class DraftFlowTest extends EditorTestCase
         $this->get(route('panel.pages.index', $this->event))->assertSee($marked);
     }
 
-    /** @return array<string, mixed> everything that is published */
+    /** @return array<string, mixed> */
     private function snapshot(): array
     {
         return [

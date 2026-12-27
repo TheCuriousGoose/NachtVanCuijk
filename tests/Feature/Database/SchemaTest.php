@@ -114,7 +114,7 @@ class SchemaTest extends TestCase
         $this->assertSame(0, DB::table('competition_game_signup')->count());
     }
 
-    public function test_an_edition_offers_a_game_only_once(): void
+    public function test_an_event_offers_a_game_only_once(): void
     {
         $event = Event::factory()->create();
         $game = CompetitionGame::factory()->create();
@@ -125,7 +125,7 @@ class SchemaTest extends TestCase
         $event->competitionGames()->attach($game);
     }
 
-    public function test_offered_games_are_unlinked_when_the_edition_or_the_game_is_deleted(): void
+    public function test_offered_games_are_unlinked_when_the_event_or_the_game_is_deleted(): void
     {
         [$first, $second] = Event::factory()->count(2)->create()->all();
         [$csgo, $valorant] = CompetitionGame::factory()->count(2)->create()->all();

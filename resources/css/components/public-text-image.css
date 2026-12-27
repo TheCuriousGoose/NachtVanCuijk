@@ -1,0 +1,87 @@
+.public-text-image {
+    position: relative;
+}
+
+.public-text-image__image {
+    display: block;
+    width: 100%;
+    height: 20rem;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    -webkit-mask: linear-gradient(transparent, #000 22%, #000 74%, transparent);
+    mask: linear-gradient(transparent, #000 22%, #000 74%, transparent);
+}
+
+.public-text-image__inner {
+    position: relative;
+    max-width: calc(var(--container) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: var(--space-4) var(--gutter) var(--space-7);
+}
+
+.public-text-image__text {
+    min-width: 0;
+}
+
+.public-text-image__link {
+    margin-top: var(--space-4);
+}
+
+.public-text-image--plain .public-text-image__inner {
+    padding-top: var(--space-section);
+    padding-bottom: var(--space-section);
+}
+
+.public-text-image--plain .public-text-image__text {
+    max-width: 44rem;
+}
+
+@media (min-width: 52em) {
+    .public-text-image__image {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 58%;
+        height: 100%;
+        -webkit-mask: linear-gradient(90deg, transparent, #000 38%), linear-gradient(transparent, #000 22%, #000 74%, transparent);
+        mask: linear-gradient(90deg, transparent, #000 38%), linear-gradient(transparent, #000 22%, #000 74%, transparent);
+        -webkit-mask-composite: source-in;
+        mask-composite: intersect;
+    }
+
+    .public-text-image__inner {
+        display: flex;
+        align-items: center;
+        padding-top: var(--space-section);
+        padding-bottom: var(--space-section);
+    }
+
+    .public-text-image:not(.public-text-image--plain) .public-text-image__inner {
+        min-height: clamp(30rem, 58vw, 50rem);
+    }
+
+    .public-text-image:not(.public-text-image--plain) .public-text-image__text {
+        width: 42%;
+    }
+
+    .public-text-image--reverse .public-text-image__image {
+        right: auto;
+        left: 0;
+        -webkit-mask: linear-gradient(270deg, transparent, #000 38%), linear-gradient(transparent, #000 22%, #000 74%, transparent);
+        mask: linear-gradient(270deg, transparent, #000 38%), linear-gradient(transparent, #000 22%, #000 74%, transparent);
+        -webkit-mask-composite: source-in;
+        mask-composite: intersect;
+    }
+
+    .public-text-image--reverse:not(.public-text-image--plain) .public-text-image__text {
+        margin-left: auto;
+    }
+}
+
+.public-text-image__logo {
+    display: block;
+    width: 100%;
+    max-width: 20rem;
+    height: auto;
+    margin-bottom: var(--space-6);
+}

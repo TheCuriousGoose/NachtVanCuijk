@@ -3,7 +3,7 @@
 namespace Tests\Feature\Content;
 
 use App\Enums\ImageFocus;
-use App\Services\Images\ImageUploads;
+use App\Services\Images\ImageUploadService;
 use App\Support\Images\PageImage;
 use GdImage;
 use Illuminate\Http\UploadedFile;
@@ -14,27 +14,27 @@ class ImageUploadsTest extends ContentTestCase
 {
     public function test_a_large_photo_is_stored_with_narrower_copies(): void
     {
-        $path = app(ImageUploads::class)->store(UploadedFile::fake()->image('groot.jpg', 3000, 2000), 'blocks');
+        $path = app(ImageUploadService::class)->store(UploadedFile::fake()->image('groot.jpg', 3000, 2000), 'blocks');
 
         $this->assertMatchesRegularExpression('#^storage/blocks/[A-Za-z0-9]{32}-2200x1467\.webp$#', $path);
         $sizes = [];
 
-        foreach (ImageUploads::widths($path, 2200) as $width => $file) {
-            $sizes[$width] = array_slice(getimagesize(ImageUploads::absolutePath($file)), 0, 2);
+        foreach (ImageUploadService::widths($path, 2200) as $width => $file) {
+            $sizes[$width] = array_slice(getimagesize(ImageUploadService::absolutePath($file)), 0, 2);
         }
 
         $this->assertSame([480 => [480, 320], 900 => [900, 600], 1600 => [1600, 1067], 2200 => [2200, 1467]], $sizes);
 
-        app(ImageUploads::class)->delete($path, 'blocks');
+        app(ImageUploadService::class)->delete($path, 'blocks');
         $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
     public function test_a_small_photo_is_never_enlarged(): void
     {
-        $path = app(ImageUploads::class)->store(UploadedFile::fake()->image('klein.png', 640, 360), 'blocks');
+        $path = app(ImageUploadService::class)->store(UploadedFile::fake()->image('klein.png', 640, 360), 'blocks');
 
         $this->assertStringContainsString('-640x360.', $path);
-        $this->assertSame([480, 640], array_keys(ImageUploads::widths($path, 640)));
+        $this->assertSame([480, 640], array_keys(ImageUploadService::widths($path, 640)));
         $this->assertCount(2, Storage::disk('public')->allFiles());
     }
 
@@ -49,7 +49,7 @@ class ImageUploadsTest extends ContentTestCase
             }
         };
 
-        $this->assertStringContainsString('-640x360.', app(ImageUploads::class)->store($upload, 'blocks'));
+        $this->assertStringContainsString('-640x360.', app(ImageUploadService::class)->store($upload, 'blocks'));
     }
 
     /** @return array<string, array{int}> */
@@ -61,7 +61,6 @@ class ImageUploadsTest extends ContentTestCase
     #[DataProvider('orientations')]
     public function test_a_phone_photo_is_turned_upright_and_loses_its_metadata(int $orientation): void
     {
-        // What the upright picture looks like: a colour in each corner.
         $corners = ['tl' => [220, 0, 0], 'tr' => [0, 160, 0], 'bl' => [0, 0, 220], 'br' => [230, 230, 0]];
         [$width, $height] = [80, 40];
         $turned = $orientation >= 5;
@@ -69,7 +68,6 @@ class ImageUploadsTest extends ContentTestCase
 
         for ($y = 0; $y < imagesy($stored); $y++) {
             for ($x = 0; $x < imagesx($stored); $x++) {
-                // Where this pixel of the camera file belongs in the upright picture (EXIF definition).
                 [$u, $v] = match ($orientation) {
                     1 => [$x, $y],
                     2 => [$width - 1 - $x, $y],
@@ -85,9 +83,9 @@ class ImageUploadsTest extends ContentTestCase
             }
         }
 
-        $path = app(ImageUploads::class)->store($this->upload($this->jpegWithExif($stored, $orientation)), 'blocks');
+        $path = app(ImageUploadService::class)->store($this->upload($this->jpegWithExif($stored, $orientation)), 'blocks');
 
-        $file = ImageUploads::absolutePath($path);
+        $file = ImageUploadService::absolutePath($path);
         $result = imagecreatefromwebp($file);
         $this->assertSame([$width, $height], [imagesx($result), imagesy($result)]);
 
@@ -110,16 +108,16 @@ class ImageUploadsTest extends ContentTestCase
         ob_start();
         imagepng($image);
 
-        $path = app(ImageUploads::class)->store($this->upload((string) ob_get_clean(), 'logo.png'), 'sponsors');
+        $path = app(ImageUploadService::class)->store($this->upload((string) ob_get_clean(), 'logo.png'), 'sponsors');
 
-        $result = imagecreatefromwebp(ImageUploads::absolutePath($path));
+        $result = imagecreatefromwebp(ImageUploadService::absolutePath($path));
         $this->assertSame(127, imagecolorsforindex($result, imagecolorat($result, 10, 10))['alpha']);
     }
 
     public function test_only_uploads_of_the_folder_are_deleted(): void
     {
         Storage::disk('public')->put('games/logo.png', 'x');
-        $uploads = app(ImageUploads::class);
+        $uploads = app(ImageUploadService::class);
 
         $uploads->delete('storage/games/logo.png', 'blocks');
         $uploads->delete('images/home/hero-900.jpg', 'blocks');
@@ -132,7 +130,7 @@ class ImageUploadsTest extends ContentTestCase
 
     public function test_the_page_image_of_an_upload(): void
     {
-        $path = app(ImageUploads::class)->store(UploadedFile::fake()->image('a.jpg', 2000, 1000), 'blocks');
+        $path = app(ImageUploadService::class)->store(UploadedFile::fake()->image('a.jpg', 2000, 1000), 'blocks');
 
         $image = PageImage::for($path, 'Een foto', ImageFocus::TopLeft);
 
@@ -165,7 +163,6 @@ class ImageUploadsTest extends ContentTestCase
         imagejpeg($image, null, 95);
         $jpeg = (string) ob_get_clean();
 
-        // A TIFF block with one entry, the orientation, and a comment that stands for location data.
         $tiff = 'II'.pack('vV', 42, 8).pack('v', 1).pack('vvVvv', 0x0112, 3, 1, $orientation, 0).pack('V', 0);
         $exif = "Exif\0\0".$tiff;
         $comment = 'GPS-GEHEIM';

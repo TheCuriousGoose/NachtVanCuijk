@@ -1,7 +1,3 @@
-/*
- * The visual page editor. This file joins the parts: the blocks with their history (model), saving
- * the draft (saver), the page itself (canvas), the panel beside it (sidebar) and the top bar.
- */
 import { isLoggedOut, request } from './api.js';
 import { createCanvas, ITEM_WORDS } from './canvas.js';
 import { createInserter } from './inserter.js';
@@ -45,7 +41,6 @@ function start(config) {
         canAdd: (name) => canAdd(store.blocks, app.type(name)),
         errorsFor: (blockKey) => errors.filter((error) => error.blockKey === blockKey),
 
-        /** One line that tells blocks of the same kind apart. */
         summary(block) {
             const plain = (text) => config.placeholders
                 .reduce((result, placeholder) => result.replaceAll(placeholder.token, placeholder.value), text)
@@ -65,7 +60,6 @@ function start(config) {
             return text ? plain(text).slice(0, 80) : (app.type(block.type)?.source ? '' : 'Nog niets ingevuld');
         },
 
-        /* Every change to the blocks goes through here. */
         change(mutate, { merge = null, focus = null, render = true, sidebar: redraw = true, typing = false } = {}) {
             if (busy || !store.change(mutate, { merge, focus })) {
                 return false;
@@ -111,8 +105,6 @@ function start(config) {
 
             sidebarRoot.querySelector('[data-sheet-name]').textContent = next ? app.typeLabel(findBlock(store.blocks, next.blockKey).type) : '';
         },
-
-        /* Blocks ------------------------------------------------------------------------------- */
 
         openInserter(at = null) {
             app.inserter.open(at);
@@ -184,7 +176,6 @@ function start(config) {
             app.change((blocks) => removeBlock(blocks, key));
             const neighbour = store.blocks[Math.min(index, store.blocks.length - 1)];
 
-            // The focus moves to the block that took its place.
             if (neighbour) {
                 app.select(neighbour.key, null, { keepTab: true });
 
@@ -197,8 +188,6 @@ function start(config) {
 
             toast(`Blok "${app.typeLabel(block.type)}" verwijderd.`, { action: { label: 'Ongedaan maken', run: () => app.undo() } });
         },
-
-        /* Items -------------------------------------------------------------------------------- */
 
         addItem(blockKey) {
             const item = createItem();
@@ -235,8 +224,6 @@ function start(config) {
             toast(`${word.replace(/^./, (letter) => letter.toUpperCase())} verwijderd.`, { action: { label: 'Ongedaan maken', run: () => app.undo() } });
         },
 
-        /* Photos ------------------------------------------------------------------------------- */
-
         pickPhoto: (ref) => app.photos.pick(ref),
         pickPhotos: (blockKey) => app.photos.pickMany(blockKey),
         uploadPhoto: (ref, file) => app.photos.replace(ref, file),
@@ -245,7 +232,6 @@ function start(config) {
         setPhoto(ref, image) {
             const block = findBlock(store.blocks, ref.blockKey);
 
-            // A photo in a photo block without its picture is nothing.
             if (image === null && block?.type === 'photos' && ref.itemKey) {
                 app.removeItem(ref.blockKey, ref.itemKey);
 
@@ -264,8 +250,6 @@ function start(config) {
                 toast('Foto weggehaald.', { action: { label: 'Ongedaan maken', run: () => app.undo() } });
             }
         },
-
-        /* History ------------------------------------------------------------------------------ */
 
         undo: () => history('undo', 'Ongedaan gemaakt.', 'Er is niets om ongedaan te maken.'),
         redo: () => history('redo', 'Opnieuw uitgevoerd.', 'Er is niets om opnieuw te doen.'),
@@ -388,8 +372,6 @@ function start(config) {
         }
     }
 
-    /* Messages from the server about particular fields ----------------------------------------- */
-
     function forgetErrors(path) {
         if (path && errors.some((error) => `${error.blockKey}.${error.path}` === path)) {
             errors = errors.filter((error) => `${error.blockKey}.${error.path}` !== path);
@@ -470,8 +452,6 @@ function start(config) {
             app.sidebar.refresh();
         }
     }
-
-    /* Saving, publishing, discarding ------------------------------------------------------------ */
 
     const drafted = () => (config.isActive ? 'Concept opgeslagen, nog niet op de website' : 'Alleen als concept bewaard');
     const publishWord = config.isActive ? 'Op de website zetten' : 'Opslaan voor deze editie';
@@ -679,11 +659,8 @@ function start(config) {
         }
     }
 
-    /* The top bar ------------------------------------------------------------------------------- */
-
     function fit() {
         const available = stage.clientWidth;
-        // A computer screen is drawn at least 60rem wide and made smaller to fit.
         const scale = width === 'desktop' && window.innerWidth >= 768 ? Math.min(1, available / 960) : 1;
         stage.style.setProperty('--editor-scale', String(scale));
         stage.dataset.width = width;
@@ -836,7 +813,6 @@ function start(config) {
         });
     }
 
-    // The website was changed elsewhere after this draft began: it cannot be saved on top.
     if (config.liveChanged) {
         app.saver.block({ reason: 'live' });
     }

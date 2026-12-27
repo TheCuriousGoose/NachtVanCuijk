@@ -1,8 +1,3 @@
-/*
- * The page in the iframe: the real public page, made editable. It fills the texts from the blocks,
- * replaces blocks with freshly rendered ones without disturbing the one being typed in, and draws
- * the outlines and buttons on top.
- */
 import { request, isLoggedOut } from './api.js';
 import { draggable } from './drag.js';
 import { fromDom, isSupported, plainFromDom, plainToDom, toDom } from './markdown.js';
@@ -35,7 +30,6 @@ export const ITEM_WORDS = { facts: 'weetje', steps: 'stap', photos: 'foto', colu
 
 export function createCanvas(app, frame) {
     const memory = new WeakMap();
-    // What each editable field shows, to know when it has to be filled again.
     const shown = new WeakMap();
     const rendered = new Map();
     const stale = new Map();
@@ -72,8 +66,6 @@ export function createCanvas(app, frame) {
     const refOf = (field) => reference(keyOf(field), field.getAttribute('data-editor-field'));
     const valueOf = (ref) => target(app.store.blocks, ref)?.[ref.field] ?? '';
     const read = (field) => (field.getAttribute('data-editor-format') === 'rich' ? fromDom(field, memory) : plainFromDom(field));
-
-    /* Filling the fields ---------------------------------------------------------------------- */
 
     function hint(block, ref) {
         const scoped = ref.itemKey === null ? null : TYPE_HINTS[`${block.type}.items.${ref.field}`];
@@ -173,8 +165,6 @@ export function createCanvas(app, frame) {
         draw();
     }
 
-    /* Rendered blocks ------------------------------------------------------------------------- */
-
     function build(block, html) {
         const template = doc.createElement('template');
         template.innerHTML = (html ?? '').trim();
@@ -203,7 +193,6 @@ export function createCanvas(app, frame) {
         return element;
     }
 
-    /** Puts the block elements in the order of the blocks and removes those that are gone. */
     function order() {
         const keys = new Set(app.store.blocks.map((block) => block.key));
         container.querySelectorAll('[data-editor-block]').forEach((element) => {
@@ -310,8 +299,6 @@ export function createCanvas(app, frame) {
         renderTimer = setTimeout(renderNow, delay);
     }
 
-    /* Focus ------------------------------------------------------------------------------------ */
-
     function offsetIn(field) {
         const range = rich.selectionIn(field);
 
@@ -367,7 +354,7 @@ export function createCanvas(app, frame) {
     }
 
     function setCaret(field, offset) {
-        const walker = doc.createTreeWalker(field, 4 /* text */);
+        const walker = doc.createTreeWalker(field, 4 );
         let left = offset;
 
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -433,8 +420,6 @@ export function createCanvas(app, frame) {
             win.scrollTo({ top: Math.max(0, box.top + win.scrollY - 96), behavior: win.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         }
     }
-
-    /* The buttons drawn over the page ---------------------------------------------------------- */
 
     function box(element) {
         const rect = element.getBoundingClientRect();
@@ -534,7 +519,6 @@ export function createCanvas(app, frame) {
         const toolbar = layer('editor-toolbar', element, (at, self) => {
             const above = at.top - self.offsetHeight - 6;
 
-            // Without room above, or with the header lying there, it sits just inside the block.
             return { top: above < 72 || above < win.scrollY + 4 ? Math.max(at.top, win.scrollY) + 8 : above, left: at.left + 8 };
         }, ...parts);
         toolbar.setAttribute('role', 'toolbar');
@@ -584,7 +568,6 @@ export function createCanvas(app, frame) {
 
             const has = Boolean(target(app.store.blocks, ref)?.image?.path);
             layer('editor-photo', image, (at, self) => ({
-                // Bottom right of the photo, so it does not cover the words that often lie over it.
                 top: Math.min(at.top + at.height, win.scrollY + win.innerHeight) - self.offsetHeight - 10,
                 left: at.left + at.width - self.offsetWidth - 10,
             }), button({
@@ -621,7 +604,6 @@ export function createCanvas(app, frame) {
 
         if (parts.length) {
             layer('editor-footer', element, (at, self) => ({
-                // Inside the block, so it never covers the next one's text.
                 top: Math.min(at.top + at.height, win.scrollY + win.innerHeight) - self.offsetHeight - 14,
                 left: at.left + 12,
             }), ...parts);
@@ -651,7 +633,6 @@ export function createCanvas(app, frame) {
                 tool('link', 'Link (Ctrl+K)', 'link', () => openLink(field), { onMousedown: press }),
             );
 
-            // Only a long text has room for subheadings and new lists.
             if (block.type === 'long-text') {
                 parts.push(
                     tool('heading', 'Tussenkop', 'heading', () => rich.toggleHeading(field), { onMousedown: press }),
@@ -702,7 +683,6 @@ export function createCanvas(app, frame) {
                     return { top: below, left: at.left };
                 }
 
-                // A long text reaches past the screen: the buttons stay in view, under those of the block.
                 let stuck = win.scrollY + 8;
 
                 if (toolbar && hits(toolbar, stuck)) {
@@ -738,7 +718,6 @@ export function createCanvas(app, frame) {
         }
     }
 
-    /** Draws everything on top of the page anew, keeping the focus on the same button. */
     function draw() {
         if (!overlay || dragging) {
             return;
@@ -814,8 +793,6 @@ export function createCanvas(app, frame) {
         line.style.setProperty('--x', `${rect.left / 16}rem`);
         line.style.setProperty('--w', `${rect.width / 16}rem`);
     }
-
-    /* Events in the page ------------------------------------------------------------------------ */
 
     function endEditing() {
         if (!editing) {
@@ -933,7 +910,6 @@ export function createCanvas(app, frame) {
                 event.preventDefault();
                 doc.execCommand('insertLineBreak');
             } else if (event.key === ' ' && field.closest('button')) {
-                // A button would be pressed instead of getting a space.
                 event.preventDefault();
                 doc.execCommand('insertText', false, ' ');
             }
@@ -978,11 +954,9 @@ export function createCanvas(app, frame) {
 
         const key = blockEl.getAttribute('data-editor-block');
         const itemKey = event.target.closest('[data-editor-item]')?.getAttribute('data-editor-item') ?? null;
-        // A photo can lie behind other layers, such as the words over the opening photo.
         const image = event.target.closest('[data-editor-field]')
             ? null
             : doc.elementsFromPoint(event.clientX, event.clientY).find((element) => element.hasAttribute('data-editor-image') && blockEl.contains(element)) ?? null;
-        // A photo opens the file chooser on the second click, when its block was selected already.
         const already = selectedAtPress === key;
         app.select(key, itemKey);
 
@@ -1013,7 +987,6 @@ export function createCanvas(app, frame) {
             return { element: blockEl, photos: key };
         }
 
-        // Anywhere on a block with one photo of its own, such as behind the words of the hero.
         return app.type(block?.type)?.fields.includes('image_path')
             ? { element: blockEl.querySelector('[data-editor-image="image"]') ?? blockEl, ref: { blockKey: key, itemKey: null } }
             : null;
@@ -1181,7 +1154,6 @@ export function createCanvas(app, frame) {
 
         win.addEventListener('resize', position);
         win.addEventListener('scroll', () => {
-            // The buttons that stick to the screen edge follow the scrolling.
             position();
         }, { passive: true });
         doc.addEventListener('load', position, true);
@@ -1203,7 +1175,6 @@ export function createCanvas(app, frame) {
                     return;
                 }
 
-                // Header, footer and skip link are not part of editing.
                 doc.querySelectorAll('header, footer, nav, .public-layout__skip, .public-nav, .public-footer').forEach((part) => {
                     if (!part.closest('[data-editor-block]') && !part.contains(container)) {
                         part.inert = true;
@@ -1220,7 +1191,6 @@ export function createCanvas(app, frame) {
                 refresh();
                 drawEmpty();
 
-                // The server's page and the blocks differ, for example after getting work back.
                 const keys = [...container.querySelectorAll('[data-editor-block]')].map((element) => element.getAttribute('data-editor-block'));
 
                 if (keys.join() !== app.store.blocks.map((block) => block.key).join()) {
@@ -1244,7 +1214,6 @@ export function createCanvas(app, frame) {
         get document() {
             return doc;
         },
-        /** Shows structural changes at once; the rendered blocks follow. */
         sync() {
             if (!ready) {
                 return;
@@ -1318,7 +1287,6 @@ export function createCanvas(app, frame) {
     };
 }
 
-/** "de prijs van de frietkar" becomes "Prijs van de frietkar". */
 export function placeholderName(placeholder) {
     const label = (placeholder.label ?? placeholder.token).replace(/^(de|het) /, '');
 

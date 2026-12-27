@@ -5,8 +5,8 @@
 @endphp
 <x-layouts.panel title="Dashboard">
     <x-panel.page-header title="Dashboard">
-        @if ($edition)
-            <x-button :href="route('panel.signups.create', ['return' => ['event' => $edition->id]])" variant="small"><x-icon name="plus" /> Nieuwe inschrijving</x-button>
+        @if ($event)
+            <x-button :href="route('panel.signups.create', ['return' => ['event' => $event->id]])" variant="small"><x-icon name="plus" /> Nieuwe inschrijving</x-button>
             <x-button :href="route('panel.check-in.index')" variant="secondary small"><x-icon name="user-check" /> Aan de deur</x-button>
         @else
             <x-button :href="route('panel.events.create')" variant="small"><x-icon name="plus" /> Nieuwe editie</x-button>
@@ -15,8 +15,8 @@
 
     <p class="dashboard__intro">
         Welkom, {{ $username }}.
-        @if ($edition)
-            Dit is {{ $edition->select_label }}, aanvang {{ $edition->formatted_time }}.
+        @if ($event)
+            Dit is {{ $event->select_label }}, aanvang {{ $event->formatted_time }}.
         @endif
     </p>
 
@@ -26,7 +26,7 @@
     @if ($attention === [])
         <p class="dashboard__calm"><x-icon name="circle-check" /> Er is nu niets dat aandacht vraagt.</p>
     @else
-        <ul class="dashboard__attention" aria-label="Aandachtspunten">
+        <ul class="dashboard__warnings" aria-label="Aandachtspunten">
             @foreach ($attention as $item)
                 <li class="dashboard__notice">
                     <span><x-icon name="triangle-alert" class="dashboard__warning" /> <strong>Let op:</strong> {{ $item['text'] }}</span>
@@ -36,7 +36,7 @@
         </ul>
     @endif
 
-    @if ($edition)
+    @if ($event)
         @php
             $capacity = (int) $classrooms->sum('capacity');
             $free = (int) $classrooms->sum(fn ($classroom) => max(0, $classroom->capacity - $classroom->signups_count));
@@ -72,7 +72,7 @@
                 <span>{{ $percentage($totals['present'], $totals['total']) }}% van de inschrijvingen is binnen</span>
             </x-panel.stat>
 
-            <x-panel.stat label="Frietkar nog te ontvangen" icon="utensils" :value="'€ '.number_format($unpaid * (float) $edition->snack_car_price, 2, ',', '.')">
+            <x-panel.stat label="Frietkar nog te ontvangen" icon="utensils" :value="'€ '.number_format($unpaid * (float) $event->snack_car_price, 2, ',', '.')">
                 <span>{{ $number($totals['snack_ordered']) }} besteld, {{ $number($totals['snack_paid']) }} betaald</span>
                 <x-panel.meter :value="$totals['snack_paid']" :max="$totals['snack_ordered']" />
             </x-panel.stat>
@@ -93,7 +93,7 @@
                             .($days['earlier'] > 0 ? '. Daarvoor: '.$number($days['earlier']) : '')
                             .'.';
                     @endphp
-                    <x-panel.columns :points="$days['points']" :summary="$summary" value-heading="Inschrijvingen" />
+                    <x-panel.column-chart :points="$days['points']" :summary="$summary" value-heading="Inschrijvingen" />
                 @endif
             </section>
 
@@ -102,7 +102,7 @@
                 @if ($classrooms->isEmpty())
                     <p class="dashboard__empty">Nog geen klaslokalen.</p>
                 @else
-                    <x-panel.bars :rows="$classrooms->map(fn ($classroom) => [
+                    <x-panel.bar-list :rows="$classrooms->map(fn ($classroom) => [
                         'label' => $classroom->number,
                         'value' => $classroom->signups_count,
                         'max' => $classroom->capacity,
@@ -119,7 +119,7 @@
                     <p class="dashboard__empty">Deze editie heeft nog geen games.</p>
                 @else
                     @php($most = max(1, (int) $games->max('entries_count')))
-                    <x-panel.bars :rows="$games->map(fn ($game) => [
+                    <x-panel.bar-list :rows="$games->map(fn ($game) => [
                         'label' => $game->title,
                         'value' => (int) $game->entries_count,
                         'max' => $most,
@@ -136,7 +136,7 @@
                     <ul class="dashboard__latest">
                         @foreach ($latest as $signup)
                             <li class="dashboard__person">
-                                <a class="dashboard__name" href="{{ route('panel.signups.edit', ['signup' => $signup->id, 'return' => ['event' => $edition->id]]) }}">{{ $signup->full_name }}</a>
+                                <a class="dashboard__name" href="{{ route('panel.signups.edit', ['signup' => $signup->id, 'return' => ['event' => $event->id]]) }}">{{ $signup->full_name }}</a>
                                 <span class="dashboard__meta">
                                     {{ $signup->is_visitor ? 'Bezoeker' : ($signup->classroom?->number ?? 'Geen lokaal') }}
                                     @if ($signup->created_at)

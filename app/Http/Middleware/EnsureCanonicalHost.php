@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureCanonicalHost
 {
-    /** @return list<string> patterns for TrustHosts: the host of APP_URL, with and without www */
+    /** @return list<string> */
     public static function trustedHosts(): array
     {
         return array_map(fn (string $host) => '^'.preg_quote($host).'$', self::hosts());
@@ -34,7 +34,7 @@ class EnsureCanonicalHost
         return redirect()->away($scheme.'://'.$hosts[0].$port.$request->getRequestUri(), 301);
     }
 
-    /** @return list<string> the host of APP_URL first, then its other spelling */
+    /** @return list<string> */
     private static function hosts(): array
     {
         $host = strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));

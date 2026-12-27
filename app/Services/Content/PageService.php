@@ -2,7 +2,7 @@
 
 namespace App\Services\Content;
 
-use App\Enums\BlockPage;
+use App\Enums\StandardPage;
 use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\EventPageDraft;
@@ -10,10 +10,10 @@ use App\Models\HiddenEventPage;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\PageRedirect;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Events\CurrentEventService;
 use App\Services\Settings\SiteMenu;
 use App\Services\Settings\SiteSettings;
-use App\Support\Content\EditionText;
+use App\Support\Content\EventPlaceholders;
 use App\Support\Content\PageSlugGenerator;
 use App\Support\Content\SitePage;
 use Illuminate\Container\Attributes\Scoped;
@@ -25,7 +25,7 @@ use Illuminate\Support\Str;
 #[Scoped]
 class PageService
 {
-    private const ALWAYS_SHOWN = [BlockPage::Home, BlockPage::Signup, BlockPage::Confirmation, BlockPage::Terms];
+    private const ALWAYS_SHOWN = [StandardPage::Home, StandardPage::Signup, StandardPage::Confirmation, StandardPage::Terms];
 
     private const DEFAULT_DESCRIPTIONS = [
         'home' => 'Nacht van Cuijk: het game-evenement van leerlingen van Koning Willem 1 College in Cuijk, sinds 2009.',
@@ -45,8 +45,8 @@ class PageService
     private array $byEvent = [];
 
     public function __construct(
-        private readonly CurrentEdition $events,
-        private readonly PageBlocks $blocks,
+        private readonly CurrentEventService $currentEvent,
+        private readonly BlockService $blocks,
         private readonly PageLinkRewriter $links,
         private readonly SiteMenu $menu,
         private readonly SiteSettings $settings,
@@ -54,7 +54,7 @@ class PageService
 
     public function find(string $key): ?SitePage
     {
-        if ($standard = BlockPage::tryFrom($key)) {
+        if ($standard = StandardPage::tryFrom($key)) {
             return $standard;
         }
 
@@ -71,14 +71,14 @@ class PageService
     /** @return list<SitePage> */
     public function all(): array
     {
-        return [...BlockPage::cases(), ...$this->customPages()->all()];
+        return [...StandardPage::cases(), ...$this->customPages()->all()];
     }
 
     /** @return Collection<int, Page> */
     public function customPages(): Collection
     {
         return $this->records()
-            ->filter(fn (Page $page) => BlockPage::tryFrom($page->key()) === null && ! $page->isTrashed())
+            ->filter(fn (Page $page) => StandardPage::tryFrom($page->key()) === null && ! $page->isTrashed())
             ->sortBy(fn (Page $page) => mb_strtolower($page->label()))
             ->values();
     }
@@ -92,14 +92,14 @@ class PageService
     /** @return list<SitePage> */
     public function linkable(): array
     {
-        return [...BlockPage::linkable(), ...$this->customPages()->all()];
+        return [...StandardPage::linkable(), ...$this->customPages()->all()];
     }
 
     public function findByPath(string $path): ?SitePage
     {
         $path = '/'.trim($path, '/');
 
-        foreach (BlockPage::cases() as $page) {
+        foreach (StandardPage::cases() as $page) {
             if ($page->path() === $path) {
                 return $page;
             }
@@ -122,7 +122,7 @@ class PageService
 
     public function title(SitePage $page): ?string
     {
-        if (! $page instanceof BlockPage) {
+        if (! $page instanceof StandardPage) {
             return $this->label($page);
         }
 
@@ -133,7 +133,7 @@ class PageService
     {
         $text = $this->record($page)->description ?: (self::DEFAULT_DESCRIPTIONS[$page->key()] ?? null);
 
-        return $text === null ? null : EditionText::plain($text, $event);
+        return $text === null ? null : EventPlaceholders::plain($text, $event);
     }
 
     public function canHide(SitePage $page): bool
@@ -158,16 +158,16 @@ class PageService
         }
 
         if ($event === null) {
-            return $page instanceof BlockPage;
+            return $page instanceof StandardPage;
         }
 
-        return ! $this->isHidden($page, $event) && ($page instanceof BlockPage || $this->hasContent($page, $event));
+        return ! $this->isHidden($page, $event) && ($page instanceof StandardPage || $this->hasContent($page, $event));
     }
 
     public function isOnWebsite(SitePage $page): bool
     {
         // A page must not lose its menu when the database cannot be read.
-        return $this->isAvailable($page, rescue(fn () => $this->events->active(), report: false));
+        return $this->isAvailable($page, rescue(fn () => $this->currentEvent->active(), report: false));
     }
 
     public function forget(): void
@@ -199,7 +199,7 @@ class PageService
         return $copy;
     }
 
-    /** @param  array{title: string, description: ?string, slug?: ?string}  $attributes */
+    /** @param array{title: string, description: ?string, slug?: ?string} $attributes */
     public function update(SitePage $page, array $attributes, ?int $userId): void
     {
         DB::transaction(function () use ($page, $attributes, $userId): void {
@@ -207,12 +207,12 @@ class PageService
             $old = (string) $record->getAttributeValue('slug');
             $title = $attributes['title'];
             $record->fill([
-                'title' => $page instanceof BlockPage && $title === $page->label() ? null : $title,
+                'title' => $page instanceof StandardPage && $title === $page->label() ? null : $title,
                 'description' => $attributes['description'],
                 'updated_by' => $userId,
             ]);
 
-            if (! $page instanceof BlockPage && filled($attributes['slug'] ?? null)) {
+            if (! $page instanceof StandardPage && filled($attributes['slug'] ?? null)) {
                 $record->setAttribute('slug', $attributes['slug']);
             }
 

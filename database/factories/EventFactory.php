@@ -25,7 +25,6 @@ class EventFactory extends Factory
         return $this->state(['is_active' => true]);
     }
 
-    /** Nobody new can sign up for this edition. */
     public function closed(): static
     {
         return $this->state(['signups_open' => false]);

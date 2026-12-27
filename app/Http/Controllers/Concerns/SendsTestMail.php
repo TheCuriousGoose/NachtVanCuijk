@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
-/** Sends one mail right away and says how it went, without passing on the mail server's words. */
 trait SendsTestMail
 {
     private function sendTestMail(string $email, Mailable $mail): RedirectResponse

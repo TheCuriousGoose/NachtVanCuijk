@@ -4,7 +4,6 @@ namespace App\Http\Requests\Panel\Mail;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** The confirmation step: what the page showed, and the number the organiser typed over. */
 class SendMailingRequest extends FormRequest
 {
     public function authorize(): bool

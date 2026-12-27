@@ -1,7 +1,6 @@
 .public-body .button {
     border-radius: var(--radius-pill);
     font-weight: 600;
-    /* Labels are typed in the panel: a long one wraps. */
     max-width: 100%;
     text-align: center;
     white-space: normal;
@@ -32,6 +31,5 @@
 .form-alert {
     margin-top: var(--space-4);
     margin-bottom: var(--space-5);
-    /* Clear of the header when it takes the focus. */
     scroll-margin-top: 8rem;
 }

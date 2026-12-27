@@ -44,7 +44,6 @@ class SignupConfirmation extends Mailable
                 'classroom' => $this->signup->classroom?->number,
                 'snackCar' => $this->snackCarLine((bool) $this->signup->wants_snack_car, $price),
                 'routeUrl' => EventDirectionsUrlBuilder::build($event),
-                // Both exist for the active event only.
                 'calendarUrl' => $event->is_active ? route('calendar', $event) : null,
                 'competitionsUrl' => $event->is_active && $event->competitionGames()->exists() ? route('competitions.create') : null,
             ],

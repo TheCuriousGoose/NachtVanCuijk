@@ -8,7 +8,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 /** An https address on one of the hosts of a network, so a link cannot land in the wrong field. */
 class SocialUrl implements ValidationRule
 {
-    /** @param  list<string>  $hosts */
+    /** @param list<string> $hosts */
     public function __construct(private array $hosts) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void

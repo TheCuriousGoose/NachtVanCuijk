@@ -7,7 +7,7 @@ use App\Enums\MailingStatus;
 use App\Jobs\SendMailing;
 use App\Models\Mailing;
 use App\Models\MailingRecipient;
-use App\Services\Participants\Signups;
+use App\Services\Signups\SignupService;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -16,13 +16,12 @@ class MailingSender
 {
     private const STALE_CLAIM_MINUTES = 10;
 
-    public function __construct(private readonly Audience $audience) {}
+    public function __construct(private readonly MailingAudienceQuery $audience) {}
 
     /**
      * The row is locked, so a change cannot cross the start of the mailing.
      *
      * @param  Closure(Mailing): mixed  $change
-     * @return bool false when the mailing is no longer a draft
      */
     public function whileDraft(Mailing $mailing, Closure $change): bool
     {
@@ -39,7 +38,6 @@ class MailingSender
         });
     }
 
-    /** @return int the number of recipients; 0 when nothing happened (not a draft, or nobody to send to) */
     public function start(Mailing $mailing): int
     {
         $count = DB::transaction(function () use ($mailing): int {
@@ -77,13 +75,11 @@ class MailingSender
         return $count;
     }
 
-    /** @return bool false when the mailing was not being sent */
     public function pause(Mailing $mailing): bool
     {
         return $this->changeStatus($mailing, MailingStatus::Sending, MailingStatus::Paused);
     }
 
-    /** @return bool false when the mailing was not paused */
     public function resume(Mailing $mailing): bool
     {
         return DB::transaction(function () use ($mailing): bool {
@@ -97,7 +93,6 @@ class MailingSender
         });
     }
 
-    /** @return int the number of mails that will be tried again */
     public function retryFailed(Mailing $mailing): int
     {
         $count = DB::transaction(function () use ($mailing): int {
@@ -109,7 +104,7 @@ class MailingSender
 
             $failed = $started->recipients()
                 ->where('status', MailingRecipientStatus::Failed)
-                ->where('email', 'not like', '%'.Signups::ANONYMOUS_DOMAIN);
+                ->where('email', 'not like', '%'.SignupService::ANONYMOUS_DOMAIN);
 
             $count = $failed->update([
                 'status' => MailingRecipientStatus::Pending,

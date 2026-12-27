@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-/** A moment in the history shown on the about page. image_path is usable with asset(). */
 #[Fillable(['title', 'happened_on', 'description', 'image_path'])]
 class TimelineItem extends Model
 {

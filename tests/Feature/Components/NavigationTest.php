@@ -15,7 +15,6 @@ class NavigationTest extends ComponentTestCase
         $this->assertSame(['Inschrijven'], $this->texts('//a[@class="public-nav__link public-nav__link--cta"]', $html));
         $this->assertXpathCount(1, '//li[@class="public-nav__item public-nav__item--mobile-only"]/a[@href="'.route('home').'"]', $html);
         $this->assertXpathCount(1, '//li[contains(@class, "public-nav__item--mobile-only")]', $html);
-        // The action is not hidden behind the menu button.
         $this->assertXpathCount(0, '//nav//a[@href="'.route('signup.create').'"]', $html);
         $this->assertXpathCount(1, '//a[@class="public-nav__logo"][@href="'.route('home').'"]/img[@width][@height]', $html);
     }

@@ -11,7 +11,7 @@ class EventCalendarController extends Controller
 {
     public function __invoke(Event $event): Response
     {
-        // Another edition may not be public yet.
+        // Another event may not be public yet.
         abort_unless($event->is_active, 404);
 
         return response(EventIcsRenderer::render($event), 200, [

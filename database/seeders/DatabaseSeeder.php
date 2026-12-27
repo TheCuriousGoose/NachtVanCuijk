@@ -7,23 +7,20 @@ use App\Models\CompetitionGame;
 use App\Models\Event;
 use App\Models\Signup;
 use App\Models\Sponsor;
-use App\Services\Content\PageBlocks;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Content\BlockService;
+use App\Services\Events\CurrentEventService;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 
-/**
- * Demo data for local development. Safe to run again. Creates no panel user on purpose:
- * use `php artisan panel:user <username>`.
- */
+/** Creates no panel user on purpose: use `php artisan panel:user <username>`. */
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    public function run(CurrentEdition $editions): void
+    public function run(CurrentEventService $currentEvent): void
     {
-        $event = $editions->active();
+        $event = $currentEvent->active();
 
         if ($event === null) {
             $event = Event::create([
@@ -62,7 +59,7 @@ class DatabaseSeeder extends Seeder
         $event->competitionGames()->syncWithoutDetaching($games->pluck('id'));
         $this->seedPages($event);
 
-        $this->seedPreviousEdition($event, $classrooms, $games);
+        $this->seedPreviousEvent($event, $classrooms, $games);
 
         if ($event->signups()->exists()) {
             return;
@@ -82,17 +79,15 @@ class DatabaseSeeder extends Seeder
     private function seedPages(Event $event): void
     {
         if (! $event->blocks()->exists()) {
-            app(PageBlocks::class)->createDefaults($event);
+            app(BlockService::class)->createDefaults($event);
         }
     }
 
     /**
-     * An older, inactive edition, so that the panel has more than one to choose from.
-     *
      * @param  Collection<int, Classroom>  $classrooms
      * @param  Collection<int, CompetitionGame>  $games
      */
-    private function seedPreviousEdition(Event $current, Collection $classrooms, Collection $games): void
+    private function seedPreviousEvent(Event $current, Collection $classrooms, Collection $games): void
     {
         if (Event::query()->whereKeyNot($current->id)->exists()) {
             return;

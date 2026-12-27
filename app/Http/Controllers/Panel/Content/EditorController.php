@@ -7,17 +7,17 @@ use App\Http\Requests\Panel\Content\EditorBlocksRequest;
 use App\Http\Requests\Panel\Content\EditorPhotoRequest;
 use App\Http\Requests\Panel\Content\EditorRevisionRequest;
 use App\Models\Event;
-use App\Services\Content\EditorConfig;
-use App\Services\Content\PageDrafts;
+use App\Services\Content\EditorConfigBuilder;
+use App\Services\Content\PageDraftService;
 use App\Services\Content\PageService;
-use App\Services\Images\ImageUploads;
+use App\Services\Images\ImageUploadService;
 use App\Support\Content\SitePage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
 class EditorController extends Controller
 {
-    public function __construct(private PageDrafts $drafts, private EditorConfig $config, private PageService $pages) {}
+    public function __construct(private PageDraftService $drafts, private EditorConfigBuilder $config, private PageService $pages) {}
 
     public function show(Event $event, string $page): Response
     {
@@ -69,7 +69,7 @@ class EditorController extends Controller
     {
         $page = $this->pages->findOrFail($page);
         $path = $this->drafts->upload($event, $page, $request->file('photo'));
-        [$width, $height] = ImageUploads::sizeFromName($path);
+        [$width, $height] = ImageUploadService::sizeFromName($path);
 
         return response()->json(['path' => $path, 'url' => asset($path), 'width' => $width, 'height' => $height], 201);
     }

@@ -52,21 +52,21 @@ class EventBlock extends Model
         return array_values(array_filter([$this->image_path, ...$this->items->pluck('image_path')->all()]));
     }
 
-    /** @param  Builder<EventBlock>  $query */
+    /** @param Builder<EventBlock> $query */
     #[Scope]
     protected function visible(Builder $query): void
     {
         $query->where('is_visible', true);
     }
 
-    /** @param  Builder<EventBlock>  $query */
+    /** @param Builder<EventBlock> $query */
     #[Scope]
     protected function ordered(Builder $query): void
     {
         $query->orderBy('position')->orderBy('id');
     }
 
-    /** @param  Builder<EventBlock>  $query */
+    /** @param Builder<EventBlock> $query */
     #[Scope]
     protected function forPage(Builder $query, SitePage $page): void
     {

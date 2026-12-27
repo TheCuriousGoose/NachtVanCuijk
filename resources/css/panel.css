@@ -6,7 +6,7 @@
 @import './components/panel-layout.css';
 @import './components/panel-guest-layout.css';
 @import './components/panel-nav.css';
-@import './components/panel-edition.css';
+@import './components/panel-event-selection.css';
 @import './components/panel-page-header.css';
 @import './components/panel-tabs.css';
 @import './components/panel-table.css';
@@ -21,8 +21,8 @@
 @import './components/panel-fold.css';
 @import './components/panel-stat.css';
 @import './components/panel-meter.css';
-@import './components/panel-bars.css';
-@import './components/panel-columns.css';
+@import './components/panel-bar-list.css';
+@import './components/panel-column-chart.css';
 @import './components/icon.css';
 @import './components/panel-too-large.css';
 @import './components/pagination.css';
@@ -34,15 +34,14 @@
 @import './components/form-checkbox.css';
 @import './components/form-image.css';
 
-/* Pages come last: their element classes may be mixed onto component blocks. */
 @import './pages/system/login.css';
-@import './pages/participants/signups.css';
-@import './pages/participants/competitions.css';
+@import './pages/signups/signup-list.css';
+@import './pages/signups/competition-entries.css';
 @import './pages/system/settings.css';
 @import './pages/system/dashboard.css';
 @import './pages/mail/mailings.css';
-@import './pages/content/pages.css';
-@import './pages/participants/messages.css';
-@import './pages/participants/check-in.css';
-@import './pages/participants/print.css';
+@import './pages/content/page-list.css';
+@import './pages/messages/contact-message-list.css';
+@import './pages/signups/check-in.css';
+@import './pages/signups/signup-print.css';
 @import './pages/content/menu.css';

@@ -85,7 +85,6 @@ class PublicSecurityTest extends PublicTestCase
 
     public function test_every_record_id_in_an_address_must_be_a_number(): void
     {
-        // The parameters that are not a record id.
         $other = ['page', 'slug', 'path'];
         $checked = 0;
 
@@ -125,7 +124,6 @@ class PublicSecurityTest extends PublicTestCase
             ->assertStatus(301)
             ->assertHeader('Location', 'https://nachtvancuijk.example//evil.example/x');
 
-        // Not a redirect: the request reaches the form check, which rejects it for its token.
         $this->post('https://www.nachtvancuijk.example/contact')->assertStatus(419);
     }
 
@@ -181,7 +179,6 @@ class PublicSecurityTest extends PublicTestCase
         $iis = simplexml_load_file(public_path('web.config'));
         $pattern = (string) $iis->xpath('//rule[action/@type="Redirect"]/match/@url')[0];
 
-        // IIS matches without the first slash.
         $this->assertSame(1, preg_match('~'.$pattern.'~', 'about/'));
         $this->assertSame(0, preg_match('~'.$pattern.'~', '/elsewhere.test/'));
         $this->assertSame(0, preg_match('~'.$pattern.'~', '\\elsewhere.test/'));

@@ -1,12 +1,12 @@
 @props(['block', 'event', 'data' => [], 'page' => 'confirmation', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkupRenderer::from($data, $event);
     $preview = $data['preview'] ?? false;
     $example = $editor->on || $preview;
     $signup = $example
         ? ['name' => 'Sam Voorbeeld', 'classroom' => '1.19C', 'email' => 'sam@voorbeeld.nl', 'snack_car' => true, 'mailed' => true]
         : ($data['ticket'] ?? null);
-    $title = \App\Support\Content\EditionText::plain($block->title, $event);
+    $title = \App\Support\Content\EventPlaceholders::plain($block->title, $event);
     $link = fn (string $url): ?string => $example ? null : $url;
     $price = (float) ($event?->snack_car_price ?? 0);
     $competitions = $event?->is_active && $event->competitionGames()->exists();
@@ -54,7 +54,7 @@
                 <p class="confirmation__warning">De bevestigingsmail kon niet worden verstuurd. Je inschrijving is wel opgeslagen.</p>
             @endif
         @endif
-        <x-editor.copy :editor="$editor" name="body" :text="$block->body" :event="$event" />
+        <x-editor.block-text :editor="$editor" name="body" :text="$block->body" :event="$event" />
         <div class="confirmation__actions">
             @if ($event && $signup !== null)
                 @if ($competitions)
@@ -67,7 +67,7 @@
                     <li><a class="public-section__link" @if (! $example) href="{{ \App\Support\Events\EventDirectionsUrlBuilder::build($event) }}" target="_blank" rel="noopener noreferrer" @endif>Route naar de locatie</a></li>
                 </ul>
             @endif
-            <x-button :href="$editor->on ? null : route('home')" type="button" variant="secondary"><x-editor.label :editor="$editor" :block="$block" :event="$event" /></x-button>
+            <x-button :href="$editor->on ? null : route('home')" type="button" variant="secondary"><x-editor.button-label :editor="$editor" :block="$block" :event="$event" /></x-button>
         </div>
     </div>
 </section>

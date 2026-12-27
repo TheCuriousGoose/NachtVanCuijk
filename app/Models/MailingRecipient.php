@@ -25,10 +25,7 @@ class MailingRecipient extends Model
         return $this->belongsTo(Mailing::class);
     }
 
-    /**
-     * Reserves this mail for the caller. One UPDATE with the conditions in it, so of two
-     * workers only one gets true.
-     */
+    /** One UPDATE with the conditions in it, so of two workers only one gets true. */
     public function claim(): bool
     {
         $now = $this->freshTimestamp();
@@ -47,7 +44,6 @@ class MailingRecipient extends Model
         return $claimed;
     }
 
-    /** Gives a claim back without having sent anything. */
     public function releaseClaim(): void
     {
         $this->forceFill(['claimed_at' => null])->save();

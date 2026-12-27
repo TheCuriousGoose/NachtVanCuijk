@@ -2,17 +2,16 @@
 
 namespace Tests\Feature\Panel\Content;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\EventBlockItem;
-use App\Services\Content\PageBlocks;
-use App\Services\Images\ImageUploads;
+use App\Services\Content\BlockService;
+use App\Services\Images\ImageUploadService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-/** Uploading photos into a draft, and removing files once nothing needs them. */
 class DraftPhotoTest extends EditorTestCase
 {
     private function image(string $path): array
@@ -35,7 +34,6 @@ class DraftPhotoTest extends EditorTestCase
         $response->assertJsonPath('url', asset($path));
         $this->assertFile($path);
         $this->assertNull(EventBlock::sole()->image_path);
-        // Uploading is no new revision.
         $this->assertSame([false, $config['revision']], [$this->draft()->hasDraft(), $this->draft()->revision]);
 
         $blocks = $config['blocks'];
@@ -53,7 +51,7 @@ class DraftPhotoTest extends EditorTestCase
         foreach ([
             UploadedFile::fake()->createWithContent('a.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
             UploadedFile::fake()->createWithContent('a.jpg', '<?php echo 1;'),
-            UploadedFile::fake()->image('groot.jpg')->size(ImageUploads::MAX_KILOBYTES + 1),
+            UploadedFile::fake()->image('groot.jpg')->size(ImageUploadService::MAX_KILOBYTES + 1),
         ] as $file) {
             $this->post($this->url('photos'), ['photo' => $file], ['Accept' => 'application/json'])
                 ->assertStatus(422)->assertJsonValidationErrors('photo');
@@ -63,14 +61,14 @@ class DraftPhotoTest extends EditorTestCase
         $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
-    public function test_photos_of_this_edition_may_be_used_and_no_others(): void
+    public function test_photos_of_this_event_may_be_used_and_no_others(): void
     {
         Storage::disk('public')->put('blocks/eigen.webp', 'x');
         Storage::disk('public')->put('blocks/ander.webp', 'x');
-        $this->block(BlockType::Photos, [], [['image_path' => 'storage/blocks/eigen.webp']], BlockPage::About);
+        $this->block(BlockType::Photos, [], [['image_path' => 'storage/blocks/eigen.webp']], StandardPage::About);
         $this->block(BlockType::Photos, [], [['image_path' => 'storage/blocks/ander.webp']], event: Event::factory()->create());
         $block = $this->block(BlockType::TextImage);
-        $aboutUpload = $this->uploadPhoto(BlockPage::About);
+        $aboutUpload = $this->uploadPhoto(StandardPage::About);
         $config = $this->open();
         $blocks = $config['blocks'];
 
@@ -94,7 +92,6 @@ class DraftPhotoTest extends EditorTestCase
         $this->change(function (array $blocks) use ($new, $shared): array {
             $blocks[0]['image'] = $this->image($new);
             $blocks[1]['items'] = [];
-            // Another block keeps showing it.
             $blocks[] = $this->newBlock(BlockType::TextImage, ['image' => $this->image($shared)]);
 
             return $blocks;
@@ -104,8 +101,7 @@ class DraftPhotoTest extends EditorTestCase
         $this->assertFile($unused, false);
         $this->assertFile($new);
         $this->assertFile($shared);
-        // With its narrower versions.
-        $this->assertCount(count(ImageUploads::widths($new, 2000)) + count(ImageUploads::widths($shared, 1200)), Storage::disk('public')->allFiles());
+        $this->assertCount(count(ImageUploadService::widths($new, 2000)) + count(ImageUploadService::widths($shared, 1200)), Storage::disk('public')->allFiles());
     }
 
     public function test_bundled_files_are_never_deleted(): void
@@ -142,11 +138,11 @@ class DraftPhotoTest extends EditorTestCase
     {
         $photo = $this->uploadPhoto();
         $this->block(BlockType::TextImage, ['image_path' => $photo]);
-        $this->block(BlockType::TextImage, page: BlockPage::About);
-        $about = $this->open(BlockPage::About);
+        $this->block(BlockType::TextImage, page: StandardPage::About);
+        $about = $this->open(StandardPage::About);
         $blocks = $about['blocks'];
         $blocks[0]['image'] = $this->image($photo);
-        $revision = $this->save($about['revision'], $blocks, BlockPage::About)->assertOk()->json('revision');
+        $revision = $this->save($about['revision'], $blocks, StandardPage::About)->assertOk()->json('revision');
 
         $this->change(function (array $blocks): array {
             $blocks[0]['image'] = null;
@@ -155,7 +151,7 @@ class DraftPhotoTest extends EditorTestCase
         })->assertOk();
 
         $this->assertFile($photo);
-        $this->discard($revision, BlockPage::About)->assertOk();
+        $this->discard($revision, StandardPage::About)->assertOk();
         $this->assertFile($photo, false);
     }
 
@@ -182,12 +178,12 @@ class DraftPhotoTest extends EditorTestCase
         $this->assertFile($path, false);
     }
 
-    public function test_deleting_an_edition_removes_the_uploads_of_its_drafts(): void
+    public function test_deleting_an_event_removes_the_uploads_of_its_drafts(): void
     {
         $this->block();
         $upload = $this->uploadPhoto();
         $this->event->update(['is_active' => false]);
-        $pages = app(PageBlocks::class);
+        $pages = app(BlockService::class);
         $images = $pages->imagesOfEvent($this->event);
         $this->event->delete();
         $pages->release($images);

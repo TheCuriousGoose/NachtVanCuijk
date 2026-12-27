@@ -5,7 +5,6 @@ namespace App\Http\Requests\Panel\Content;
 use App\Http\Requests\Panel\Concerns\PicksMenuLink;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** The purple button next to the menu. */
 class MenuButtonRequest extends FormRequest
 {
     use PicksMenuLink;

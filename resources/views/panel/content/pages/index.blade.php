@@ -3,15 +3,15 @@
         <x-button :href="route('panel.pages.create', $event)" variant="small">Nieuwe pagina</x-button>
     </x-panel.page-header>
 
-    <p class="pages__edition">
+    <p class="page-list__event">
         <strong>{{ $event->select_label }}</strong>.
         {{ $event->is_active ? 'Dit is de actieve editie: wat je op de website zet staat er meteen.' : 'Deze editie staat niet op de website. Pas rustig aan en bekijk het voorbeeld.' }}
     </p>
 
     @if ($chosen !== null)
-        <form class="pages__elsewhere" method="POST" action="{{ route('panel.edition.choose') }}">
+        <form class="page-list__elsewhere" method="POST" action="{{ route('panel.event-selection.update') }}">
             @csrf
-            <input type="hidden" name="edition" value="{{ $event->id }}">
+            <input type="hidden" name="event" value="{{ $event->id }}">
             <input type="hidden" name="from" value="panel.pages.index">
             <span>Je werkt verder in {{ $chosen->select_label }}.</span>
             <x-button variant="quiet small">Overschakelen naar deze editie</x-button>

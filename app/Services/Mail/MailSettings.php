@@ -4,7 +4,6 @@ namespace App\Services\Mail;
 
 use App\Services\Settings\SiteSettings;
 
-/** What the panel may know and say about the mail settings. Never the password. */
 class MailSettings
 {
     /** The log and array mailers accept every mail and deliver none. */
@@ -32,7 +31,7 @@ class MailSettings
     }
 
     /**
-     * The passwords and keys that live in .env: only whether they are filled in, never a value.
+     * Only whether a password or key is filled in, never the value.
      *
      * @return array<string, bool>
      */

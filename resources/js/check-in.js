@@ -21,7 +21,6 @@ if (screen) {
     let listChanged = false;
     let lastSync = new Date();
 
-    // "Joel" finds "Joël".
     const plain = (text) => text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
     const haystacks = new Map(rows.map((row) => [row, plain(row.dataset.search)]));
 
@@ -61,13 +60,11 @@ if (screen) {
         window.history.replaceState(null, '', url);
     });
 
-    // The next name replaces the last one.
     search.addEventListener('focus', () => search.select());
 
     screen.querySelector('[data-check-in-search-form]').addEventListener('submit', (event) => {
         event.preventDefault();
         filter();
-        // Closes the keyboard of a phone.
         search.blur();
     });
     screen.querySelector('[data-check-in-submit]').hidden = true;
@@ -85,7 +82,6 @@ if (screen) {
 
         if (button) {
             button.setAttribute('aria-pressed', String(pressed));
-            // The value of the button is what a press asks for.
             button.value = pressed ? '0' : '1';
         }
     };

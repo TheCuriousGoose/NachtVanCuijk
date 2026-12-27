@@ -9,28 +9,26 @@ use App\Http\Controllers\Panel\Content\PageTrashController;
 use App\Http\Controllers\Panel\Content\PageVisibilityController;
 use App\Http\Controllers\Panel\Content\SponsorController;
 use App\Http\Controllers\Panel\Content\TimelineController;
-use App\Http\Controllers\Panel\Editions\ClassroomController;
-use App\Http\Controllers\Panel\Editions\EditionChoiceController;
-use App\Http\Controllers\Panel\Editions\EventController;
-use App\Http\Controllers\Panel\Editions\GameController;
+use App\Http\Controllers\Panel\Events\ClassroomController;
+use App\Http\Controllers\Panel\Events\CompetitionGameController;
+use App\Http\Controllers\Panel\Events\EventController;
+use App\Http\Controllers\Panel\Events\EventSelectionController;
 use App\Http\Controllers\Panel\Mail\MailingController;
 use App\Http\Controllers\Panel\Mail\MailingDeliveryController;
 use App\Http\Controllers\Panel\Mail\OptOutController;
 use App\Http\Controllers\Panel\Mail\TestMailController;
-use App\Http\Controllers\Panel\Participants\CheckInController;
-use App\Http\Controllers\Panel\Participants\CompetitionController;
-use App\Http\Controllers\Panel\Participants\MessageController;
-use App\Http\Controllers\Panel\Participants\SignupConfirmationController;
-use App\Http\Controllers\Panel\Participants\SignupController;
-use App\Http\Controllers\Panel\Participants\SignupExportController;
+use App\Http\Controllers\Panel\Messages\ContactMessageController;
+use App\Http\Controllers\Panel\Signups\CheckInController;
+use App\Http\Controllers\Panel\Signups\CompetitionController;
+use App\Http\Controllers\Panel\Signups\SignupConfirmationController;
+use App\Http\Controllers\Panel\Signups\SignupController;
+use App\Http\Controllers\Panel\Signups\SignupExportController;
 use App\Http\Controllers\Panel\System\DashboardController;
 use App\Http\Controllers\Panel\System\LoginController;
 use App\Http\Controllers\Panel\System\SettingsController;
 use App\Http\Controllers\Panel\System\UserController;
 use Illuminate\Support\Facades\Route;
 
-// Registered in bootstrap/app.php with prefix "panel", name "panel." and the web middleware group.
-// The login form uses the name panel.login for GET (form) and POST (submit).
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');
     Route::post('login', [LoginController::class, 'store']);
@@ -38,7 +36,6 @@ Route::middleware('guest')->group(function () {
 
 // auth.session ends the sessions of a user whose password changed (the stored hash no longer matches).
 Route::middleware(['auth', 'auth.session'])->group(function () {
-    // System.
     Route::get('/', DashboardController::class)->name('home');
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
@@ -46,14 +43,12 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::put('settings/general', [SettingsController::class, 'update'])->name('settings.general.update');
     Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
 
-    // Adding, changing a password and deleting: throttled per logged in user.
     Route::middleware('throttle:5,1')->group(function () {
         Route::post('users', [UserController::class, 'store'])->name('users.store');
         Route::put('users/{user}/password', [UserController::class, 'password'])->name('users.password');
         Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     });
 
-    // Participants.
     Route::get('check-in', [CheckInController::class, 'index'])->name('check-in.index');
     Route::get('check-in/state', [CheckInController::class, 'state'])->name('check-in.state');
     Route::patch('check-in/{signup}', [CheckInController::class, 'update'])->whereNumber('signup')->name('check-in.update');
@@ -76,8 +71,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::post('competitions/{game}/entries', [CompetitionController::class, 'store'])->name('competitions.entries.store');
     Route::delete('competitions/{game}/entries/{signup}', [CompetitionController::class, 'destroy'])->name('competitions.entries.destroy');
 
-    // Messages of the contact page.
-    Route::controller(MessageController::class)->prefix('messages')->name('messages.')->group(function () {
+    Route::controller(ContactMessageController::class)->prefix('messages')->name('messages.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('{contactMessage}', 'show')->whereNumber('contactMessage')->name('show');
         Route::post('{contactMessage}/unread', 'unread')->whereNumber('contactMessage')->name('unread');
@@ -85,18 +79,15 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         Route::delete('{contactMessage}', 'destroy')->whereNumber('contactMessage')->name('destroy');
     });
 
-    // Editions.
-    Route::post('edition', EditionChoiceController::class)->name('edition.choose');
+    Route::post('edition', EventSelectionController::class)->name('event-selection.update');
     Route::resource('events', EventController::class)->except('show');
     Route::post('events/{event}/activate', [EventController::class, 'activate'])->name('events.activate');
     Route::post('events/{event}/open', [EventController::class, 'open'])->name('events.open');
     Route::post('events/{event}/close', [EventController::class, 'close'])->name('events.close');
     Route::resource('classrooms', ClassroomController::class)->except('show');
-    Route::resource('games', GameController::class)->except('show');
+    Route::resource('games', CompetitionGameController::class)->except('show');
 
-    // Content: the pages of the website, per edition. Their blocks are edited in the visual editor,
-    // which has its own file.
-    Route::get('pages', [PageController::class, 'current'])->middleware('panel.edition')->name('pages.current');
+    Route::get('pages', [PageController::class, 'current'])->middleware('panel.event')->name('pages.current');
     Route::prefix('events/{event}')->name('pages.')->group(function () {
         Route::controller(PageController::class)->group(function () {
             Route::get('pages', 'index')->name('index');
@@ -115,7 +106,6 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         });
     });
 
-    // Menu and footer: the links around every page of the website.
     Route::controller(MenuController::class)->prefix('menu')->name('menu.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('links/create', 'create')->name('create');
@@ -137,7 +127,6 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         ->parameters(['timeline' => 'timelineItem'])
         ->except('show');
 
-    // Mail. Only a draft mailing can be changed; the status changes have their own routes.
     Route::resource('mailings', MailingController::class);
     Route::controller(MailingController::class)->prefix('mailings/{mailing}')->name('mailings.')->group(function () {
         Route::post('duplicate', 'duplicate')->name('duplicate');
@@ -156,7 +145,6 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::post('mail/test', TestMailController::class)->middleware('throttle:5,1,mail-test')->name('mail.test');
 });
 
-// Old plain PHP urls (/panel/*.php) moved permanently to the new pages.
 $legacy = [
     'index.php' => 'panel.home',
     'login.php' => 'panel.login',
@@ -174,5 +162,4 @@ foreach ($legacy as $old => $to) {
     Route::get($old, LegacyRedirectController::class)->defaults('to', $to);
 }
 
-// The visual editor of the pages has its own file.
 require __DIR__.'/editor.php';

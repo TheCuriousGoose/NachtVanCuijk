@@ -1,5 +1,4 @@
 @import './base/fonts-panel.css';
-/* The visual page editor. It shares the calm look of the panel; the page itself is styled in editor-canvas.css. */
 @import './base/tokens.css';
 @import './base/reset.css';
 @import './base/panel.css';

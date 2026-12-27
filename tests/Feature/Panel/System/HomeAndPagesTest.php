@@ -33,7 +33,7 @@ class HomeAndPagesTest extends PanelTestCase
         $this->get('/panel/settings.php')->assertRedirect(route('panel.settings.index'))->assertStatus(301);
     }
 
-    public function test_editions_and_classrooms_have_dutch_urls(): void
+    public function test_events_and_classrooms_have_dutch_urls(): void
     {
         $this->assertSame('/panel/events', parse_url(route('panel.events.index'), PHP_URL_PATH));
         $this->assertSame('/panel/classrooms', parse_url(route('panel.classrooms.index'), PHP_URL_PATH));

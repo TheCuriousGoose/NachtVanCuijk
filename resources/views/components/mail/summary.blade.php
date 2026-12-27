@@ -1,4 +1,3 @@
-{{-- The signup at a glance, like the confirmation page: the night on the left, the day on the right. --}}
 @props(['event', 'time', 'endTime', 'location', 'address', 'day', 'month', 'name', 'place'])
 <tr>
     <td bgcolor="#2a1b52" style="background-color:#2a1b52; color:#ffffff; border-radius:12px;">

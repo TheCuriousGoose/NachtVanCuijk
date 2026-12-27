@@ -27,7 +27,6 @@ class SignupFactory extends Factory
         ];
     }
 
-    /** Visitors only come to look and have no classroom. */
     public function visitor(): static
     {
         return $this->state(['is_visitor' => true, 'classroom_id' => null]);

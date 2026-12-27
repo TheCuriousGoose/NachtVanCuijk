@@ -2,15 +2,15 @@
 
 namespace Tests\Feature\Public;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Models\Event;
 use App\Models\EventBlockItem;
 use App\Models\Signup;
 
 class CallToActionTest extends PublicTestCase
 {
-    public function test_the_text_for_a_busy_edition_shows_the_live_number(): void
+    public function test_the_text_for_a_busy_event_shows_the_live_number(): void
     {
         $event = $this->currentEvent();
         Signup::factory()->count(51)->for($event)->create();
@@ -37,7 +37,7 @@ class CallToActionTest extends PublicTestCase
     private function item(Event $event, string $body): EventBlockItem
     {
         $block = $event->blocks()->where('type', BlockType::CallToAction->value)->first()
-            ?? $event->blocks()->create(['page' => BlockPage::Home, 'type' => BlockType::CallToAction, 'position' => 1]);
+            ?? $event->blocks()->create(['page' => StandardPage::Home, 'type' => BlockType::CallToAction, 'position' => 1]);
         $item = $block->items()->first() ?? $block->items()->create(['position' => 1]);
         $item->update(['body' => $body]);
 

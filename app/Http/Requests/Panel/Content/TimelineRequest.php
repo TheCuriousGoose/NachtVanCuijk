@@ -45,7 +45,7 @@ class TimelineRequest extends FormRequest
         return ['title' => 'titel', 'happened_on' => 'datum', 'description' => 'tekst', 'image' => 'foto'];
     }
 
-    /** @return array<string, mixed> The columns of the item itself; a new image is handled apart. */
+    /** @return array<string, mixed> */
     public function itemAttributes(): array
     {
         $attributes = $this->safe()->only(['title', 'happened_on', 'description']);

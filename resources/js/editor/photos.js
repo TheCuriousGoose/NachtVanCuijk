@@ -1,4 +1,3 @@
-/* Choosing and uploading photos. An upload only changes the draft. */
 import { isLoggedOut, request } from './api.js';
 import { createItem, findBlock, target } from './model.js';
 import { announce, toast } from './ui.js';
@@ -81,7 +80,6 @@ export function createPhotos(app, input) {
             const owner = target(blocks, ref);
 
             if (owner) {
-                // The description belonged to the old picture.
                 owner.image = { path: uploaded.path, url: uploaded.url, alt: null, focus: 'center' };
             }
         });

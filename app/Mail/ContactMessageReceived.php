@@ -12,7 +12,6 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use Symfony\Component\Mime\Address;
 
-/** Tells the organisation about a message of the contact page. Answering goes to the sender. */
 class ContactMessageReceived extends Mailable
 {
     use Queueable, SerializesModels, UsesSiteSettings;

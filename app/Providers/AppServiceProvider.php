@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Models\ContactMessage;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Events\CurrentEventService;
 use App\Services\Settings\SiteMenu;
 use App\Services\Settings\SiteSettings;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -27,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
         // Scoped, not singleton: a queue worker must read them again for every job.
         $this->app->scoped(SiteSettings::class);
         $this->app->scoped(SiteMenu::class);
-        $this->app->scoped(CurrentEdition::class);
+        $this->app->scoped(CurrentEventService::class);
 
         // A stored hash that is not bcrypt must fail the login, not throw.
         config(['hashing.bcrypt.verify' => false]);
@@ -57,19 +57,19 @@ class AppServiceProvider extends ServiceProvider
             'components.public.nav',
             'mail.*',
             'pages.unsubscribe',
-            'panel.participants.messages.show',
+            'panel.contact-messages.show',
         ], fn (ViewContract $view) => $view->with('site', app(SiteSettings::class)));
         View::composer(['components.public.footer', 'components.public.nav'], fn (ViewContract $view) => $view->with('menu', app(SiteMenu::class)));
 
         View::composer('components.panel.nav', fn (ViewContract $view) => $view->with([
             'unreadMessages' => rescue(fn () => ContactMessage::query()->unread()->count(), 0, report: false),
-            'editionChoices' => rescue(fn () => app(CurrentEdition::class)->all(), collect(), report: false),
-            'workingEdition' => rescue(fn () => app(CurrentEdition::class)->forPanel(), report: false),
+            'eventChoices' => rescue(fn () => app(CurrentEventService::class)->all(), collect(), report: false),
+            'selectedEvent' => rescue(fn () => app(CurrentEventService::class)->forPanel(), report: false),
         ]));
 
         View::composer('components.public.footer', fn (ViewContract $view) => $view->with(
-            'activeEdition',
-            rescue(fn () => app(CurrentEdition::class)->active(), report: false),
+            'activeEvent',
+            rescue(fn () => app(CurrentEventService::class)->active(), report: false),
         ));
     }
 

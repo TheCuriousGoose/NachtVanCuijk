@@ -6,7 +6,6 @@
     min-width: 0;
 }
 
-/* Same light plate and outline as the public sponsor cards, so the preview shows what visitors see. */
 .form-image__frame {
     display: block;
     max-width: 100%;

@@ -1,8 +1,3 @@
-/*
- * The blocks of the page and every change that can be made to them, with undo and redo.
- * No DOM here, so node can test it.
- */
-
 let counter = 0;
 
 export function newKey() {
@@ -29,10 +24,6 @@ export function createStore(blocks, { now = () => Date.now(), limit = 200 } = {}
         get canRedo() {
             return future.length > 0;
         },
-        /**
-         * Runs a change on a copy. Changes with the same merge key shortly after each other
-         * (typing in one field) are undone in one step. Returns false when nothing changed.
-         */
         change(mutate, { merge = null, focus = null } = {}) {
             const next = copy(current);
             mutate(next);
@@ -84,18 +75,13 @@ export function createStore(blocks, { now = () => Date.now(), limit = 200 } = {}
 
             return entry;
         },
-        /** After a discard: a new start without history. */
         reset(next) {
             current = copy(next);
             past = [];
             future = [];
             last = null;
         },
-        /**
-         * After publishing the server gives new blocks their ids. The history is given the same
-         * keys and ids, so that undoing keeps changing the same rows. Steps that would bring back
-         * an upload that no longer exists are dropped. kept: photos the server holds on to.
-         */
+        /* Saved blocks get server ids: the history must use them too, or undo changes other rows. */
         published(next, kept = []) {
             const keys = new Map();
             current.forEach((block, index) => {
@@ -145,20 +131,16 @@ export function imagePaths(blocks) {
         .filter(Boolean);
 }
 
-/* Finding ------------------------------------------------------------------------------------- */
-
 export const findBlock = (blocks, key) => blocks.find((block) => block.key === key) ?? null;
 
 export const findItem = (block, key) => block?.items.find((item) => item.key === key) ?? null;
 
-/** The block or item a reference points at. */
 export function target(blocks, { blockKey, itemKey = null }) {
     const block = findBlock(blocks, blockKey);
 
     return itemKey === null ? block : findItem(block, itemKey);
 }
 
-/** "items.i3.title" within block b1 gives { blockKey: 'b1', itemKey: 'i3', field: 'title' }. */
 export function reference(blockKey, path) {
     const parts = path.split('.');
 
@@ -176,7 +158,6 @@ export function setField(blocks, ref, value) {
         return;
     }
 
-    // Clearing a field that was empty leaves it as it was.
     if (value === '' && (owner[ref.field] === null || owner[ref.field] === undefined || owner[ref.field] === '')) {
         return;
     }
@@ -184,9 +165,6 @@ export function setField(blocks, ref, value) {
     owner[ref.field] = value === '' ? null : value;
 }
 
-/* Blocks -------------------------------------------------------------------------------------- */
-
-/** The hero is always first; it and fixed blocks cannot be hidden, copied or removed. */
 export const isHero = (block) => block?.type === 'hero';
 
 export const isFixed = (block, type) => Boolean(block?.fixed || type?.fixed);
@@ -226,7 +204,6 @@ export function canAdd(blocks, type) {
     return !(limit > 0 && blocks.filter((block) => block.type === type.type).length >= limit);
 }
 
-/** How many items a new block of a type starts with, so there is something to click on. */
 const STARTERS = { facts: 2, steps: 2, columns: 2 };
 
 export function createItem() {

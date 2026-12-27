@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Enums\BlockPage;
+use App\Enums\StandardPage;
 use App\Http\Controllers\Controller;
 use App\Services\Content\PageService;
 use App\Support\Content\SitePage;
@@ -13,7 +13,7 @@ class SitemapController extends Controller
     public function sitemap(PageService $pages): Response
     {
         $addresses = array_map(
-            fn (SitePage $page) => $page === BlockPage::Home ? url('/').'/' : url($page->path()),
+            fn (SitePage $page) => $page === StandardPage::Home ? url('/').'/' : url($page->path()),
             array_values(array_filter($pages->linkable(), $pages->isOnWebsite(...))),
         );
 

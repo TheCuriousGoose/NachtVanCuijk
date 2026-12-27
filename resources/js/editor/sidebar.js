@@ -1,4 +1,3 @@
-/* The panel beside the page: the settings of the selected block, and the list of all blocks. */
 import { draggable } from './drag.js';
 import { ITEM_WORDS, placeholderName } from './canvas.js';
 import { findBlock, isFixed, isHero, moveRange, setField, target } from './model.js';
@@ -68,8 +67,6 @@ export function createSidebar(app, root) {
     });
     toggle.addEventListener('click', () => setOpen(!root.classList.contains('editor-sidebar--open')));
 
-    /* Controls ---------------------------------------------------------------------------------- */
-
     const id = (name) => `editor-${name.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 
     function errorsUnder(blockKey, path) {
@@ -81,7 +78,6 @@ export function createSidebar(app, root) {
         app.change((blocks) => setField(blocks, ref, value), { merge: `${ref.blockKey}.${path}`, sidebar: false, typing: true });
     }
 
-    /** A labelled text field bound to one column of a block or item. */
     function input(ref, path, label, { multiline = false, help = null, list = null, maxlength = null, url = false } = {}) {
         const name = id(`${ref.blockKey}-${path}`);
         const owner = target(app.store.blocks, ref);
@@ -142,7 +138,6 @@ export function createSidebar(app, root) {
         label, iconName, onClick, 'data-focus-id': focusId, ...extra,
     });
 
-    /** Photo: preview, replace, remove, the part that must stay in sight and a description. */
     function photo(ref, image, path) {
         const name = id(`${ref.blockKey}-${path}`);
         const parts = [];
@@ -204,7 +199,6 @@ export function createSidebar(app, root) {
         return h('div', { class: 'editor-photo-settings' }, parts, errorsUnder(ref.blockKey, path));
     }
 
-    /** The drawing above a step: two sets that should not be mixed within one block. */
     function iconPicker(block, item, number) {
         const groups = [...new Set(app.config.icons.map((choice) => choice.group ?? ''))];
         const name = id(`${block.key}-${item.key}-icon`);
@@ -249,7 +243,6 @@ export function createSidebar(app, root) {
         for (const field of ['title', 'body']) {
             const path = `${base}.${field}`;
 
-            // Normally typed in the page; here when the page has no place for it.
             if (type.itemFields.includes(field) && !app.canvas.hasField(block.key, path)) {
                 body.push(input(ref(field), path, ITEM_LABELS[`${block.type}.${field}`] ?? FIELD_LABELS[field], {
                     multiline: field === 'body',
@@ -409,7 +402,6 @@ export function createSidebar(app, root) {
         const fields = type?.fields ?? [];
         const texts = [];
 
-        // Texts are typed in the page. Here are those the page has no place for.
         for (const field of ['title', 'body']) {
             if (fields.includes(field) && app.canvas.ready && !app.canvas.hasField(block.key, field)) {
                 texts.push(input({ blockKey: block.key, itemKey: null, field }, field, FIELD_LABELS[field], {
@@ -448,8 +440,6 @@ export function createSidebar(app, root) {
 
         return parts;
     }
-
-    /* The list of blocks ------------------------------------------------------------------------ */
 
     function showLine(y, rect, active = true) {
         overviewLine.hidden = y === null || !active;
@@ -512,8 +502,6 @@ export function createSidebar(app, root) {
         return [list, action('outline-add', 'Blok toevoegen', 'plus', () => app.openInserter()), overviewLine];
     }
 
-    /* Drawing ----------------------------------------------------------------------------------- */
-
     function refresh() {
         const panel = panels[tab];
         const active = root.contains(document.activeElement) ? document.activeElement : null;
@@ -526,7 +514,6 @@ export function createSidebar(app, root) {
         if (focusId) {
             let again = panel.querySelector(`[data-focus-id="${window.CSS.escape(focusId)}"]`);
 
-            // The button may have disappeared or been switched off, for example at the end of a list.
             if (!again || again.disabled) {
                 const opposite = focusId.includes('up') ? focusId.replace('up', 'down') : focusId.replace('down', 'up');
                 again = panel.querySelector(`[data-focus-id="${window.CSS.escape(opposite)}"]:not([disabled])`)
@@ -545,7 +532,6 @@ export function createSidebar(app, root) {
         }
     }
 
-    /** Takes over text typed in the page, without building the panel anew. */
     function syncValues() {
         root.querySelectorAll('[data-bind]').forEach((control) => {
             const [blockKey, path] = control.dataset.bind.split('|');
@@ -569,7 +555,6 @@ export function createSidebar(app, root) {
         openItem(key) {
             openItem = key;
         },
-        /** Opens the settings and puts the cursor on a field. */
         open(path = null) {
             setOpen(true);
             showTab('block');

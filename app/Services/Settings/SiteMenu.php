@@ -4,7 +4,7 @@ namespace App\Services\Settings;
 
 use App\Models\MenuColumn;
 use App\Models\MenuItem;
-use App\Support\Settings\DefaultMenu;
+use App\Support\Settings\DefaultMenuBuilder;
 use App\Support\Settings\MenuLink;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -93,7 +93,7 @@ class SiteMenu
         ]));
     }
 
-    /** @param  array<string, mixed>  $attributes */
+    /** @param array<string, mixed> $attributes */
     public function update(MenuItem $item, array $attributes): void
     {
         $this->change(fn () => $item->update($attributes));
@@ -191,7 +191,7 @@ class SiteMenu
                 'header' => MenuItem::query()->where('menu', MenuItem::HEADER)->orderBy('position')->orderBy('id')->get(),
                 'columns' => MenuColumn::query()->with('items')->orderBy('position')->orderBy('id')->get(),
             ],
-            fn () => ['header' => DefaultMenu::header(), 'columns' => DefaultMenu::columns()],
+            fn () => ['header' => DefaultMenuBuilder::header(), 'columns' => DefaultMenuBuilder::columns()],
         );
     }
 }

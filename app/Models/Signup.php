@@ -51,11 +51,7 @@ class Signup extends Model
         return $this->belongsToMany(CompetitionGame::class)->withTimestamps();
     }
 
-    /**
-     * Never throws.
-     *
-     * @return bool whether the mail server accepted it
-     */
+    /** Never throws. */
     public function sendConfirmation(): bool
     {
         try {
@@ -127,7 +123,7 @@ class Signup extends Model
         }
     }
 
-    /** @param  Builder<Signup>  $query */
+    /** @param Builder<Signup> $query */
     #[Scope]
     protected function byName(Builder $query): void
     {

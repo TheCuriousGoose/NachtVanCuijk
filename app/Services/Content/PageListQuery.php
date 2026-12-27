@@ -2,7 +2,7 @@
 
 namespace App\Services\Content;
 
-use App\Enums\BlockPage;
+use App\Enums\StandardPage;
 use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\EventPageDraft;
@@ -21,7 +21,7 @@ class PageListQuery
 
     public function __construct(
         private readonly PageService $pages,
-        private readonly PageDrafts $drafts,
+        private readonly PageDraftService $drafts,
         private readonly SiteMenu $menu,
         private readonly SiteSettings $settings,
         private readonly PageLinkFinder $links,
@@ -38,16 +38,16 @@ class PageListQuery
         return (new Collection($this->pages->all()))->map(function (SitePage $page) use ($event, $withDraft, $changes, $places, $warnings): array {
             $hidden = $this->pages->isHidden($page, $event);
             $draft = in_array($page->key(), $withDraft, true);
-            $published = $page instanceof BlockPage || $this->pages->hasContent($page, $event);
+            $published = $page instanceof StandardPage || $this->pages->hasContent($page, $event);
             $live = (bool) $event->is_active && $this->pages->isAvailable($page, $event);
-            $visit = $live && $page !== BlockPage::Confirmation;
+            $visit = $live && $page !== StandardPage::Confirmation;
 
             return [
                 'page' => $page,
                 'key' => $page->key(),
                 'title' => $this->pages->label($page),
                 'path' => $page->path(),
-                'standard' => $page instanceof BlockPage,
+                'standard' => $page instanceof StandardPage,
                 'canHide' => $this->pages->canHide($page),
                 'hidden' => $hidden,
                 'live' => $live,
@@ -171,7 +171,7 @@ class PageListQuery
         return $places;
     }
 
-    /** @param  array<string, array<string, true>>  $places */
+    /** @param array<string, array<string, true>> $places */
     private function menuText(SitePage $page, array $places): string
     {
         $found = [];

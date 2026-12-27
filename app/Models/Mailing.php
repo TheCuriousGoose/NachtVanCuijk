@@ -12,10 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * A mail to many people. The status only changes through App\Services\Mail\MailingSender.
- * The subject and the Markdown body may contain {voornaam}, {editie}, {datum} and {tijd}.
- */
+/** The status only changes through App\Services\Mail\MailingSender. */
 #[Fillable(['subject', 'body', 'button_label', 'button_url', 'audience', 'event_id', 'exclude_current', 'created_by'])]
 class Mailing extends Model
 {
@@ -50,11 +47,7 @@ class Mailing extends Model
         return $this->status === MailingStatus::Draft;
     }
 
-    /**
-     * Progress per recipient status.
-     *
-     * @return array{pending: int, sent: int, failed: int, skipped: int, total: int}
-     */
+    /** @return array{pending: int, sent: int, failed: int, skipped: int, total: int} */
     public function recipientCounts(): array
     {
         $counts = $this->recipients()->toBase()
@@ -71,7 +64,6 @@ class Mailing extends Model
         return $result + ['total' => array_sum($result)];
     }
 
-    /** A new draft with the same content and audience. */
     public function duplicate(?User $by = null): self
     {
         $copy = new self($this->only(['subject', 'body', 'button_label', 'button_url', 'audience', 'event_id', 'exclude_current']));

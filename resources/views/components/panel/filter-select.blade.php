@@ -3,7 +3,6 @@
     $current = request()->query($name, $selected);
     $current = is_bool($current) ? (string) (int) $current : (is_scalar($current) ? (string) $current : '');
     $id = $name.'-filter';
-    // A select without an "all" option is a chooser (the edition), never an active filter.
     $active = $all !== false && $current !== '';
 @endphp
 <div {{ $attributes->class(['panel-filter-select']) }}>

@@ -16,20 +16,15 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ViewErrorBag;
 
-/**
- * Every block component in its branches, with fixed content, so that the public HTML can be
- * compared with what it was. Nothing is read from a database.
- */
 final class BlockSamples
 {
     private const PHOTO = 'images/home/welcome-1400.jpg';
 
     private const WIDE = 'images/home/logo.png';
 
-    /** @return array<string, string> the HTML per sample of one block type */
+    /** @return array<string, string> */
     public static function render(BlockType $type): array
     {
-        // What the web middleware and .env would otherwise decide.
         view()->share('errors', new ViewErrorBag);
         config(['services.recaptcha.site_key' => null]);
         $html = [];
@@ -41,7 +36,6 @@ final class BlockSamples
         return $html;
     }
 
-    /** One file with all samples of a type, with the address of the site left out. */
     public static function document(BlockType $type): string
     {
         $document = '';
@@ -53,7 +47,7 @@ final class BlockSamples
         return str_replace([rtrim(asset(''), '/'), rtrim(url('/'), '/'), "\r\n"], ['ROOT', 'ROOT', "\n"], $document);
     }
 
-    /** @param  array<string, mixed>  $sample */
+    /** @param array<string, mixed> $sample */
     private static function component(BlockType $type, array $sample): string
     {
         $data = ($sample['data'] ?? []) + [
@@ -80,7 +74,7 @@ final class BlockSamples
         );
     }
 
-    /** @param  array<string, mixed>  $attributes */
+    /** @param array<string, mixed> $attributes */
     private static function event(array $attributes = []): Event
     {
         return (new Event)->forceFill($attributes + [
@@ -210,7 +204,7 @@ final class BlockSamples
         };
     }
 
-    /** @param  list<array{string, int, int}>  $rooms number, capacity, taken */
+    /** @param list<array{string, int, int}> $rooms */
     private static function rooms(array $rooms): \Illuminate\Support\Collection
     {
         return collect($rooms)->map(fn (array $room) => (new Classroom)->forceFill(['number' => $room[0], 'capacity' => $room[1], 'signups_count' => $room[2]]));

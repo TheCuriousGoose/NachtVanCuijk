@@ -6,7 +6,6 @@ use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** A new panel user. Adding a user needs the current password of the logged in user. */
 class UserRequest extends FormRequest
 {
     public function authorize(): bool

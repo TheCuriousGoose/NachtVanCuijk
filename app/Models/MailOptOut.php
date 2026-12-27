@@ -9,14 +9,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
-/** An address that gets no mailings. Confirmation mails are not affected. */
 #[Fillable(['email'])]
 class MailOptOut extends Model
 {
     /** @use HasFactory<MailOptOutFactory> */
     use HasFactory;
 
-    /** Opts an address out and withdraws its consent on every signup. Safe to repeat. */
     public static function add(string $email): self
     {
         $email = self::normalize($email);
@@ -28,7 +26,6 @@ class MailOptOut extends Model
         });
     }
 
-    /** Whether this address has opted out. */
     public static function covers(string $email): bool
     {
         return static::query()->where('email', self::normalize($email))->exists();

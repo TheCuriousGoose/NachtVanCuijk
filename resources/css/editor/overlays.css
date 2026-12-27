@@ -1,4 +1,3 @@
-/* Dialogs and short messages. */
 .editor-dialog {
     width: min(26rem, calc(100vw - 2rem));
     max-height: min(40rem, calc(100vh - 2rem));
@@ -127,7 +126,6 @@
     border-color: currentcolor;
 }
 
-/* Above the sheet on a narrow screen. */
 @media (max-width: 47.99em) {
     .editor-toasts {
         right: var(--space-2);

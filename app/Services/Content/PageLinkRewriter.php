@@ -14,7 +14,7 @@ class PageLinkRewriter
     public const string TEXT_LINK = '~(\]\([ \t]*<?|^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*<?)(/[^\s)>]*)~m';
 
     public function __construct(
-        private readonly DraftBlocks $blocks,
+        private readonly DraftBlockValidator $blocks,
         private readonly SiteMenu $menu,
         private readonly SiteSettings $settings,
     ) {}

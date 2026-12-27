@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-/** image_path is relative to public/, so render it with asset(). */
 #[Fillable(['title', 'image_path'])]
 class CompetitionGame extends Model
 {
@@ -40,28 +39,23 @@ class CompetitionGame extends Model
         return 'games';
     }
 
-    /**
-     * The editions that offer this game.
-     *
-     * @return BelongsToMany<Event, $this>
-     */
+    /** @return BelongsToMany<Event, $this> */
     public function events(): BelongsToMany
     {
         return $this->belongsToMany(Event::class)->withTimestamps();
     }
 
     /**
-     * The games of an edition: those it offers, and those with entries in it although it no longer
-     * offers them.
+     * Also the games an event no longer offers but that still have entries.
      *
      * @param  Builder<CompetitionGame>  $query
      */
     #[Scope]
-    protected function ofEdition(Builder $query, Event $edition): void
+    protected function ofEvent(Builder $query, Event $event): void
     {
         $query->where(fn (Builder $game) => $game
-            ->whereHas('events', fn (Builder $events) => $events->where('events.id', $edition->getKey()))
-            ->orWhereHas('signups', fn (Builder $signups) => $signups->where('signups.event_id', $edition->getKey())));
+            ->whereHas('events', fn (Builder $events) => $events->where('events.id', $event->getKey()))
+            ->orWhereHas('signups', fn (Builder $signups) => $signups->where('signups.event_id', $event->getKey())));
     }
 
     /** @return BelongsToMany<Signup, $this> */

@@ -5,8 +5,8 @@ namespace App\Mail;
 use App\Mail\Concerns\UsesSiteSettings;
 use App\Models\Mailing;
 use App\Models\MailingRecipient;
-use App\Services\Editions\CurrentEdition;
-use App\Support\Content\EditionText;
+use App\Services\Events\CurrentEventService;
+use App\Support\Content\EventPlaceholders;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -16,10 +16,6 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
-/**
- * One mail of a mailing. Without a recipient it is a preview or test: no unsubscribe link works
- * then. Preview the HTML with (new MailingMail($mailing))->render().
- */
 class MailingMail extends Mailable
 {
     use Queueable, SerializesModels, UsesSiteSettings;
@@ -71,7 +67,7 @@ class MailingMail extends Mailable
 
         // Markdown first, the values afterwards and escaped: a name can never add markup or a link.
         $html = Str::markdown($this->mailing->body, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
-        $html = strtr(strtr(EditionText::fillLinks($html), self::INLINE_STYLES), array_map('e', $placeholders));
+        $html = strtr(strtr(EventPlaceholders::fillLinks($html), self::INLINE_STYLES), array_map('e', $placeholders));
 
         $hasButton = filled($this->mailing->button_label)
             && preg_match('~^(https?://|mailto:)~i', (string) $this->mailing->button_url) === 1;
@@ -95,15 +91,11 @@ class MailingMail extends Mailable
         return trim((string) preg_replace('/\s+/', ' ', strtr($this->mailing->subject, $this->placeholders())));
     }
 
-    /**
-     * The values are those of the current edition at the moment of sending.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     private function placeholders(): array
     {
         $name = trim((string) preg_replace('/\s+/', ' ', $this->firstName ?? $this->recipient?->first_name ?? 'Voornaam'));
 
-        return ['{voornaam}' => $name === '' ? 'daar' : $name] + EditionText::values(app(CurrentEdition::class)->active());
+        return ['{voornaam}' => $name === '' ? 'daar' : $name] + EventPlaceholders::values(app(CurrentEventService::class)->active());
     }
 }

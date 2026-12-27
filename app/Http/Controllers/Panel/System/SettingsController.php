@@ -13,7 +13,6 @@ use Illuminate\View\View;
 
 class SettingsController extends Controller
 {
-    /** Users and how mail is sent. */
     public function index(): View
     {
         return view('panel.system.settings.index', [
@@ -23,7 +22,6 @@ class SettingsController extends Controller
         ]);
     }
 
-    /** What an organiser may change: names, addresses and links. */
     public function general(SiteSettings $settings): View
     {
         $values = [];

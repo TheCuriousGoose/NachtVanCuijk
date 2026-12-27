@@ -22,7 +22,7 @@ class ContactMessage extends Model
         return $this->belongsTo(Event::class);
     }
 
-    /** @param  Builder<ContactMessage>  $query */
+    /** @param Builder<ContactMessage> $query */
     #[Scope]
     protected function unread(Builder $query): void
     {

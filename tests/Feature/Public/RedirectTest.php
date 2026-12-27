@@ -48,7 +48,6 @@ class RedirectTest extends PublicTestCase
 
     public function test_index_php_redirects_when_the_web_server_runs_it_directly(): void
     {
-        // Here the script name is the base url, so the request reaches the home route.
         $response = $this->call('GET', '/index.php', server: [
             'SCRIPT_NAME' => '/index.php',
             'SCRIPT_FILENAME' => public_path('index.php'),

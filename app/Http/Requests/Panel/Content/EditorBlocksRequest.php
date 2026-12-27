@@ -2,17 +2,12 @@
 
 namespace App\Http\Requests\Panel\Content;
 
-use App\Exceptions\DraftInvalid;
-use App\Services\Content\DraftBlocks;
+use App\Exceptions\DraftInvalidException;
+use App\Services\Content\DraftBlockValidator;
 use Illuminate\Foundation\Http\FormRequest;
 
-/**
- * The blocks of the visual editor, for autosave (with "revision") and for rendering. This only
- * checks the outside; App\Services\Content\DraftBlocks checks every block.
- */
 class EditorBlocksRequest extends FormRequest
 {
-    /** Far more than a full page of long texts. */
     public const MAX_BYTES = 2_000_000;
 
     public function authorize(): bool
@@ -30,7 +25,7 @@ class EditorBlocksRequest extends FormRequest
         $body = (string) $this->getContent();
 
         if (strlen($body) > self::MAX_BYTES) {
-            throw new DraftInvalid(['blocks' => ['Deze pagina is te groot om op te slaan.']]);
+            throw new DraftInvalidException(['blocks' => ['Deze pagina is te groot om op te slaan.']]);
         }
 
         $data = json_decode($body, true, 16);
@@ -43,7 +38,7 @@ class EditorBlocksRequest extends FormRequest
     {
         return [
             'revision' => [$this->isMethod('PUT') ? 'required' : 'nullable', 'integer', 'min:0'],
-            'blocks' => ['present', 'array', 'list', 'max:'.DraftBlocks::MAX_BLOCKS],
+            'blocks' => ['present', 'array', 'list', 'max:'.DraftBlockValidator::MAX_BLOCKS],
         ];
     }
 

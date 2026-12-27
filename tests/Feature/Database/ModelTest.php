@@ -9,7 +9,7 @@ use App\Models\Signup;
 use App\Models\Sponsor;
 use App\Models\TimelineItem;
 use App\Models\User;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Events\CurrentEventService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -21,7 +21,7 @@ class ModelTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_editions_are_listed_newest_first_with_a_label(): void
+    public function test_events_are_listed_newest_first_with_a_label(): void
     {
         $spring = Event::factory()->create(['name' => 'Lente', 'starts_at' => '2023-04-20 17:00:00']);
         $winter = Event::factory()->create(['name' => 'Winter', 'starts_at' => '2023-12-21 17:00:00']);
@@ -34,7 +34,7 @@ class ModelTest extends TestCase
         $this->assertSame('Winter - 21 december 2023', $winter->select_label);
     }
 
-    public function test_signups_are_open_for_a_new_edition(): void
+    public function test_signups_are_open_for_a_new_event(): void
     {
         $event = Event::create(['name' => 'Nieuw', 'starts_at' => '2027-04-02 17:00:00']);
 
@@ -43,7 +43,7 @@ class ModelTest extends TestCase
         $this->assertFalse(Event::factory()->closed()->create()->fresh()->signups_open);
     }
 
-    public function test_activating_an_edition_leaves_exactly_one_active(): void
+    public function test_activating_an_event_leaves_exactly_one_active(): void
     {
         Event::factory()->active()->count(2)->create();
         $older = Event::factory()->create(['starts_at' => '2020-12-17 17:00:00']);
@@ -53,7 +53,7 @@ class ModelTest extends TestCase
         $this->assertTrue($older->is_active);
         $this->assertFalse($older->isDirty());
         $this->assertSame([$older->id], Event::where('is_active', true)->pluck('id')->all());
-        $this->assertTrue($older->is(app(CurrentEdition::class)->active()));
+        $this->assertTrue($older->is(app(CurrentEventService::class)->active()));
     }
 
     public function test_a_stale_instance_can_still_be_activated(): void
@@ -67,7 +67,7 @@ class ModelTest extends TestCase
         $this->assertSame([$first->id], Event::where('is_active', true)->pluck('id')->all());
     }
 
-    public function test_activating_a_deleted_edition_changes_nothing(): void
+    public function test_activating_a_deleted_event_changes_nothing(): void
     {
         $active = Event::factory()->active()->create();
         $deleted = Event::factory()->create();
@@ -79,10 +79,10 @@ class ModelTest extends TestCase
         } catch (ModelNotFoundException) {
         }
 
-        $this->assertTrue($active->is(app(CurrentEdition::class)->active()));
+        $this->assertTrue($active->is(app(CurrentEventService::class)->active()));
     }
 
-    public function test_a_new_edition_starts_empty_and_the_old_one_stays_intact(): void
+    public function test_a_new_event_starts_empty_and_the_old_one_stays_intact(): void
     {
         $old = Event::factory()->active()->create();
         $classroom = Classroom::factory()->create(['capacity' => 2]);
@@ -105,7 +105,7 @@ class ModelTest extends TestCase
         $this->assertSame([], $new->competitionGames->modelKeys());
     }
 
-    public function test_editions_and_games_are_linked_both_ways(): void
+    public function test_events_and_games_are_linked_both_ways(): void
     {
         $event = Event::factory()->has(CompetitionGame::factory()->count(2))->create();
         $game = $event->competitionGames()->first();

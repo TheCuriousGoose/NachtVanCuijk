@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Settings;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Mail\ContactMessageReceived;
 use App\Mail\SignupConfirmation;
 use App\Mail\TestMail;
@@ -11,14 +11,13 @@ use App\Models\ContactMessage;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\Settings\SiteSettings;
-use App\Support\Content\EditionText;
+use App\Support\Content\EventPlaceholders;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Mime\Email;
 use Tests\Feature\Mail\CreatesAudiences;
 use Tests\Feature\Public\PublicTestCase;
 
-/** A changed setting shows everywhere the value used to be fixed. */
 class SiteSettingsEffectTest extends PublicTestCase
 {
     use CreatesAudiences;
@@ -27,7 +26,6 @@ class SiteSettingsEffectTest extends PublicTestCase
     {
         parent::setUp();
 
-        // These tests look at the real messages of the array mailer, so the fake goes again.
         $this->app->forgetInstance('mail.manager');
         Mail::clearResolvedInstance('mail.manager');
         config([
@@ -70,7 +68,6 @@ class SiteSettingsEffectTest extends PublicTestCase
 
         $this->save(['discord_url' => '']);
         $this->get('/signup')->assertDontSee('discord.gg', false)->assertDontSee('Open onze Discord');
-        // A link of a block to an empty setting disappears too.
         $this->get('/contact')->assertDontSee('Open onze Discord');
     }
 
@@ -89,7 +86,7 @@ class SiteSettingsEffectTest extends PublicTestCase
     public function test_placeholders_work_as_text_as_link_and_in_a_button(): void
     {
         $event = $this->currentEvent();
-        $block = $event->blocks()->forPage(BlockPage::About)->where('type', BlockType::TextImage->value)->first();
+        $block = $event->blocks()->forPage(StandardPage::About)->where('type', BlockType::TextImage->value)->first();
         $block->update([
             'body' => "Kijk op [onze Instagram]({instagram}) of mail [ons](mailto:{email}).\n\n[Facebook]({facebook})\n\nAdres: {email}",
             'button_label' => 'Naar Discord',
@@ -110,7 +107,6 @@ class SiteSettingsEffectTest extends PublicTestCase
         $this->get('/about')
             ->assertSee('Kijk op onze Instagram of mail ons.')
             ->assertDontSee('Naar Discord')
-            // The paragraph that was only a link is gone, not left as a lonely word.
             ->assertDontSee('<p>Facebook</p>', false)
             ->assertDontSee('%7B', false)
             ->assertDontSee('mailto:', false);
@@ -118,25 +114,23 @@ class SiteSettingsEffectTest extends PublicTestCase
 
     public function test_a_placeholder_link_can_never_become_something_else(): void
     {
-        // A row changed by hand: not https, so it counts as empty.
         Setting::create(['key' => 'discord_url', 'value' => 'javascript:alert(1)']);
 
-        $this->assertNull(EditionText::link('{discord}'));
-        $this->assertSame('', EditionText::plain('{discord}', null));
-        $this->assertStringNotContainsString('javascript', (string) EditionText::html('[klik]({discord}) [en](mailto:{discord})', null));
+        $this->assertNull(EventPlaceholders::link('{discord}'));
+        $this->assertSame('', EventPlaceholders::plain('{discord}', null));
+        $this->assertStringNotContainsString('javascript', (string) EventPlaceholders::html('[klik]({discord}) [en](mailto:{discord})', null));
     }
 
-    public function test_the_location_is_used_for_new_editions_the_footer_and_the_texts(): void
+    public function test_the_location_is_used_for_new_events_the_footer_and_the_texts(): void
     {
         $this->save(['location_name' => 'Sporthal De Kwel', 'location_address' => 'Sportlaan 1']);
 
         $this->get('/')->assertSee('Sporthal De Kwel<br>Sportlaan 1', false);
-        $this->assertSame('Sporthal De Kwel, Sportlaan 1', EditionText::plain('{locatie}, {adres}', null));
+        $this->assertSame('Sporthal De Kwel, Sportlaan 1', EventPlaceholders::plain('{locatie}, {adres}', null));
 
         $event = $this->currentEvent(['location_name' => null, 'location_address' => null]);
         $this->assertSame('Sporthal De Kwel', $event->location_label);
 
-        // An edition with its own place keeps it; a new one gets the chosen one.
         $event->update(['location_name' => 'Eigen zaal']);
         $this->actingAs(User::factory()->create())
             ->get(route('panel.events.create'))
@@ -170,7 +164,6 @@ class SiteSettingsEffectTest extends PublicTestCase
         $this->assertSame(['env-antwoord@example.org'], array_map(fn ($address) => $address->getAddress(), $sent->getReplyTo()));
         $this->assertStringContainsString('mailto:info@denachtvancuijk.nl', $sent->getHtmlBody());
 
-        // Changed after the mail object was made, as with a mail that waits in the queue.
         $this->save(['sender_name' => 'Team LAN', 'reply_to_address' => 'nieuw@example.org', 'public_email' => 'vragen@example.org', 'discord_url' => 'https://discord.gg/nieuw']);
         Mail::to('jan@example.com')->send(clone $mail);
 
@@ -201,10 +194,8 @@ class SiteSettingsEffectTest extends PublicTestCase
     public function test_a_queued_mail_reads_the_settings_again(): void
     {
         config(['queue.default' => 'database']);
-        // Read now, as a long running worker may have done before the change.
         $this->assertSame('Nacht Van Cuijk', app(SiteSettings::class)->senderName());
         Mail::to('a@example.com')->queue(new TestMail);
-        // Written around the service, as another process would.
         Setting::create(['key' => 'sender_name', 'value' => 'Later']);
 
         $this->artisan('queue:work', ['connection' => 'database', '--stop-when-empty' => true])->assertSuccessful();

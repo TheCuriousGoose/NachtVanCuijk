@@ -1,0 +1,8 @@
+.competition-entries__heading {
+    margin: 0 0 var(--space-3);
+}
+
+.competition-entries__add {
+    flex: 1 1 14rem;
+    max-width: 24rem;
+}

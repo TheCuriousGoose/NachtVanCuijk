@@ -137,7 +137,6 @@ class UserManagementTest extends PanelTestCase
     public function test_changing_a_password_ends_the_other_sessions_of_that_user(): void
     {
         $other = User::factory()->create(['username' => 'ander', 'password' => 'oud-wachtwoord-12']);
-        // Another device still holds a session with the old password hash.
         $this->actingAs($this->admin)->put(route('panel.users.password', $other), [
             'current_password' => 'password',
             'password' => self::PASSWORD,
@@ -190,7 +189,6 @@ class UserManagementTest extends PanelTestCase
     {
         $other = User::factory()->create(['username' => 'ander']);
 
-        // The admin row disappears (as if another request removed it): the other user is then the last one.
         DB::table('users')->where('id', $this->admin->getKey())->delete();
 
         $this->delete(route('panel.users.destroy', $other), ['current_password' => 'password'])

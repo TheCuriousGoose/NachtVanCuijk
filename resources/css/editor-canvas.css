@@ -1,7 +1,4 @@
-/*
- * Loaded inside the page that is being edited, after the public CSS. Only outlines, hints and the
- * buttons drawn over the page; nothing here changes how the page is laid out.
- */
+/* Loaded in the edited page: nothing here may change how the page is laid out. */
 :root {
     --editor-accent: #c77dff;
     --editor-panel: #ffffff;
@@ -13,7 +10,6 @@
 
 [data-editor] {
     scroll-behavior: auto;
-    /* Keeps the line being typed clear of the buttons at the top. */
     scroll-padding-top: 8rem;
 }
 
@@ -22,7 +18,6 @@
     user-select: none;
 }
 
-/* Blocks */
 [data-editor-block] {
     outline: 0.0625rem dashed transparent;
     outline-offset: -0.125rem;
@@ -50,7 +45,6 @@
     opacity: 0.7;
 }
 
-/* Texts */
 [data-editor-field] {
     cursor: text;
     outline: 0.0625rem dashed transparent;
@@ -80,7 +74,6 @@
     outline: 0.125rem solid #ff9d9d;
 }
 
-/* A hint in an empty field; it is never saved and visitors never see it. */
 [data-editor-field][data-editor-format=plain][data-editor-empty]::before {
     content: attr(data-editor-hint);
     opacity: 0.5;
@@ -126,7 +119,6 @@
     user-select: all;
 }
 
-/* Photos */
 [data-editor-image] {
     cursor: pointer;
 }
@@ -152,7 +144,6 @@
     cursor: pointer;
 }
 
-/* A remark the server adds for the editor only. */
 .editor-note {
     width: fit-content;
     margin: 0 auto 0.75rem;
@@ -162,7 +153,6 @@
     font-size: 0.875rem;
 }
 
-/* A block with nothing to show on the site right now; the server marks it. */
 [data-editor-blank] {
     background-color: rgb(199 125 255 / 0.08);
 }
@@ -195,7 +185,6 @@
     color: inherit;
 }
 
-/* Buttons over the page */
 .editor-overlay {
     position: absolute;
     top: 0;
@@ -281,7 +270,6 @@
     white-space: nowrap;
 }
 
-/* The buttons of the panel, inside the dark page. */
 .editor-overlay .button,
 .editor-empty .button {
     min-height: 2.25rem;

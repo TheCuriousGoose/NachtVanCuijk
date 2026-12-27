@@ -15,7 +15,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\Feature\Panel\PanelTestCase;
 
-/** The upload rules that games, sponsors and timeline items share. */
 class ImageUploadTest extends PanelTestCase
 {
     protected function setUp(): void
@@ -30,7 +29,6 @@ class ImageUploadTest extends PanelTestCase
     public static function resources(): array
     {
         return [
-            // model, route, folder, column, form field, other input
             'games' => [CompetitionGame::class, 'games', 'games', 'image_path', 'image', ['title' => 'Rocket League']],
             'sponsors' => [Sponsor::class, 'sponsors', 'sponsors', 'logo_path', 'logo', ['name' => 'Bakkerij']],
             'timeline' => [TimelineItem::class, 'timeline', 'timeline', 'image_path', 'image', ['title' => 'Start', 'happened_on' => '2019-12-19']],
@@ -45,7 +43,6 @@ class ImageUploadTest extends PanelTestCase
             ->assertRedirect(route("panel.{$route}.index"));
 
         $path = $model::query()->sole()->{$column};
-        // The type and size of the stored file, not of what was sent.
         $this->assertMatchesRegularExpression("#^storage/{$folder}/[A-Za-z0-9]{32}-640x360\\.webp$#", $path);
         Storage::disk('public')->assertExists(substr($path, 8));
     }
@@ -185,7 +182,6 @@ class ImageUploadTest extends PanelTestCase
     public function test_bundled_images_are_never_deleted(string $model, string $route, string $folder, string $column, string $field, array $input): void
     {
         $bundled = 'images/sponsors/avm.png';
-        // A file with the same name on the disk must survive too.
         Storage::disk('public')->put($bundled, 'x');
         $replaced = $model::factory()->create([$column => $bundled]);
         $deleted = $model::factory()->create([$column => $bundled]);
@@ -240,7 +236,6 @@ class ImageUploadTest extends PanelTestCase
         $this->get(route("panel.{$route}.index"))->assertSee("storage/{$folder}/old.png");
     }
 
-    /** A real upload, so that the type is read from the content and not from the file name. */
     private function realUpload(string $name, string $content): UploadedFile
     {
         $path = tempnam(sys_get_temp_dir(), 'nvc');
@@ -257,7 +252,6 @@ class ImageUploadTest extends PanelTestCase
         return $model::factory()->create([$column => "storage/{$folder}/old.png"]);
     }
 
-    /** Makes the first query of this kind on an image table fail. */
     private function failOn(string $start): void
     {
         DB::beforeExecuting(function (string $query) use ($start): void {

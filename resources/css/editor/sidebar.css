@@ -1,4 +1,3 @@
-/* The panel beside the page; on a narrow screen a sheet at the bottom. */
 .editor-sidebar {
     display: flex;
     flex-direction: column;
@@ -105,7 +104,6 @@
     }
 }
 
-/* Contents */
 .editor-intro {
     margin: 0;
 }
@@ -225,7 +223,6 @@ textarea.editor-field__control {
     padding-left: var(--space-5);
 }
 
-/* Photo */
 .editor-photo-settings {
     display: flex;
     flex-direction: column;
@@ -298,7 +295,6 @@ textarea.editor-field__control {
     outline-offset: 0.1875rem;
 }
 
-/* Step drawings */
 .editor-icons {
     margin: 0;
     padding: 0;
@@ -357,7 +353,6 @@ textarea.editor-field__control {
     object-fit: contain;
 }
 
-/* Items */
 .editor-items {
     display: flex;
     flex-direction: column;
@@ -420,7 +415,6 @@ textarea.editor-field__control {
     padding: var(--space-3);
 }
 
-/* Narrower buttons, so that the name keeps room. */
 .editor-item__bar > .editor-icon-button {
     width: 2rem;
     min-width: 2rem;
@@ -431,7 +425,6 @@ textarea.editor-field__control {
     touch-action: none;
 }
 
-/* The list of blocks */
 .editor-outline {
     display: flex;
     flex-direction: column;

@@ -4,7 +4,6 @@
     list-style: none;
 }
 
-/* The line runs along the items; each has a dot at its date. */
 .public-timeline__item {
     position: relative;
     display: grid;

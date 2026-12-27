@@ -2,18 +2,16 @@
 
 namespace Tests\Feature\Panel\Content;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Models\Event;
 use App\Models\EventBlock;
-use App\Support\Content\FixedBlocks;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-/** Nothing from the browser is taken on trust. */
 class DraftValidationTest extends EditorTestCase
 {
-    /** @param  list<array<string, mixed>>  $blocks */
-    private function assertRefused(array $blocks, string $error, BlockPage $page = BlockPage::Home): void
+    /** @param list<array<string, mixed>> $blocks */
+    private function assertRefused(array $blocks, string $error, StandardPage $page = StandardPage::Home): void
     {
         $revision = $this->open($page)['revision'];
 
@@ -42,7 +40,7 @@ class DraftValidationTest extends EditorTestCase
         ];
     }
 
-    /** @param  array<string, mixed>  $values */
+    /** @param array<string, mixed> $values */
     #[DataProvider('unsafeValues')]
     public function test_unsafe_values_are_refused(array $values, string $field): void
     {
@@ -65,11 +63,11 @@ class DraftValidationTest extends EditorTestCase
         $this->assertRefused($blocks, "b{$steps->id}.items.i{$steps->items[0]->id}.icon");
     }
 
-    public function test_ids_of_other_pages_editions_and_blocks_are_refused(): void
+    public function test_ids_of_other_pages_events_and_blocks_are_refused(): void
     {
         $mine = $this->block(BlockType::Facts, [], [['title' => 'Mijn']]);
         $second = $this->block(BlockType::Facts, [], [['title' => 'Tweede']]);
-        $about = $this->block(BlockType::Facts, [], [['title' => 'Over']], BlockPage::About);
+        $about = $this->block(BlockType::Facts, [], [['title' => 'Over']], StandardPage::About);
         $other = $this->block(BlockType::Facts, [], [['title' => 'Ander']], event: Event::factory()->create());
         $blocks = $this->open()['blocks'];
 
@@ -86,7 +84,6 @@ class DraftValidationTest extends EditorTestCase
             $this->assertRefused($changed, "b{$mine->id}.items.count");
         }
 
-        // The same row twice, and another type for an existing block.
         $this->assertRefused([...$blocks, ['key' => 'n-2'] + $blocks[0]], 'n-2.type');
         $changed = $blocks;
         $changed[0]['type'] = 'steps';
@@ -103,7 +100,7 @@ class DraftValidationTest extends EditorTestCase
         $this->change(fn (array $blocks) => [['title' => 'Nieuw', 'position' => 9, 'event_id' => $other->id, 'page' => 'about'] + $blocks[0]])->assertOk();
 
         $block->refresh();
-        $this->assertSame(['Nieuw', 1, $this->event->id, BlockPage::Home], [$block->title, (int) $block->position, (int) $block->event_id, $block->page]);
+        $this->assertSame(['Nieuw', 1, $this->event->id, StandardPage::Home], [$block->title, (int) $block->position, (int) $block->event_id, $block->page]);
     }
 
     public function test_a_block_that_no_longer_exists_comes_back_as_a_new_one(): void
@@ -127,7 +124,6 @@ class DraftValidationTest extends EditorTestCase
         $this->assertRefused([...$blocks, $this->newBlock(BlockType::Sponsors, ['key' => 'n-1'])], 'n-1.type');
         $this->assertRefused([...$blocks, ['key' => 'n-1', 'type' => 'iframe']], 'n-1.type');
         $this->assertRefused([...$blocks, $this->newBlock(BlockType::Facts, ['key' => 'n-1', 'items' => array_map(fn () => $this->newItem(), range(1, 9))])], 'n-1.items.count');
-        // The hero stays first, visible and on the page.
         $this->assertRefused([$blocks[1], $blocks[0]], "b{$hero->id}.type");
         $this->assertRefused([['visible' => false] + $blocks[0], $blocks[1]], "b{$hero->id}.type");
         $this->assertRefused([$blocks[1]], 'blocks');
@@ -209,28 +205,19 @@ class DraftValidationTest extends EditorTestCase
 
     public function test_a_fixed_block_cannot_be_hidden_doubled_removed_or_put_elsewhere(): void
     {
-        // No type is fixed yet; pretend that the contact form is.
-        $this->app->instance(FixedBlocks::class, new class extends FixedBlocks
-        {
-            public function isFixed(BlockType $type): bool
-            {
-                return $type === BlockType::ContactForm;
-            }
-        });
-        $form = $this->block(BlockType::ContactForm, ['title' => 'Contact'], page: BlockPage::Contact);
-        $text = $this->block(BlockType::TextImage, ['title' => 'T'], page: BlockPage::Contact);
-        $config = $this->open(BlockPage::Contact);
+        $form = $this->block(BlockType::SignupForm, ['title' => 'Meedoen'], page: StandardPage::Signup);
+        $text = $this->block(BlockType::TextImage, ['title' => 'T'], page: StandardPage::Signup);
+        $config = $this->open(StandardPage::Signup);
         $blocks = $config['blocks'];
 
         $this->assertSame([true, false], array_column($blocks, 'fixed'));
-        $this->assertTrue(array_column($config['types'], null, 'type')['contact-form']['fixed']);
-        $this->assertRefused([$blocks[1]], 'blocks', BlockPage::Contact);
-        $this->assertRefused([['visible' => false] + $blocks[0], $blocks[1]], "b{$form->id}.type", BlockPage::Contact);
-        $this->assertRefused([...$blocks, $this->newBlock(BlockType::ContactForm, ['key' => 'n-1'])], 'n-1.type', BlockPage::Contact);
-        $this->assertRefused([$this->newBlock(BlockType::ContactForm, ['key' => 'n-1'])], 'n-1.type');
+        $this->assertTrue(array_column($config['types'], null, 'type')['signup-form']['fixed']);
+        $this->assertRefused([$blocks[1]], 'blocks', StandardPage::Signup);
+        $this->assertRefused([['visible' => false] + $blocks[0], $blocks[1]], "b{$form->id}.type", StandardPage::Signup);
+        $this->assertRefused([...$blocks, $this->newBlock(BlockType::SignupForm, ['key' => 'n-1'])], 'n-1.type', StandardPage::Signup);
+        $this->assertRefused([$this->newBlock(BlockType::SignupForm, ['key' => 'n-1'])], 'n-1.type');
 
-        // It can be moved and its words changed.
-        $this->change(fn (array $blocks) => [$blocks[1], ['title' => 'Bericht'] + $blocks[0]], BlockPage::Contact)->assertOk();
+        $this->change(fn (array $blocks) => [$blocks[1], ['title' => 'Aanmelden'] + $blocks[0]], StandardPage::Signup)->assertOk();
         $this->assertSame([$text->id, $form->id], EventBlock::query()->ordered()->pluck('id')->all());
 
     }

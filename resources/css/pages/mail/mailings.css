@@ -45,7 +45,6 @@
     font-size: var(--font-size-small);
 }
 
-/* The mail has its own colours; the frame only marks where it starts. */
 .mailing__preview {
     width: 100%;
     max-width: 42rem;

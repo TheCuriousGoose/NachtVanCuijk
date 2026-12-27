@@ -2,7 +2,6 @@
     margin: var(--space-7) 0 var(--space-3);
 }
 
-/* On phones each value goes under its name; from tablet up they are two columns. */
 .settings__mail {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -25,7 +24,6 @@
     max-width: 22rem;
 }
 
-/* One group of related settings; side by side where there is room. */
 .settings__group {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

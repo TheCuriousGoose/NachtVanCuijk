@@ -1,7 +1,6 @@
 @props(['event' => null])
 @php
-    // The footer shows where the given edition is, else the one on the website.
-    $event ??= $activeEdition;
+    $event ??= $activeEvent;
     $locationName = $event?->location_label ?? $site->locationName();
     $locationAddress = $event?->address_label ?? $site->locationAddress();
 @endphp

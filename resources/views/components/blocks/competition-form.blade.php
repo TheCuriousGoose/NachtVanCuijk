@@ -1,10 +1,10 @@
 @props(['block', 'event', 'data' => [], 'page' => 'competitions', 'heading' => 'h2', 'reverse' => false])
 @php
-    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkupRenderer::from($data, $event);
     $preview = $data['preview'] ?? false;
     $inert = $editor->on || $preview;
     $games = $data['games'] ?? collect();
-    $title = \App\Support\Content\EditionText::plain($block->title, $event);
+    $title = \App\Support\Content\EventPlaceholders::plain($block->title, $event);
 @endphp
 <section{{ $editor->block($block) }} class="public-section public-section--page">
     <div class="public-section__inner">
@@ -12,7 +12,7 @@
             @if ($editor->on || filled($title))
                 <{{ $heading }} class="public-section__title"{{ $editor->field('title') }}>{{ $editor->text($block->title) }}</{{ $heading }}>
             @endif
-            <x-editor.copy :editor="$editor" name="body" :text="$block->body" :event="$event" class="public-section__intro" />
+            <x-editor.block-text :editor="$editor" name="body" :text="$block->body" :event="$event" class="public-section__intro" />
         </header>
 
         @unless ($inert)
@@ -59,14 +59,14 @@
                     @if ($preview)
                         <p>In het voorbeeld kun je niets versturen.</p>
                     @endif
-                    <x-button variant="large" :disabled="$preview"><x-editor.label :editor="$editor" :block="$block" :event="$event" /></x-button>
+                    <x-button variant="large" :disabled="$preview"><x-editor.button-label :editor="$editor" :block="$block" :event="$event" /></x-button>
                 </div>
             </form>
         @endif
 
         @if ($editor->on && (! $event || $games->isEmpty()))
             {{ $editor->note(true, 'De knop van het formulier, dat nu niet te zien is:') }}
-            <x-button type="button" variant="large"><x-editor.label :editor="$editor" :block="$block" :event="$event" /></x-button>
+            <x-button type="button" variant="large"><x-editor.button-label :editor="$editor" :block="$block" :event="$event" /></x-button>
         @endif
     </div>
 </section>

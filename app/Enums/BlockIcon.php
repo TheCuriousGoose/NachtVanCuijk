@@ -4,7 +4,6 @@ namespace App\Enums;
 
 use Illuminate\Support\Facades\Blade;
 
-/** What can stand above a step: one of our own drawings, or a line icon of the pack. */
 enum BlockIcon: string
 {
     case Controller = 'controller';
@@ -60,7 +59,6 @@ enum BlockIcon: string
         };
     }
 
-    /** The name for <x-icon>, or null for a drawing. */
     public function symbol(): ?string
     {
         return match ($this) {
@@ -84,19 +82,16 @@ enum BlockIcon: string
         };
     }
 
-    /** The two sets are offered apart, because they do not look well together in one block. */
     public function group(): string
     {
         return $this->symbol() === null ? 'Tekeningen' : 'Pictogrammen';
     }
 
-    /** A drawing, relative to public/, for asset(). */
     public function path(): string
     {
         return "images/textures/ets-{$this->value}.webp";
     }
 
-    /** For an <img> in the editor: the file of a drawing, or the line icon in the cream of the drawings. */
     public function url(): string
     {
         return $this->symbol() === null

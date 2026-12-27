@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Enums\BlockPage;
+use App\Enums\StandardPage;
 use App\Services\Content\PageService;
 use Closure;
 use Illuminate\Http\Request;
@@ -14,7 +14,7 @@ class EnsurePageIsVisible
 
     public function handle(Request $request, Closure $next, string $page): Response
     {
-        abort_unless($this->pages->isOnWebsite(BlockPage::from($page)), 404);
+        abort_unless($this->pages->isOnWebsite(StandardPage::from($page)), 404);
 
         return $next($request);
     }

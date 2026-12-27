@@ -1,11 +1,9 @@
-// Run with: npm run test:js
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fromDom, isSupported, parse, plainFromDom, plainToDom, serialize, signature, toDom, writeBlock } from '../markdown.js';
 
 const TOKENS = ['{editie}', '{datum}', '{tijd}', '{eindtijd}', '{locatie}', '{adres}', '{frietkar}'];
 
-/* Just enough of the DOM for the converters. */
 class Text {
     nodeType = 3;
     nodeName = '#text';
@@ -73,7 +71,6 @@ const open = (raw) => {
     return { field, memory, save: () => fromDom(field, memory) };
 };
 
-/** What a text means, however it is written. */
 const meaning = (raw) => parse(raw, TOKENS).blocks.map(signature);
 
 const rewritten = (raw) => serialize({

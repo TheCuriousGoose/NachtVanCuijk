@@ -10,7 +10,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
 
-/** Consent and the fate of the confirmation mail on the public signup. */
 class SignupMailStatusTest extends TestCase
 {
     use CreatesAudiences;
@@ -22,7 +21,7 @@ class SignupMailStatusTest extends TestCase
 
         $this->withoutVite();
         config(['services.recaptcha.site_key' => null, 'services.recaptcha.secret_key' => null]);
-        $this->createEditions();
+        $this->createEvents();
     }
 
     #[DataProvider('consent')]

@@ -7,13 +7,13 @@ use App\Models\Event;
 use App\Models\Page;
 use App\Services\Content\PageLinkFinder;
 use App\Services\Content\PageService;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Events\CurrentEventService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PageTrashController extends Controller
 {
-    public function store(Request $request, PageService $pages, PageLinkFinder $links, CurrentEdition $events, Event $event, string $page): RedirectResponse
+    public function store(Request $request, PageService $pages, PageLinkFinder $links, CurrentEventService $currentEvent, Event $event, string $page): RedirectResponse
     {
         $page = $pages->findOrFail($page);
         abort_unless($page instanceof Page, 404);
@@ -21,7 +21,7 @@ class PageTrashController extends Controller
 
         return to_route('panel.pages.index', $event)
             ->with('success', "{$page->label()} staat in de prullenbak.")
-            ->with('warning', $links->warningFor($page, $event, $events->active()));
+            ->with('warning', $links->warningFor($page, $event, $currentEvent->active()));
     }
 
     public function restore(Request $request, PageService $pages, Event $event, string $page): RedirectResponse

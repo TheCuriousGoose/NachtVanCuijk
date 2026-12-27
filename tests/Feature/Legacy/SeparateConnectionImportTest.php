@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
-/** The old database stays separate and is only read. */
 class SeparateConnectionImportTest extends TestCase
 {
     use MigratesOldDatabase;

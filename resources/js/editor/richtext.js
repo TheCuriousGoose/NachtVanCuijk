@@ -1,4 +1,3 @@
-/* What typing in the page needs beyond the browser: clean pasting, placeholders, bold and links. */
 import { plainFromDom, tokenElement } from './markdown.js';
 
 export const changed = (field) => field.dispatchEvent(new field.ownerDocument.defaultView.Event('input', { bubbles: true }));
@@ -70,7 +69,6 @@ export function insertToken(field, token, tokenValue) {
     changed(field);
 }
 
-/** Plain text only; {placeholders} in it become chips again. */
 export function insertPlain(field, text, { tokens, tokenValue, rich }) {
     const document = field.ownerDocument;
     const clean = text.replace(/\r\n?/g, '\n').replace(/\t/g, ' ');
@@ -86,7 +84,6 @@ export function insertPlain(field, text, { tokens, tokenValue, rich }) {
                 return;
             }
 
-            // An empty line starts a paragraph, a single new line stays within it.
             document.execCommand(blank ? 'insertParagraph' : 'insertLineBreak');
             blank = false;
         }
@@ -117,7 +114,6 @@ export function selectedText(field) {
     return wordsOf(holder);
 }
 
-/** The words of copied content: an empty line between paragraphs, one line per list item. */
 function wordsOf(element) {
     const parts = [];
     let loose = null;
@@ -148,7 +144,6 @@ export function format(field, command) {
     changed(field);
 }
 
-/** The element around the cursor that matches, inside the field. */
 function around(field, selector) {
     const node = selectionIn(field)?.startContainer;
     const found = (node?.nodeType === 1 ? node : node?.parentElement)?.closest(selector);
@@ -156,7 +151,6 @@ function around(field, selector) {
     return found && found !== field && field.contains(found) ? found : null;
 }
 
-/** Turns the line with the cursor into a subheading, or a subheading back into text. */
 export function toggleHeading(field) {
     if (!selectionIn(field) || around(field, 'li')) {
         return;
@@ -193,7 +187,6 @@ export function linkAt(field, range) {
     return [...field.querySelectorAll('a')].find((link) => range.intersectsNode(link) && !range.collapsed) ?? null;
 }
 
-/** An address as people type it: "nachtvancuijk.nl" or "naam@school.nl" work too. */
 export function tidyUrl(value) {
     const url = value.trim();
 
@@ -208,7 +201,6 @@ export function tidyUrl(value) {
     return /^[^\s/:]+\.[a-z]{2,}(\/\S*)?$/i.test(url) ? `https://${url}` : url;
 }
 
-// {discord} and the like stand for an address from the settings.
 export const isSafeUrl = (url) => /^(\{(discord|instagram|facebook|email)\}|mailto:\{email\}|(\/(?![/\\])|https?:\/\/|mailto:)\S*)$/i.test(url);
 
 export function setLink(field, range, url) {

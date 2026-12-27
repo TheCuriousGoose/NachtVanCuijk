@@ -18,15 +18,15 @@
                 <x-form.select :options="$copies->all()" placeholder="Een lege pagina" />
             </x-form.field>
         @endif
-        <fieldset class="panel-form__full pages__places">
+        <fieldset class="panel-form__full page-list__places">
             <legend class="panel-form__legend">Meteen een link maken</legend>
             @if ($menuFull)
-                <p class="pages__full">Het menu is vol.</p>
+                <p class="page-list__full">Het menu is vol.</p>
             @else
                 <x-form.checkbox name="menu" label="Zet in het menu" />
             @endif
             @if ($footerFull)
-                <p class="pages__full">De footer is vol.</p>
+                <p class="page-list__full">De footer is vol.</p>
             @else
                 <x-form.checkbox name="footer" label="Zet in de footer" />
             @endif
@@ -38,6 +38,6 @@
     </form>
 
     @push('scripts')
-        @vite('resources/js/page-address.js')
+        @vite('resources/js/page-slug.js')
     @endpush
 </x-layouts.panel>

@@ -1,10 +1,8 @@
-/* Rounded game art with the title under it. A link on the home page, a check box on the competitions page. */
 .public-game-card {
     position: relative;
     min-width: 0;
 }
 
-/* Visually hidden, still focusable and announced. */
 .public-game-card__input {
     position: absolute;
     width: 0.0625rem;
@@ -51,7 +49,6 @@
     hyphens: auto;
 }
 
-/* A drawn check box, so the selection does not depend on colour alone. */
 .public-game-card__check {
     flex: none;
     width: 1.5rem;
@@ -87,7 +84,6 @@
     letter-spacing: 0;
 }
 
-/* The ring lies over the art, so choosing does not move anything. */
 .public-game-card__frame::after {
     content: '';
     position: absolute;

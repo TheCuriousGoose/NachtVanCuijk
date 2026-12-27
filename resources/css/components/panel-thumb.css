@@ -1,4 +1,3 @@
-/* CSS only block: a small preview in a table cell, on the same plate as on the public site. */
 .panel-thumb {
     display: inline-block;
     padding: var(--space-1);

@@ -7,7 +7,7 @@ use App\Models\Event;
 use App\Models\Signup;
 use App\Models\Sponsor;
 use App\Models\User;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Events\CurrentEventService;
 use App\Support\Legacy\LegacyImporter;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,7 +18,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
 
-/** The importer rules, with the old tables on a separate connection. */
 class ImportRulesTest extends TestCase
 {
     use BuildsOldDatabase;
@@ -80,7 +79,7 @@ class ImportRulesTest extends TestCase
         $classroom = Signup::where('email', 'klaas@example.com')->sole()->classroom;
         $this->assertSame('Z9', $classroom->number);
         $this->assertSame(0, $classroom->capacity);
-        $this->assertTrue(Classroom::withOccupancy(app(CurrentEdition::class)->active())->findOrFail($classroom->id)->isFull());
+        $this->assertTrue(Classroom::withOccupancy(app(CurrentEventService::class)->active())->findOrFail($classroom->id)->isFull());
     }
 
     public function test_orphaned_competition_rows_are_skipped_and_logged(): void
@@ -185,7 +184,6 @@ class ImportRulesTest extends TestCase
         $this->assertSame(603, $counts['competition_game_signup']);
     }
 
-    /** The real column types are unknown, so text columns and missing columns must work too. */
     public function test_it_tolerates_other_column_types_and_missing_columns_and_tables(): void
     {
         $schema = Schema::connection('legacy');
@@ -242,7 +240,6 @@ class ImportRulesTest extends TestCase
         $this->createOldTables('legacy');
         $this->seedOldData('legacy');
         $legacy = DB::connection('legacy');
-        // Without the key of the standard test table, the old data may contain doubles.
         Schema::connection('legacy')->drop('Users');
         Schema::connection('legacy')->create('Users', function (Blueprint $table) {
             $table->string('Username');
@@ -263,7 +260,6 @@ class ImportRulesTest extends TestCase
         $this->assertSame(str_repeat('9', 50), Signup::where('email', 'kim@example.com')->sole()->student_number);
     }
 
-    /** The signups of an imported edition are open only while its night is still to come. */
     #[DataProvider('dates')]
     public function test_signups_open_only_for_a_night_that_is_to_come(string $date, bool $open): void
     {

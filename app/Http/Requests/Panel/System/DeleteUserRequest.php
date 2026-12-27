@@ -4,7 +4,6 @@ namespace App\Http\Requests\Panel\System;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Deleting a user needs the current password of the logged in user. */
 class DeleteUserRequest extends FormRequest
 {
     public function authorize(): bool

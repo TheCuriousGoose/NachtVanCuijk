@@ -23,11 +23,7 @@ class Classroom extends Model
         return $this->hasMany(Signup::class);
     }
 
-    /**
-     * Adds signups_count: the number of signups of this classroom for the given event.
-     *
-     * @param  Builder<Classroom>  $query
-     */
+    /** @param Builder<Classroom> $query */
     #[Scope]
     protected function withOccupancy(Builder $query, Event $event): void
     {

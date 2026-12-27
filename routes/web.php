@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\BlockPage;
+use App\Enums\StandardPage;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\Public\CompetitionSignupController;
 use App\Http\Controllers\Public\ContactController;
@@ -16,15 +16,15 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\ValidateSignature;
 use Illuminate\Support\Facades\Route;
 
-$page = fn (string $uri, BlockPage $page) => Route::get($uri, PageController::class)->defaults('page', $page->value);
+$page = fn (string $uri, StandardPage $page) => Route::get($uri, PageController::class)->defaults('page', $page->value);
 
-$page('/', BlockPage::Home)->name('home');
-$page('/about', BlockPage::About)->name('about');
-$page('/signup', BlockPage::Signup)->name('signup.create');
-$page('/competitions', BlockPage::Competitions)->name('competitions.create');
-$page('/make-a-wish', BlockPage::Charity)->name('make-a-wish');
-$page('/contact', BlockPage::Contact)->name('contact');
-$page('/terms', BlockPage::Terms)->name('terms');
+$page('/', StandardPage::Home)->name('home');
+$page('/about', StandardPage::About)->name('about');
+$page('/signup', StandardPage::Signup)->name('signup.create');
+$page('/competitions', StandardPage::Competitions)->name('competitions.create');
+$page('/make-a-wish', StandardPage::MakeAWish)->name('make-a-wish');
+$page('/contact', StandardPage::Contact)->name('contact');
+$page('/terms', StandardPage::Terms)->name('terms');
 
 Route::controller(SignupController::class)->prefix('signup')->name('signup.')->group(function (): void {
     // block: a double tap must see in the session that the first request succeeded.
@@ -33,12 +33,11 @@ Route::controller(SignupController::class)->prefix('signup')->name('signup.')->g
 });
 Route::get('/calendar/{event}.ics', EventCalendarController::class)->name('calendar');
 Route::post('/competitions', [CompetitionSignupController::class, 'store'])
-    ->middleware([EnsurePageIsVisible::class.':'.BlockPage::Competitions->value, 'throttle:competitions'])->name('competitions.store');
+    ->middleware([EnsurePageIsVisible::class.':'.StandardPage::Competitions->value, 'throttle:competitions'])->name('competitions.store');
 Route::post('/contact', [ContactController::class, 'store'])
-    ->middleware([EnsurePageIsVisible::class.':'.BlockPage::Contact->value, 'throttle:contact'])->name('contact.store');
+    ->middleware([EnsurePageIsVisible::class.':'.StandardPage::Contact->value, 'throttle:contact'])->name('contact.store');
 
-// The unsubscribe link of a mailing. The signature is the proof, so there is no login, and mail
-// programs can POST to it (one-click unsubscribe) without a CSRF token.
+// The signature is the proof: no login, and mail programs may POST without a CSRF token.
 Route::controller(UnsubscribeController::class)
     ->prefix('unsubscribe')
     ->name('mailings.')
@@ -49,8 +48,7 @@ Route::controller(UnsubscribeController::class)
         Route::post('/{recipient}', 'store')->withoutMiddleware(PreventRequestForgery::class)->name('unsubscribe.store');
     });
 
-// A direct request for /index.php is mostly handled by PageController, because the web server then
-// runs the front controller itself.
+// The web server mostly runs /index.php itself, so PageController handles that case.
 foreach ([
     'index.php' => 'home',
     'index_old.php' => 'home',

@@ -99,25 +99,24 @@ class PublicComponentTest extends ComponentTestCase
     {
         $html = $this->render('<x-public.rich-text :text="$text" />', ['text' => "**vet** <img src=x onerror=alert(1)>\n\n- een"]);
 
-        $this->assertXpathCount(1, '//div[@class="public-text"]//strong', $html);
-        $this->assertXpathCount(1, '//div[@class="public-text"]//li', $html);
+        $this->assertXpathCount(1, '//div[@class="public-rich-text"]//strong', $html);
+        $this->assertXpathCount(1, '//div[@class="public-rich-text"]//li', $html);
         $this->assertXpathCount(0, '//img', $html);
         $this->assertSame('', trim($this->render('<x-public.rich-text :text="null" />')));
     }
 
     public function test_place_is_a_radio_with_the_places_left(): void
     {
-        $html = $this->render('<x-public.place :id="7" number="A1.01" :capacity="20" :taken="11" checked />');
+        $html = $this->render('<x-public.classroom-choice :id="7" number="A1.01" :capacity="20" :taken="11" checked />');
 
-        $this->assertXpathCount(1, '//label[@class="public-place"][@for="classroom_id-7"]/input[@type="radio"][@name="classroom_id"][@value="7"][@checked]', $html);
-        $this->assertSame(['9 vrij'], $this->texts('//span[@class="public-place__free"]', $html));
+        $this->assertXpathCount(1, '//label[@class="public-classroom-choice"][@for="classroom_id-7"]/input[@type="radio"][@name="classroom_id"][@value="7"][@checked]', $html);
+        $this->assertSame(['9 vrij'], $this->texts('//span[@class="public-classroom-choice__free"]', $html));
 
-        // A full room cannot be chosen, also not by old input, and more signups than seats stay "vol".
-        $full = $this->render('<x-public.place :id="8" number="B" :capacity="2" :taken="5" checked />');
+        $full = $this->render('<x-public.classroom-choice :id="8" number="B" :capacity="2" :taken="5" checked />');
 
         $this->assertXpathCount(1, '//input[@disabled]', $full);
         $this->assertXpathCount(0, '//input[@checked]', $full);
-        $this->assertSame(['vol'], $this->texts('//span[@class="public-place__free"]', $full));
+        $this->assertSame(['vol'], $this->texts('//span[@class="public-classroom-choice__free"]', $full));
     }
 
     public function test_game_card_with_href_is_a_link_without_a_check_box(): void

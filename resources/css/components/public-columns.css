@@ -12,7 +12,6 @@
     min-width: 0;
 }
 
-/* Logo or heading: one height, so the columns line up. */
 .public-columns__head {
     display: flex;
     flex-direction: column;
@@ -46,7 +45,7 @@
     font-size: clamp(1.75rem, 1.2rem + 2vw, 2.375rem);
 }
 
-.public-columns__item .public-text {
+.public-columns__item .public-rich-text {
     margin-top: var(--space-5);
 }
 

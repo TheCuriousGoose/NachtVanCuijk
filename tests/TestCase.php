@@ -8,10 +8,7 @@ use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
-    /**
-     * A test that acts as production leaves the trusted hosts on the request class, which outlives
-     * the application of that test.
-     */
+    /** Trusted hosts live on the request class and outlive the application of a production test. */
     protected function tearDown(): void
     {
         Request::setTrustedHosts([]);
@@ -32,10 +29,7 @@ abstract class TestCase extends BaseTestCase
         return parent::setUpTraits();
     }
 
-    /**
-     * One test sends several requests to one application. Like a real request, each starts with nothing
-     * remembered by the scoped services.
-     */
+    /** Like a real request, each one starts with nothing remembered by the scoped services. */
     public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
     {
         $this->app->forgetScopedInstances();
@@ -44,8 +38,7 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Tests drop all tables, so only an in-memory or temporary sqlite database, or a database
-     * whose name ends in _test on 127.0.0.1, is allowed.
+     * Tests drop all tables: only temporary sqlite or a *_test database on 127.0.0.1 is allowed.
      *
      * @param  array<string, mixed>  $connection
      *

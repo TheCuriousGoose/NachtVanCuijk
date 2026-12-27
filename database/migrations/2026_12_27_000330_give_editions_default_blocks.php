@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\Event;
-use App\Services\Content\PageBlocks;
+use App\Services\Content\BlockService;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -11,7 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         foreach (Event::query()->whereDoesntHave('blocks')->orderBy('id')->get() as $event) {
-            app(PageBlocks::class)->createDefaults($event);
+            app(BlockService::class)->createDefaults($event);
         }
     }
 

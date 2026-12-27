@@ -25,20 +25,20 @@
         <p class="panel-nav__title">Nacht van Cuijk <span class="panel-nav__subtitle">Beheer</span></p>
         <button type="button" class="panel-nav__toggle" data-nav-toggle aria-expanded="false" aria-controls="panel-nav-menu"><x-icon name="menu" />Menu</button>
     </div>
-    @if ($workingEdition)
-        <form class="panel-edition" method="POST" action="{{ route('panel.edition.choose') }}">
+    @if ($selectedEvent)
+        <form class="panel-event-selection" method="POST" action="{{ route('panel.event-selection.update') }}">
             @csrf
             <input type="hidden" name="from" value="{{ request()->route()?->getName() }}">
-            <label class="panel-edition__label" for="panel-edition">Je werkt in editie</label>
-            <div class="panel-edition__row">
-                <select class="panel-edition__select" id="panel-edition" name="edition">
-                    @foreach ($editionChoices as $choice)
-                        <option value="{{ $choice->id }}" @selected($choice->is($workingEdition))>{{ $choice->formatted_date }}, {{ $choice->name }}</option>
+            <label class="panel-event-selection__label" for="panel-event-selection">Je werkt in editie</label>
+            <div class="panel-event-selection__row">
+                <select class="panel-event-selection__select" id="panel-event-selection" name="event">
+                    @foreach ($eventChoices as $choice)
+                        <option value="{{ $choice->id }}" @selected($choice->is($selectedEvent))>{{ $choice->formatted_date }}, {{ $choice->name }}</option>
                     @endforeach
                 </select>
-                <button type="submit" class="panel-edition__submit">Wissel</button>
+                <button type="submit" class="panel-event-selection__submit">Wissel</button>
             </div>
-            <p class="panel-edition__state">{{ $workingEdition->is_active ? 'Deze staat op de website.' : 'Deze staat niet op de website.' }}</p>
+            <p class="panel-event-selection__state">{{ $selectedEvent->is_active ? 'Deze staat op de website.' : 'Deze staat niet op de website.' }}</p>
         </form>
     @endif
     <nav class="panel-nav__menu" id="panel-nav-menu" data-nav-menu data-open-class="panel-nav__menu--open" aria-label="Panelmenu">

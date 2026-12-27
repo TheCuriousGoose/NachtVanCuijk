@@ -8,14 +8,13 @@ use App\Models\Signup;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Mime\Email;
 
-/** A current and a previous edition with signups, and a look at what was actually sent. */
 trait CreatesAudiences
 {
     protected Event $previous;
 
     protected Event $current;
 
-    protected function createEditions(): void
+    protected function createEvents(): void
     {
         $this->previous = Event::factory()->create(['starts_at' => '2026-06-05 17:00:00']);
         $this->current = Event::factory()->active()->create(['name' => 'Nacht van Cuijk XX', 'starts_at' => '2027-03-05 17:00:00']);
@@ -27,7 +26,6 @@ trait CreatesAudiences
         return Signup::factory()->for($event)->create($attributes + ['email' => $email, 'classroom_id' => null]);
     }
 
-    /** A draft for the previous edition with one signup per address. */
     protected function draftFor(string ...$emails): Mailing
     {
         foreach ($emails as $email) {
@@ -46,7 +44,7 @@ trait CreatesAudiences
             ->all();
     }
 
-    /** @return list<string> the recipients of everything that was sent, in order */
+    /** @return list<string> */
     protected function sentTo(): array
     {
         return array_map(fn (Email $mail) => $mail->getTo()[0]->getAddress(), $this->sentMails());

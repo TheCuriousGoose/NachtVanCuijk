@@ -2,10 +2,10 @@
 
 namespace App\Support\Settings;
 
-use App\Enums\BlockPage;
+use App\Enums\StandardPage;
 use App\Rules\SafeLink;
 use App\Services\Content\PageService;
-use App\Support\Content\EditionText;
+use App\Support\Content\EventPlaceholders;
 use App\Support\Content\SitePage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -28,8 +28,8 @@ final readonly class MenuLink
             return $page !== null && self::pages()->isOnWebsite($page) ? new self(url($page->path()), false, $page) : null;
         }
 
-        if (in_array($link, EditionText::LINKS, true)) {
-            $url = EditionText::link($link);
+        if (in_array($link, EventPlaceholders::LINKS, true)) {
+            $url = EventPlaceholders::link($link);
 
             return $url === null ? null : new self($url, str_starts_with($url, 'https://'));
         }
@@ -47,7 +47,7 @@ final readonly class MenuLink
 
     public function isCurrent(): bool
     {
-        if ($this->page instanceof BlockPage) {
+        if ($this->page instanceof StandardPage) {
             return request()->routeIs($this->page->activeRoutes());
         }
 
@@ -56,12 +56,12 @@ final readonly class MenuLink
 
     public function isHome(): bool
     {
-        return $this->page === BlockPage::Home;
+        return $this->page === StandardPage::Home;
     }
 
     public function isTerms(): bool
     {
-        return $this->page === BlockPage::Terms;
+        return $this->page === StandardPage::Terms;
     }
 
     public static function problem(string $link): ?string
@@ -70,7 +70,7 @@ final readonly class MenuLink
             return null;
         }
 
-        if (in_array($link, EditionText::LINKS, true)) {
+        if (in_array($link, EventPlaceholders::LINKS, true)) {
             return 'Niet ingevuld bij Instellingen';
         }
 
@@ -136,7 +136,7 @@ final readonly class MenuLink
     {
         $key = substr($link, 5);
 
-        return BlockPage::tryFrom($key) !== null ? BlockPage::fromLink($key) : self::pages()->find($key);
+        return StandardPage::tryFrom($key) !== null ? StandardPage::fromLink($key) : self::pages()->find($key);
     }
 
     private static function pages(): PageService

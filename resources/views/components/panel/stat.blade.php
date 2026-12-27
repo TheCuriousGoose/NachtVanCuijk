@@ -1,4 +1,3 @@
-{{-- One headline number with the question it answers as its label. At most one hero per page. --}}
 @props(['label', 'value', 'hero' => false, 'icon' => null])
 <div {{ $attributes->class(['panel-stat', 'panel-stat--hero' => $hero]) }}>
     <p class="panel-stat__label">

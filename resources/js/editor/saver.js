@@ -1,7 +1,4 @@
-/*
- * Saves the blocks to the draft shortly after every change. Work is never thrown away: without a
- * connection or a login it is kept, also in this browser, and tried again.
- */
+/* Work is never thrown away: without a connection or login it is kept in this browser and retried. */
 import { isLoggedOut, refreshToken, request } from './api.js';
 
 const WAIT = 1200;
@@ -43,7 +40,6 @@ export function createSaver({ urls, revision, hasDraft, getBlocks, backupKey, on
             set('pending');
             timer = setTimeout(save, WAIT);
         },
-        /** Saves now; false when the work could not be saved. */
         async flush() {
             clearTimeout(timer);
 
@@ -81,7 +77,6 @@ export function createSaver({ urls, revision, hasDraft, getBlocks, backupKey, on
 
             return saver.flush();
         },
-        /** After publishing or discarding the server's blocks are the saved state. */
         adopt(next, nextRevision, draft) {
             clearTimeout(timer);
             saver.revision = nextRevision;
@@ -103,7 +98,6 @@ export function createSaver({ urls, revision, hasDraft, getBlocks, backupKey, on
             set('loggedout');
             onLoggedOut(true);
         },
-        /** Work of an earlier visit that never reached the server. */
         leftover() {
             try {
                 const stored = JSON.parse(localStorage.getItem(backupKey) ?? 'null');
@@ -137,7 +131,7 @@ export function createSaver({ urls, revision, hasDraft, getBlocks, backupKey, on
         try {
             localStorage.removeItem(backupKey);
         } catch {
-            // Nothing to do.
+            // Storage is blocked; there is nothing to forget.
         }
     }
 
@@ -164,7 +158,6 @@ export function createSaver({ urls, revision, hasDraft, getBlocks, backupKey, on
         running = send(blocks, keepalive).finally(() => {
             running = null;
 
-            // Typing went on while saving.
             if (status === 'saved' && saver.dirty) {
                 saver.schedule();
             }
@@ -203,7 +196,6 @@ export function createSaver({ urls, revision, hasDraft, getBlocks, backupKey, on
     }
 
     window.addEventListener('online', () => saver.dirty && save());
-    // Back from logging in on another tab.
     window.addEventListener('focus', () => saver.loggedOut && saver.retry());
 
     return saver;

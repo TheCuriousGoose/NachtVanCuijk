@@ -2,11 +2,10 @@
 
 namespace App\Rules;
 
-use App\Support\Content\EditionText;
+use App\Support\Content\EventPlaceholders;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-/** A link an organiser may put on a page: a page of this site, https or mailto. */
 class SafeLink implements ValidationRule
 {
     public static function message(): string
@@ -16,8 +15,7 @@ class SafeLink implements ValidationRule
 
     public static function allows(string $url): bool
     {
-        // Stands for an address from the settings, which is checked when it is filled in.
-        if (in_array($url, EditionText::LINKS, true)) {
+        if (in_array($url, EventPlaceholders::LINKS, true)) {
             return true;
         }
 

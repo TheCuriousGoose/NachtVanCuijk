@@ -40,8 +40,6 @@ class CreatePanelUser extends Command
     }
 
     /**
-     * Validates the input and prints the errors.
-     *
      * @param  array<string, string>  $input
      * @param  array<string, array<int, mixed>>  $rules
      */

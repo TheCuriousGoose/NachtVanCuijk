@@ -1,9 +1,9 @@
 @props(['block', 'event', 'data' => [], 'page' => 'contact', 'heading' => 'h2', 'reverse' => false])
 @php
-    $title = \App\Support\Content\EditionText::plain($block->title, $event);
+    $title = \App\Support\Content\EventPlaceholders::plain($block->title, $event);
     $preview = $data['preview'] ?? false;
     $status = session('contact_status');
-    $editor = \App\Support\Content\EditorMarkup::from($data, $event);
+    $editor = \App\Support\Content\EditorMarkupRenderer::from($data, $event);
     $inert = $editor->on || $preview;
 @endphp
 <section{{ $editor->block($block) }} class="public-section public-section--page public-contact">
@@ -11,7 +11,7 @@
         @if ($editor->on || filled($title))
             <{{ $heading }} class="public-section__title"{{ $editor->field('title') }}>{{ $editor->text($block->title) }}</{{ $heading }}>
         @endif
-        <x-editor.rich :editor="$editor" name="body" :text="$block->body" :event="$event" class="public-contact__intro" />
+        <x-editor.rich-text :editor="$editor" name="body" :text="$block->body" :event="$event" class="public-contact__intro" />
 
         @if ($status)
             <x-alert type="success" :message="$status" class="form-alert" tabindex="-1" autofocus />
@@ -47,7 +47,7 @@
                 <p class="public-contact__privacy">In het voorbeeld kun je niets versturen.</p>
             @endif
             <div>
-                <x-button variant="large" :disabled="$preview"><x-editor.label :editor="$editor" :block="$block" :event="$event" /></x-button>
+                <x-button variant="large" :disabled="$preview"><x-editor.button-label :editor="$editor" :block="$block" :event="$event" /></x-button>
             </div>
         </form>
     </div>

@@ -1,16 +1,8 @@
-/*
- * The stored texts are a small piece of Markdown: paragraphs, subheadings, bold, italic, links,
- * simple lists, line breaks and {placeholders}. This module reads it, writes it and converts it to and from the
- * editable DOM. The rule that matters most: a paragraph nobody changed is written back exactly as
- * it was, byte for byte. It has no dependencies, so node can test it.
- */
-
 const PUNCTUATION = /[!-/:-@[-`{-~\p{P}\p{S}]/u;
 const ASCII_PUNCTUATION = /[!-/:-@[-`{-~]/;
 const ALNUM = /[\p{L}\p{N}]/u;
 const LIST_LINE = /^ {0,3}([-*+]|\d{1,9}[.)])(?:[ \t]+|$)/;
 
-// A subheading; one without words is left to the plain text field.
 const HEADING = /^ {0,3}(#{1,6})[ \t]+(?=[^ \t#])(.*?)(?:[ \t]+#+)?[ \t]*$/;
 const HEADING_START = /^ {0,3}#{1,6}(?:[ \t]|$)/;
 
@@ -38,12 +30,10 @@ export function isSupported(raw) {
         return false;
     }
 
-    // A list glued to a paragraph, or list items that run over several lines.
     return text.split(/\n[ \t]*\n/).every((chunk) => {
         const lines = chunk.split('\n').filter((line) => line.trim() !== '');
         const listed = lines.filter((line) => LIST_LINE.test(line)).length;
 
-        // A subheading stands alone between empty lines.
         if (lines.some((line) => HEADING_START.test(line))) {
             return lines.length === 1 && HEADING.test(lines[0]);
         }
@@ -51,8 +41,6 @@ export function isSupported(raw) {
         return listed === 0 || listed === lines.length;
     });
 }
-
-/* Reading ------------------------------------------------------------------------------------- */
 
 function flanking(source, start, end) {
     const before = start === 0 ? ' ' : source[start - 1];
@@ -71,7 +59,6 @@ function flanking(source, start, end) {
     return { canOpen: left, canClose: right };
 }
 
-/** Reads "(url "title")" after a link text; returns null when there is no complete destination. */
 function destination(source, start) {
     if (source[start] !== '(') {
         return null;
@@ -190,7 +177,6 @@ function emphasis(nodes) {
     return flatten(nodes);
 }
 
-/** Turns what is left of the delimiters and brackets into text and joins neighbouring text. */
 function flatten(nodes) {
     const out = [];
 
@@ -330,7 +316,6 @@ function readBlock(source, tokens) {
     return { type: 'p', inlines: trim(parseInline(source, tokens)) };
 }
 
-/** Spaces around a paragraph mean nothing in Markdown. */
 export function trim(inlines) {
     const out = inlines.map((node) => (node.type === 'text' ? { ...node } : node));
 
@@ -369,8 +354,6 @@ export function parse(raw, tokens = []) {
 
     return { eol, prefix, suffix, blocks };
 }
-
-/* Writing ------------------------------------------------------------------------------------- */
 
 /** Backslashes only where Markdown would otherwise read a character as formatting. */
 function escapeText(value, lineStart, nextChar, prevChar) {
@@ -456,10 +439,7 @@ const firstChar = (node) => {
     return node.type === 'break' ? '\n' : node.type === 'token' ? '{' : node.type === 'link' ? '[' : '*';
 };
 
-/**
- * "** word **" is not bold, so spaces move outside the markers; punctuation too when a letter
- * follows right after ("**Let op!**nu" would stay literal).
- */
+/* "** word **" is not bold and "**Let op!**nu" stays literal, so spaces and punctuation move out. */
 function tidyEmphasis(inlines) {
     let out = [];
 
@@ -636,7 +616,6 @@ export function serialize(doc) {
     return doc.eol === '\r\n' ? text.replace(/\r?\n/g, '\r\n') : text;
 }
 
-/** What a block looks like, without how it was written. */
 export function signature(block) {
     const inline = (node) => {
         if (node.type === 'text') {
@@ -660,8 +639,6 @@ export function signature(block) {
 
     return JSON.stringify([block.type === 'heading' ? `h${block.level}` : 'p', block.inlines.map(inline)]);
 }
-
-/* To and from the editable DOM ----------------------------------------------------------------- */
 
 function inlineToDom(node, document, tokenValue) {
     if (node.type === 'text') {
@@ -706,10 +683,6 @@ export function tokenElement(token, document, tokenValue) {
     return span;
 }
 
-/**
- * Fills an element with a text. memory remembers per paragraph how it was written, so that
- * fromDom() can give an untouched paragraph back unchanged.
- */
 export function toDom(raw, element, { tokens = [], tokenValue = (token) => token, memory }) {
     const document = element.ownerDocument;
     const doc = parse(raw, tokens);
@@ -729,7 +702,6 @@ export function toDom(raw, element, { tokens = [], tokenValue = (token) => token
                 node.appendChild(li);
             });
         } else if (block.type === 'heading') {
-            // As on the site, where a page has only one main heading.
             node = document.createElement(`h${Math.max(2, block.level)}`);
             node.setAttribute('data-md-level', String(block.level));
             block.inlines.forEach((child) => node.appendChild(inlineToDom(child, document, tokenValue)));
@@ -796,7 +768,6 @@ function inlinesFromDom(nodes) {
     return mergeText(out);
 }
 
-/** The elements that each make one paragraph or list; loose text in between counts as one too. */
 function blocksFromDom(element) {
     const blocks = [];
     let loose = [];
@@ -858,8 +829,6 @@ export function fromDom(element, memory) {
 
     return serialize({ ...field, blocks });
 }
-
-/* One line texts: titles and labels, plain text with placeholders. ------------------------------ */
 
 export function plainToDom(raw, element, { tokens = [], tokenValue = (token) => token }) {
     const document = element.ownerDocument;

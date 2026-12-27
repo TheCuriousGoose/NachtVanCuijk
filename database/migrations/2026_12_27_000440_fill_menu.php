@@ -2,7 +2,7 @@
 
 use App\Models\MenuColumn;
 use App\Models\MenuItem;
-use App\Support\Settings\DefaultMenu;
+use App\Support\Settings\DefaultMenuBuilder;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +15,7 @@ return new class extends Migration
             return;
         }
 
-        DB::transaction(fn () => DefaultMenu::store());
+        DB::transaction(fn () => DefaultMenuBuilder::store());
     }
 
     public function down(): void

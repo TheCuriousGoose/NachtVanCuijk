@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Panel\Content;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Page;
-use App\Services\Content\PageDrafts;
+use App\Services\Content\PageDraftService;
 use App\Services\Content\PageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PageCopyController extends Controller
 {
-    public function __invoke(Request $request, PageService $pages, PageDrafts $drafts, Event $event, string $page): RedirectResponse
+    public function __invoke(Request $request, PageService $pages, PageDraftService $drafts, Event $event, string $page): RedirectResponse
     {
         $page = $pages->findOrFail($page);
         abort_unless($page instanceof Page, 404);

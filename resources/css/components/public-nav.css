@@ -3,7 +3,6 @@
     z-index: 100;
 }
 
-/* On the home page the header lies over the hero photo. */
 .public-nav--overlay {
     position: absolute;
     inset: 0 0 auto 0;
@@ -41,7 +40,6 @@
 .public-nav__logo-image {
     display: block;
     width: auto;
-    /* Smaller on narrow phones, so the logo, menu button and action stay on one line. */
     height: clamp(1.5rem, 14vw - 1rem, var(--logo-height));
 }
 
@@ -179,7 +177,6 @@
         border: 0;
     }
 
-    /* Home is the logo here. */
     .public-nav__item--mobile-only {
         display: none;
     }

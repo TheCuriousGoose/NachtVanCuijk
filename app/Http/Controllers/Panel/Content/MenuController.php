@@ -36,7 +36,7 @@ class MenuController extends Controller
     {
         $column = $request->filled('column') ? MenuColumn::query()->findOrFail($request->integer('column')) : null;
 
-        return view('panel.content.menu.form', ['item' => new MenuItem, 'column' => $column]);
+        return view('panel.content.menu.item-form', ['item' => new MenuItem, 'column' => $column]);
     }
 
     public function store(MenuItemRequest $request): RedirectResponse
@@ -54,7 +54,7 @@ class MenuController extends Controller
 
     public function edit(MenuItem $menuItem): View
     {
-        return view('panel.content.menu.form', ['item' => $menuItem, 'column' => null]);
+        return view('panel.content.menu.item-form', ['item' => $menuItem, 'column' => null]);
     }
 
     public function update(MenuItemRequest $request, MenuItem $menuItem): RedirectResponse

@@ -6,8 +6,8 @@ use App\Models\Classroom;
 use App\Models\Event;
 use App\Rules\Recaptcha;
 use App\Rules\SafePersonName;
-use App\Services\Editions\CurrentEdition;
-use App\Services\Participants\Signups;
+use App\Services\Events\CurrentEventService;
+use App\Services\Signups\SignupService;
 use App\Support\Signups\SignupConfirmationSession;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -32,7 +32,7 @@ class StoreSignupRequest extends FormRequest
 
     public function currentEvent(): Event
     {
-        return $this->event ??= $this->container->make(CurrentEdition::class)->active()
+        return $this->event ??= $this->container->make(CurrentEventService::class)->active()
             ?? throw new HttpResponseException(to_route('signup.create'));
     }
 
@@ -77,8 +77,8 @@ class StoreSignupRequest extends FormRequest
             'last_name' => $name,
             'student_number' => ['bail', 'required', 'string', 'max:50', self::SINGLE_LINE],
             'email' => ['bail', 'required', 'string', 'email', 'max:255', function (string $attribute, mixed $value, Closure $fail): void {
-                if ($this->container->make(Signups::class)->emailTaken($this->currentEvent(), $value)) {
-                    $fail(Signups::DUPLICATE_EMAIL);
+                if ($this->container->make(SignupService::class)->emailTaken($this->currentEvent(), $value)) {
+                    $fail(SignupService::DUPLICATE_EMAIL);
                 }
             }],
             'visitor' => ['required', Rule::in(['0', '1'])],

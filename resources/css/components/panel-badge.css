@@ -10,7 +10,6 @@
     white-space: var(--badge-wrap, nowrap);
 }
 
-/* Keeps several badges together, also in a stacked row. */
 .panel-badges {
     display: inline-flex;
     flex-wrap: wrap;

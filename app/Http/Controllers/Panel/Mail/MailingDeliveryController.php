@@ -5,20 +5,19 @@ namespace App\Http\Controllers\Panel\Mail;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\Mail\SendMailingRequest;
 use App\Models\Mailing;
-use App\Services\Editions\CurrentEdition;
-use App\Services\Mail\Audience;
+use App\Services\Events\CurrentEventService;
+use App\Services\Mail\MailingAudienceQuery;
 use App\Services\Mail\MailingSender;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-/** Starting, pausing and retrying. Sending cannot be undone, so it takes a confirmation step. */
 class MailingDeliveryController extends Controller
 {
-    public function __construct(private readonly Audience $audience, private readonly MailingSender $sender) {}
+    public function __construct(private readonly MailingAudienceQuery $audience, private readonly MailingSender $sender) {}
 
-    public function confirm(Mailing $mailing, CurrentEdition $editions): View|RedirectResponse
+    public function confirm(Mailing $mailing, CurrentEventService $currentEvent): View|RedirectResponse
     {
         if (! $mailing->isDraft()) {
             return $this->alreadySent($mailing);
@@ -29,7 +28,7 @@ class MailingDeliveryController extends Controller
             'audience' => $this->audience->describe($mailing),
             'count' => $this->audience->count($mailing),
             'content' => $this->fingerprint($mailing),
-            'edition' => $editions->active(),
+            'event' => $currentEvent->active(),
         ]);
     }
 
@@ -99,7 +98,6 @@ class MailingDeliveryController extends Controller
         return to_route('panel.mailings.show', $mailing)->with('error', 'Deze mailing is al verstuurd of wordt verstuurd.');
     }
 
-    /** Changes when anything the confirmation page showed about the mailing changes. */
     private function fingerprint(Mailing $mailing): string
     {
         return hash('sha256', (string) json_encode([

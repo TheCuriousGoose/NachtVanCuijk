@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Services\Editions\CurrentEdition;
+use App\Services\Events\CurrentEventService;
 use App\Services\Settings\SiteSettings;
 use App\Support\Content\SitePage;
 use Carbon\CarbonInterface;
@@ -38,20 +38,20 @@ class Event extends Model
 
     protected static function booted(): void
     {
-        $forget = fn () => app(CurrentEdition::class)->forget();
+        $forget = fn () => app(CurrentEventService::class)->forget();
 
         static::saved($forget);
         static::deleted($forget);
     }
 
-    /** @param  Builder<Event>  $query */
+    /** @param Builder<Event> $query */
     #[Scope]
     protected function latestFirst(Builder $query): void
     {
         $query->orderByDesc('starts_at')->orderByDesc('id');
     }
 
-    /** @throws ModelNotFoundException when this event no longer exists; nothing changes then. */
+    /** @throws ModelNotFoundException */
     public function activate(): void
     {
         DB::transaction(function (): void {
@@ -70,7 +70,7 @@ class Event extends Model
         $this->syncOriginalAttribute('is_active');
 
         // The queries above fire no model events.
-        app(CurrentEdition::class)->forget();
+        app(CurrentEventService::class)->forget();
     }
 
     public function endMoment(): CarbonInterface

@@ -7,10 +7,7 @@ use App\Models\Event;
 use App\Models\Signup;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-/**
- * The pages for signing up, the competitions and the terms became pages of blocks. The fixtures hold
- * what a visitor could read on them before; change them only when the standard texts change.
- */
+/** Change the fixtures only when the standard texts change. */
 class StandardPagesTest extends PublicTestCase
 {
     /** @return array<string, array{string}> */
@@ -29,7 +26,6 @@ class StandardPagesTest extends PublicTestCase
     {
         $html = $this->page($state);
         preg_match('~<main[^>]*>(.*)</main>~s', $html, $main);
-        // Every tag counts as a space; what a screen shows is the words in order.
         $text = preg_replace('~<(option|script|style)\b.*?</\1>~s', ' ', $main[1]);
         $text = html_entity_decode(preg_replace('~<[^>]*>~', ' ', $text), ENT_QUOTES | ENT_HTML5);
         $text = trim(preg_replace('~\s+~u', ' ', $text))."\n";

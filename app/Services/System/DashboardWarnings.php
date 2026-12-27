@@ -5,7 +5,7 @@ namespace App\Services\System;
 use App\Models\Classroom;
 use App\Models\ContactMessage;
 use App\Models\Event;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Events\CurrentEventService;
 use App\Services\Mail\MailSettings;
 use App\Services\Mail\SchedulerHeartbeat;
 use App\Services\Settings\SiteSettings;
@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
 class DashboardWarnings
 {
     public function __construct(
-        private readonly CurrentEdition $editions,
+        private readonly CurrentEventService $currentEvent,
         private readonly SiteSettings $settings,
     ) {}
 
@@ -23,22 +23,22 @@ class DashboardWarnings
      * @param  Collection<int, Classroom>  $classrooms
      * @return list<Item>
      */
-    public function forEvent(Event $edition, Collection $classrooms, int $failedMails): array
+    public function forEvent(Event $event, Collection $classrooms, int $failedMails): array
     {
-        $active = $this->editions->active();
+        $active = $this->currentEvent->active();
         $items = [];
 
-        // Dates and signups are only checked for the edition on the website.
+        // Dates and signups are only checked for the event on the website.
         if ($active === null) {
             $items[] = $this->item('Er is geen actieve editie: de website toont geen datum en niemand kan zich inschrijven.', 'panel.events.index', 'Naar edities');
-        } elseif (! $edition->is($active)) {
-        } elseif ($edition->hasPassed()) {
+        } elseif (! $event->is($active)) {
+        } elseif ($event->hasPassed()) {
             $items[] = $this->item(
-                $edition->signups_open ? 'De actieve editie is voorbij en de inschrijving staat nog open.' : 'De actieve editie is voorbij.',
+                $event->signups_open ? 'De actieve editie is voorbij en de inschrijving staat nog open.' : 'De actieve editie is voorbij.',
                 'panel.events.index',
                 'Naar edities',
             );
-        } elseif (! $edition->signups_open) {
+        } elseif (! $event->signups_open) {
             $items[] = $this->item('De inschrijving is gesloten.', 'panel.events.index', 'Naar edities');
         }
 
@@ -51,7 +51,7 @@ class DashboardWarnings
                 $failedMails === 1 ? 'Bij 1 inschrijving is de bevestigingsmail mislukt.' : "Bij {$failedMails} inschrijvingen is de bevestigingsmail mislukt.",
                 'panel.signups.index',
                 'Bekijk ze',
-                ['event' => $edition->getKey(), 'confirmation' => 'failed'],
+                ['event' => $event->getKey(), 'confirmation' => 'failed'],
             );
         }
 
@@ -90,10 +90,7 @@ class DashboardWarnings
         return $items;
     }
 
-    /**
-     * @param  array<string, mixed>  $parameters
-     * @return Item
-     */
+    /** @param array<string, mixed> $parameters */
     private function item(string $text, string $route, string $link, array $parameters = []): array
     {
         return ['text' => $text, 'url' => route($route, $parameters), 'link' => $link];

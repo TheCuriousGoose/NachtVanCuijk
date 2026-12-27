@@ -4,7 +4,6 @@ namespace App\Http\Requests\Panel\Mail;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** The address a test mail goes to. */
 class TestMailRequest extends FormRequest
 {
     public function authorize(): bool

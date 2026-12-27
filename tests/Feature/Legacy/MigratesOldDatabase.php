@@ -13,15 +13,11 @@ use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * For tests that run the real migrations against tables of the old site. They start and end with
- * an empty database, without transactions, because DDL and test transactions do not mix well.
- */
+/** Starts and ends empty, without transactions: DDL and test transactions do not mix. */
 trait MigratesOldDatabase
 {
     use BuildsOldDatabase;
 
-    /** Called by Laravel after the database guard in Tests\TestCase. */
     protected function setUpMigratesOldDatabase(): void
     {
         RefreshDatabaseState::$migrated = false;
@@ -40,14 +36,12 @@ trait MigratesOldDatabase
         $this->artisan('migrate:rollback')->assertSuccessful()->run();
     }
 
-    /** Checks the result of importing BuildsOldDatabase::seedOldData(). */
     protected function assertSeededDataWasImported(string $oldHash): void
     {
         $event = Event::sole();
         $this->assertSame('Nacht van Cuijk', $event->name);
         $this->assertSame('2023-12-21 17:00:00', $event->starts_at->format('Y-m-d H:i:s'));
         $this->assertSame('7.50', $event->snack_car_price);
-        // The end time, the location and the pages are added after the import.
         $this->assertSame('2023-12-22 07:00:00', $event->ends_at->format('Y-m-d H:i:s'));
         $this->assertSame('Koning Willem 1 College', $event->location_name);
         $this->assertSame(
@@ -55,11 +49,9 @@ trait MigratesOldDatabase
             $event->blocks()->get()->countBy(fn (EventBlock $block) => $block->page->value)->sortKeys()->all(),
         );
         $this->assertTrue($event->is_active);
-        // That night has been: the site must not take signups for it again.
         $this->assertFalse($event->signups_open);
 
         $this->assertSame(5, $event->signups()->count());
-        // The old site never asked for consent to send mail.
         $this->assertSame(0, Signup::where('wants_updates', true)->count());
         $this->assertSame(2, Signup::where('email', 'jan@example.com')->count());
         $this->assertEquals(

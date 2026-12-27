@@ -8,7 +8,6 @@ use Tests\Feature\Panel\PanelTestCase;
 
 class PanelRoutesTest extends PanelTestCase
 {
-    /** Every resource must show up, so that the checks below cannot pass on an empty or partial list. */
     private const RESOURCES = [
         'home', 'logout', 'signups', 'competitions', 'events', 'classrooms',
         'games', 'sponsors', 'timeline', 'settings', 'users', 'mailings', 'opt-outs', 'mail', 'pages', 'messages', 'menu',
@@ -52,12 +51,7 @@ class PanelRoutesTest extends PanelTestCase
         }
     }
 
-    /**
-     * Every registered route under /panel, apart from the login page and the old *.php redirects.
-     * Selected by url, so a route without a name or without auth is checked too.
-     *
-     * @return list<RoutingRoute>
-     */
+    /** @return list<RoutingRoute> */
     private function protectedRoutes(): array
     {
         return array_values(array_filter(

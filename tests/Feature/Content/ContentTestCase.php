@@ -19,7 +19,6 @@ abstract class ContentTestCase extends TestCase
         $this->withoutVite();
     }
 
-    /** A real upload of the given content, typed by what is in it. */
     protected function upload(string $content, string $name = 'foto.jpg'): UploadedFile
     {
         $path = tempnam(sys_get_temp_dir(), 'nvc');

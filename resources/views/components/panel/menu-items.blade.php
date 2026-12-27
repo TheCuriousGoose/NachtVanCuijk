@@ -27,7 +27,6 @@
                 </div>
             </td>
             <td class="panel-table__cell" data-label="Gaat naar">
-                {{-- One wrapper: on phones the cell is a row of its label and this. --}}
                 <div class="menu-editor__target">
                     {{ \App\Support\Settings\MenuLink::describe($item->link) }}
                     @if ($item->link === 'page:home')

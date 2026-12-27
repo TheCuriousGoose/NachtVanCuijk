@@ -8,7 +8,6 @@ use App\Models\MenuItem;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** A new or changed link. A new one says where it goes: on top, or in a footer column. */
 class MenuItemRequest extends FormRequest
 {
     use PicksMenuLink;
@@ -43,7 +42,6 @@ class MenuItemRequest extends FormRequest
         return $this->linkMessages();
     }
 
-    /** The footer column of a new link, null for the menu on top. */
     public function column(): ?MenuColumn
     {
         return $this->validated('menu') === MenuItem::FOOTER ? MenuColumn::query()->findOrFail($this->validated('column')) : null;

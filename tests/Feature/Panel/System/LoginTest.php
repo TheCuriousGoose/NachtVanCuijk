@@ -76,12 +76,10 @@ class LoginTest extends PanelTestCase
             $this->post(route('panel.login'), ['username' => 'panel', 'password' => 'wrong']);
         }
 
-        // The correct password no longer works for this username from this IP.
         $this->post(route('panel.login'), ['username' => 'panel', 'password' => 'password'])
             ->assertSessionHasErrors(['username' => self::FAILED]);
         $this->assertGuest();
 
-        // Another username from the same IP is not blocked.
         $this->panelUser('andere');
         $this->post(route('panel.login'), ['username' => 'andere', 'password' => 'password'])
             ->assertRedirect(route('panel.home'));

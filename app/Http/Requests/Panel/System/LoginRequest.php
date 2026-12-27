@@ -54,7 +54,7 @@ class LoginRequest extends FormRequest
         RateLimiter::decrement($this->usernameKey(), self::SECONDS);
     }
 
-    /** @throws ValidationException when one of the limits is reached */
+    /** @throws ValidationException */
     private function count(): void
     {
         $limits = [

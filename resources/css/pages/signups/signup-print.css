@@ -1,0 +1,111 @@
+.signup-print__sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.signup-print__sort-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
+}
+
+.signup-print__sort-link[aria-current=true] {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.signup-print__event {
+    margin-bottom: var(--space-2);
+    font-weight: 600;
+}
+
+.signup-print__scroll {
+    overflow-x: auto;
+}
+
+.signup-print__table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--color-surface);
+}
+
+.signup-print__heading,
+.signup-print__cell,
+.signup-print__group {
+    padding: var(--space-1) var(--space-2);
+    border-bottom: var(--border) solid var(--color-line);
+    text-align: left;
+    overflow-wrap: break-word;
+}
+
+.signup-print__heading {
+    font-size: var(--font-size-small);
+    vertical-align: bottom;
+}
+
+.signup-print__heading--box,
+.signup-print__cell--box {
+    width: 4rem;
+    text-align: center;
+}
+
+.signup-print__group {
+    padding-top: var(--space-4);
+    border-bottom-width: 0.125rem;
+}
+
+.signup-print__box {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 0.09375rem solid currentcolor;
+    border-radius: 0.125rem;
+    line-height: 1.1rem;
+    vertical-align: middle;
+}
+
+@media screen and (max-width: 29.99em) {
+    .signup-print__heading--number,
+    .signup-print__cell--number {
+        display: none;
+    }
+}
+
+@media print {
+    .panel-nav,
+    .panel-layout__skip,
+    .panel-page-header,
+    .signup-print__sort {
+        display: none;
+    }
+
+    .panel-layout {
+        display: block;
+        background-color: #fff;
+        color: #000;
+    }
+
+    .panel-layout__content {
+        padding: 0;
+    }
+
+    .signup-print__table {
+        font-size: 10pt;
+    }
+
+    .signup-print__head {
+        display: table-header-group;
+    }
+
+    .signup-print__row {
+        break-inside: avoid;
+    }
+
+    .signup-print__group {
+        break-after: avoid;
+    }
+}

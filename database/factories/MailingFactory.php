@@ -20,8 +20,8 @@ class MailingFactory extends Factory
         ];
     }
 
-    public function forEdition(Event $event): static
+    public function forEvent(Event $event): static
     {
-        return $this->state(['audience' => MailingAudience::Edition, 'event_id' => $event->id]);
+        return $this->state(['audience' => MailingAudience::Event, 'event_id' => $event->id]);
     }
 }

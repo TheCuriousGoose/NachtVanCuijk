@@ -5,7 +5,7 @@ namespace App\Http\Requests\Public;
 use App\Models\Event;
 use App\Models\Signup;
 use App\Rules\Recaptcha;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Events\CurrentEventService;
 use App\Services\Settings\SiteSettings;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -30,7 +30,7 @@ class StoreCompetitionSignupRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->event = $this->container->make(CurrentEdition::class)->active()
+        $this->event = $this->container->make(CurrentEventService::class)->active()
             ?? throw new HttpResponseException(to_route('competitions.create'));
     }
 

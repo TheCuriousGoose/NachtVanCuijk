@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Public;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
 use App\Models\Event;
@@ -38,7 +38,7 @@ class ContactTest extends PublicTestCase
 
     private function formBlock(Event $event): EventBlock
     {
-        return $event->blocks()->forPage(BlockPage::Contact)->where('type', BlockType::ContactForm->value)->sole();
+        return $event->blocks()->forPage(StandardPage::Contact)->where('type', BlockType::ContactForm->value)->sole();
     }
 
     public function test_the_page_shows_the_form_and_the_facts_with_one_main_heading(): void
@@ -60,7 +60,7 @@ class ContactTest extends PublicTestCase
         $this->assertStringContainsString('>Contact</h1>', $response->getContent());
     }
 
-    public function test_without_an_edition_the_standard_page_takes_messages(): void
+    public function test_without_an_event_the_standard_page_takes_messages(): void
     {
         $this->get('/contact')->assertOk()->assertSee('action="'.route('contact.store').'"', false);
         $this->post('/contact', $this->input())->assertRedirect(route('contact'));
@@ -215,7 +215,7 @@ class ContactTest extends PublicTestCase
         $this->assertSame(0, ContactMessage::query()->count());
     }
 
-    public function test_deleting_an_edition_keeps_its_messages(): void
+    public function test_deleting_an_event_keeps_its_messages(): void
     {
         $event = Event::factory()->create();
         $message = ContactMessage::factory()->create(['event_id' => $event->id]);
@@ -229,16 +229,15 @@ class ContactTest extends PublicTestCase
     {
         $without = Event::factory()->create();
         $with = Event::factory()->create();
-        EventBlock::factory()->create(['event_id' => $with->id, 'page' => BlockPage::Contact, 'type' => BlockType::TextImage, 'position' => 1]);
+        EventBlock::factory()->create(['event_id' => $with->id, 'page' => StandardPage::Contact, 'type' => BlockType::TextImage, 'position' => 1]);
         $migration = require database_path('migrations/2026_12_27_000350_give_editions_contact_blocks.php');
 
         $migration->up();
         $migration->up();
 
-        $types = fn (Event $event) => $event->blocks()->forPage(BlockPage::Contact)->ordered()->get()->map(fn (EventBlock $block) => $block->type->value)->all();
+        $types = fn (Event $event) => $event->blocks()->forPage(StandardPage::Contact)->ordered()->get()->map(fn (EventBlock $block) => $block->type->value)->all();
         $this->assertSame(['contact-form', 'columns'], $types($without));
         $this->assertSame(['text-image'], $types($with));
-        // Only the contact page is added.
         $this->assertSame(2, $without->blocks()->count());
     }
 }

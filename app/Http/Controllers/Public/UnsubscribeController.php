@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Enums\BlockPage;
+use App\Enums\StandardPage;
 use App\Http\Controllers\Controller;
 use App\Models\MailingRecipient;
 use App\Models\MailOptOut;
 use App\Services\Content\PageService;
-use App\Services\Participants\Signups;
+use App\Services\Signups\SignupService;
 use Illuminate\Contracts\View\View;
 
 class UnsubscribeController extends Controller
@@ -37,14 +37,14 @@ class UnsubscribeController extends Controller
     // The signup was deleted: what is left is a placeholder, not the reader's address.
     private function isWiped(MailingRecipient $recipient): bool
     {
-        return str_ends_with($recipient->email, Signups::ANONYMOUS_DOMAIN);
+        return str_ends_with($recipient->email, SignupService::ANONYMOUS_DOMAIN);
     }
 
     private function wipedPage(): View
     {
         return view('pages.unsubscribe', [
             'wiped' => true,
-            'contactUrl' => app(PageService::class)->isOnWebsite(BlockPage::Contact) ? route('contact') : null,
+            'contactUrl' => app(PageService::class)->isOnWebsite(StandardPage::Contact) ? route('contact') : null,
         ]);
     }
 }

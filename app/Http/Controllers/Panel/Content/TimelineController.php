@@ -8,13 +8,11 @@ use App\Models\TimelineItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
-/** The moments on the timeline of the about page. */
 class TimelineController extends Controller
 {
     public function index(): View
     {
         return view('panel.content.timeline.index', [
-            // Oldest first, as on the about page.
             'timelineItems' => TimelineItem::query()->orderBy('happened_on')->orderBy('id')->get(),
         ]);
     }

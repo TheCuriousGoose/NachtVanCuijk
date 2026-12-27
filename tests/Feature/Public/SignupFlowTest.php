@@ -5,7 +5,7 @@ namespace Tests\Feature\Public;
 use App\Mail\SignupConfirmation;
 use App\Models\Classroom;
 use App\Models\Signup;
-use App\Services\Participants\Signups;
+use App\Services\Signups\SignupService;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use RuntimeException;
@@ -31,7 +31,6 @@ class SignupFlowTest extends PublicTestCase
             ->assertSeeInOrder(['Wat kom je doen?', 'Meedoen', 'Alleen kijken'])
             ->assertSee('type="radio" id="visitor-0" name="visitor" value="0"', false)
             ->assertSee('type="radio" id="visitor-1" name="visitor" value="1"', false)
-            // Nothing is chosen for the visitor.
             ->assertDontSee('data-visitor-choice required'."\n".'checked', false)
             ->assertDontSee('<select name="visitor"', false);
 
@@ -49,7 +48,6 @@ class SignupFlowTest extends PublicTestCase
         $input = $this->signupInput($classroom);
 
         $this->post('/signup', $input)->assertRedirect(route('signup.confirmation'));
-        // The room is full and the address taken by now.
         $this->post('/signup', $input)->assertRedirect(route('signup.confirmation'))->assertSessionHasNoErrors();
 
         $this->assertSame(1, Signup::query()->count());
@@ -63,11 +61,10 @@ class SignupFlowTest extends PublicTestCase
         $input = $this->signupInput();
         $this->post('/signup', $input);
 
-        $this->post('/signup', ['first_name' => 'Piet'] + $input)->assertSessionHasErrors(['email' => Signups::DUPLICATE_EMAIL]);
+        $this->post('/signup', ['first_name' => 'Piet'] + $input)->assertSessionHasErrors(['email' => SignupService::DUPLICATE_EMAIL]);
 
-        // Past the double tap window.
         $this->travel(3)->minutes();
-        $this->post('/signup', $input)->assertSessionHasErrors(['email' => Signups::DUPLICATE_EMAIL]);
+        $this->post('/signup', $input)->assertSessionHasErrors(['email' => SignupService::DUPLICATE_EMAIL]);
         $this->assertSame(1, Signup::query()->count());
     }
 
@@ -89,13 +86,13 @@ class SignupFlowTest extends PublicTestCase
         $this->assertSame(30, Route::getRoutes()->getByName('signup.store')->locksFor());
     }
 
-    public function test_the_edition_must_still_be_on_the_website_when_the_signup_is_written(): void
+    public function test_the_event_must_still_be_on_the_website_when_the_signup_is_written(): void
     {
         $event = $this->currentEvent();
         $stale = $event->fresh();
         $this->olderEvent()->activate();
 
-        $this->assertNull(app(Signups::class)->register($stale, $this->signupInput(), false));
+        $this->assertNull(app(SignupService::class)->register($stale, $this->signupInput(), false));
         $this->assertSame(0, Signup::query()->count());
     }
 
@@ -152,7 +149,6 @@ class SignupFlowTest extends PublicTestCase
             ->assertHeader('Content-Type', 'text/calendar; charset=utf-8');
 
         $file = $response->getContent();
-        // Winter time: UTC+1.
         $this->assertStringContainsString("\r\nDTSTART:20270305T160000Z\r\n", $file);
         $this->assertStringContainsString("\r\nDTEND:20270306T060000Z\r\n", $file);
         $this->assertStringContainsString("\r\nSUMMARY:Nacht\\; van\\, Cuijk\r\n", $file);
@@ -172,7 +168,7 @@ class SignupFlowTest extends PublicTestCase
             ->assertSee('DTEND:20270626T073000Z', false);
     }
 
-    public function test_only_the_edition_on_the_website_has_a_calendar_file(): void
+    public function test_only_the_event_on_the_website_has_a_calendar_file(): void
     {
         $this->currentEvent();
 

@@ -8,14 +8,9 @@ use Illuminate\Mail\Mailables\Envelope;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
-/**
- * The sender name and reply address from the settings, as they are when the mail is sent, so a
- * mail waiting in the queue uses the current ones. The sender address stays the one from .env:
- * mail servers refuse other addresses.
- */
+/** Read when sending, so queued mail is current. The from address stays: mail servers refuse others. */
 trait UsesSiteSettings
 {
-    /** @param  Address|null  $replyTo  instead of the reply address of the settings */
     protected function siteEnvelope(string $subject, ?Address $replyTo = null): Envelope
     {
         $settings = app(SiteSettings::class);

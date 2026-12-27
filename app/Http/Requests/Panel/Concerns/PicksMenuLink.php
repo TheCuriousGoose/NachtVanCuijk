@@ -7,9 +7,6 @@ use App\Support\Settings\MenuLink;
 use Closure;
 use Illuminate\Validation\Rule;
 
-/**
- * Where a link goes: picked from the list ("target"), or "custom" with a typed path or address.
- */
 trait PicksMenuLink
 {
     /** @return array<string, array<int, mixed>> */
@@ -33,7 +30,6 @@ trait PicksMenuLink
         return ['address.required_if' => 'Vul het adres in, of kies hierboven een pagina.'];
     }
 
-    /** The link as it is stored. */
     public function link(): string
     {
         $data = $this->validated();
@@ -43,7 +39,6 @@ trait PicksMenuLink
 
     private function typedAddress(string $attribute, mixed $value, Closure $fail): void
     {
-        // The field is ignored unless it is the chosen way.
         if ($this->input('target') !== 'custom') {
             return;
         }

@@ -8,7 +8,6 @@ use App\Http\Requests\Panel\Mail\TestMailRequest;
 use App\Mail\TestMail;
 use Illuminate\Http\RedirectResponse;
 
-/** The button under the mail settings. */
 class TestMailController extends Controller
 {
     use SendsTestMail;

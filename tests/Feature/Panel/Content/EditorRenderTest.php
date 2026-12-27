@@ -2,17 +2,16 @@
 
 namespace Tests\Feature\Panel\Content;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Models\Classroom;
 use App\Models\EventBlock;
 use App\Models\Sponsor;
-use App\Services\Content\PageBlocks;
+use App\Services\Content\BlockService;
 use App\Services\Settings\SiteSettings;
 use DOMDocument;
 use DOMXPath;
 
-/** What the editor shows in its frame. */
 class EditorRenderTest extends EditorTestCase
 {
     private const HOSTILE = '"><script>alert(1)</script><img src=x onerror=alert(1)> {datum}';
@@ -50,9 +49,7 @@ class EditorRenderTest extends EditorTestCase
         $this->assertSame(['{datum}'], $this->values($xpath, "{$title}/span[@contenteditable='false']/@data-editor-token"));
         $this->assertSame(['5 maart 2027'], $this->values($xpath, "{$title}/span"));
         $this->assertSame(['{tijd}'], $this->values($xpath, "//div[@data-editor-field='body'][@data-editor-format='rich']//strong/span/@data-editor-token"));
-        // A word inside an attribute is only filled in, so the tag stays whole.
         $this->assertSame(['Jan van Cuijkstraat 52, 5431 GC Cuijk'], $this->values($xpath, '//div[@data-editor-field="body"]//a/@title'));
-        // Empty fields are there, and empty.
         $this->assertSame([''], $this->values($xpath, "//*[@data-editor-block='b{$hero->id}']//a[@data-editor-field='button_label']"));
         $item = $facts->items[0]->id;
         $this->assertSame([''], $this->values($xpath, "//li[@data-editor-item='i{$item}']/span[@data-editor-field='items.i{$item}.body']"));
@@ -76,8 +73,8 @@ class EditorRenderTest extends EditorTestCase
 
     public function test_the_public_page_has_no_editor_attributes(): void
     {
-        foreach (BlockPage::cases() as $page) {
-            app(PageBlocks::class)->createDefaults($this->event, [$page]);
+        foreach (StandardPage::cases() as $page) {
+            app(BlockService::class)->createDefaults($this->event, [$page]);
         }
         Sponsor::factory()->create();
         Classroom::factory()->create();
@@ -89,7 +86,7 @@ class EditorRenderTest extends EditorTestCase
 
     public function test_every_type_can_be_selected_and_edited_even_when_empty(): void
     {
-        foreach (BlockPage::cases() as $page) {
+        foreach (StandardPage::cases() as $page) {
             $types = array_values(array_filter(BlockType::cases(), fn (BlockType $type) => $type->allowedOn($page)));
             $blocks = array_map(fn (BlockType $type) => $this->newBlock($type, ['key' => "n-{$type->value}"]), $types);
 
@@ -98,7 +95,6 @@ class EditorRenderTest extends EditorTestCase
             foreach ($types as $type) {
                 $xpath = $this->xpath($html["n-{$type->value}"]);
                 $this->assertSame(1, $xpath->query("//*[@data-editor-block='n-{$type->value}']")->length, $type->value);
-                // Facts only have a title for screen readers; it is changed in the sidebar.
                 $names = $this->values($xpath, '//@data-editor-field');
 
                 foreach (array_diff(array_intersect(['title', 'body', 'button_label'], $type->fields()), $type === BlockType::Facts ? ['title'] : []) as $field) {
@@ -132,7 +128,7 @@ class EditorRenderTest extends EditorTestCase
 
     public function test_typed_markup_stays_harmless_in_every_text_field(): void
     {
-        foreach (BlockPage::cases() as $page) {
+        foreach (StandardPage::cases() as $page) {
             $types = array_filter(BlockType::cases(), fn (BlockType $type) => $type->allowedOn($page));
             $blocks = array_values(array_map(function (BlockType $type) {
                 $texts = array_fill_keys(array_intersect(['title', 'body', 'button_label'], $type->fields()), self::HOSTILE);
@@ -184,16 +180,15 @@ class EditorRenderTest extends EditorTestCase
 
         $this->assertSame(["b{$second->id}", "b{$first->id}"], array_keys($html));
         $this->assertStringContainsString('<h1 class="public-section__title"', $html["b{$second->id}"]);
-        $this->assertStringContainsString('public-story--reverse', $html["b{$first->id}"]);
-        $this->assertStringNotContainsString('public-story--reverse', $html["b{$second->id}"]);
+        $this->assertStringContainsString('public-text-image--reverse', $html["b{$first->id}"]);
+        $this->assertStringNotContainsString('public-text-image--reverse', $html["b{$second->id}"]);
         $this->assertFalse($this->draft()->hasDraft());
         $this->assertSame(1, EventBlock::find($first->id)->position);
 
-        // A hidden block in front changes neither heading nor sides.
         $blocks[0]['visible'] = false;
         $html = $this->postJson($this->url('render'), ['blocks' => $blocks])->json('html');
         $this->assertStringContainsString('<h1 class="public-section__title"', $html["b{$second->id}"]);
-        $this->assertStringNotContainsString('public-story--reverse', $html["b{$second->id}"]);
+        $this->assertStringNotContainsString('public-text-image--reverse', $html["b{$second->id}"]);
     }
 
     public function test_data_blocks_show_real_data_or_say_why_not(): void
@@ -215,9 +210,9 @@ class EditorRenderTest extends EditorTestCase
 
     public function test_the_contact_form_cannot_be_sent_from_the_editor(): void
     {
-        $block = $this->block(BlockType::ContactForm, ['title' => 'Contact', 'button_label' => 'Verstuur'], page: BlockPage::Contact);
+        $block = $this->block(BlockType::ContactForm, ['title' => 'Contact', 'button_label' => 'Verstuur'], page: StandardPage::Contact);
 
-        $xpath = $this->xpath($this->get($this->url('document', BlockPage::Contact))->assertOk()->getContent());
+        $xpath = $this->xpath($this->get($this->url('document', StandardPage::Contact))->assertOk()->getContent());
 
         $this->assertSame(1, $xpath->query("//*[@data-editor-block='b{$block->id}']//form")->length);
         $this->assertSame(0, $xpath->query('//form[@action]')->length);
@@ -229,8 +224,8 @@ class EditorRenderTest extends EditorTestCase
         Classroom::factory()->create();
         $this->withSession(['signup_confirmation' => $this->event->id, 'signup_ticket' => ['name' => 'Echte Bezoeker', 'classroom' => '9.99']]);
 
-        foreach ([BlockPage::Signup, BlockPage::Confirmation, BlockPage::Competitions] as $page) {
-            app(PageBlocks::class)->ensure($this->event, $page);
+        foreach ([StandardPage::Signup, StandardPage::Confirmation, StandardPage::Competitions] as $page) {
+            app(BlockService::class)->ensure($this->event, $page);
             $html = $this->get($this->url('document', $page))->assertOk()->assertDontSee('Echte Bezoeker')->getContent();
 
             $this->assertSame(0, $this->xpath($html)->query('//main//form[@action or @method!="dialog"]')->length, $page->value);
@@ -238,7 +233,7 @@ class EditorRenderTest extends EditorTestCase
             $this->assertContains('button_label', $this->values($this->xpath($html), '//main//@data-editor-field'), $page->value);
         }
 
-        $this->get($this->url('document', BlockPage::Confirmation))->assertSee('Sam Voorbeeld');
+        $this->get($this->url('document', StandardPage::Confirmation))->assertSee('Sam Voorbeeld');
     }
 
     public function test_an_empty_page_renders(): void

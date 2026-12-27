@@ -1,6 +1,3 @@
-/* Small helpers for the screen around the page: building elements, icons, messages and dialogs. */
-
-/** h('button', { class: 'x', onClick: fn, 'aria-label': 'y' }, child, 'text') */
 export function h(tag, attributes = {}, ...children) {
     const document = attributes.document ?? window.document;
     const element = document.createElement(tag);
@@ -26,7 +23,6 @@ export function h(tag, attributes = {}, ...children) {
     return element;
 }
 
-/** Icons are drawn by the server once and copied from there. */
 export function icon(name, document = window.document) {
     const template = window.document.querySelector(`template[data-editor-icon="${name}"]`)
         ?? window.document.querySelector('template[data-editor-icon="layout-list"]');
@@ -56,7 +52,6 @@ export const TYPE_ICONS = {
 
 export const typeIcon = (type, document) => icon(TYPE_ICONS[type] ?? 'layout-list', document);
 
-/** A button with an icon; with only an icon it gets a name and a tooltip. */
 export function button({ label, iconName = null, iconOnly = false, variant = 'secondary small', document = window.document, ...attributes }) {
     const classes = ['button', ...variant.split(' ').filter(Boolean).map((part) => `button--${part}`)];
 
@@ -73,7 +68,6 @@ export function button({ label, iconName = null, iconOnly = false, variant = 'se
 export function announce(message) {
     const region = document.querySelector('[data-editor-live]');
     region.textContent = '';
-    // A short pause, so that the same message twice is read twice.
     setTimeout(() => {
         region.textContent = message;
     }, 60);
@@ -110,7 +104,6 @@ export function toast(message, { action = null, tone = 'info', duration = 8000 }
     }
 }
 
-/** A message that stays until its cause is gone. One per name. */
 export function banner(name, content) {
     const region = document.querySelector('[data-editor-banners]');
     region.querySelector(`[data-banner="${name}"]`)?.remove();
@@ -130,7 +123,6 @@ export function banner(name, content) {
             : null));
 }
 
-/** Asks a question and resolves to true when the person goes ahead. */
 export function confirm({ title, text, label, danger = false, cancel = 'Annuleren' }) {
     const dialog = document.querySelector('[data-editor-confirm]');
     dialog.querySelector('[data-confirm-title]').textContent = title;

@@ -60,7 +60,7 @@ class SettingsRequest extends FormRequest
         return ['*.not_regex' => 'Vul dit in op een regel, zonder bijzondere tekens.'];
     }
 
-    /** @return array<string, string> every setting of the form, the addresses one per line */
+    /** @return array<string, string> */
     public function settings(): array
     {
         $data = $this->validated();

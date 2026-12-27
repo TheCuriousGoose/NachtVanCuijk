@@ -58,7 +58,7 @@ class MailingManagementTest extends PanelTestCase
         $this->get(route('panel.mailings.index'))->assertOk()->assertSee('Nog geen mailings.');
     }
 
-    public function test_a_draft_is_created_and_an_edition_only_kept_for_that_audience(): void
+    public function test_a_draft_is_created_and_an_event_only_kept_for_that_audience(): void
     {
         $this->get(route('panel.mailings.create'))->assertOk()->assertSee('{voornaam}');
 
@@ -81,8 +81,8 @@ class MailingManagementTest extends PanelTestCase
             'no subject' => [['subject' => ''], 'subject'],
             'no text' => [['body' => ''], 'body'],
             'unknown audience' => [['audience' => 'everyone'], 'audience'],
-            'edition audience without edition' => [['audience' => 'edition', 'event_id' => ''], 'event_id'],
-            'unknown edition' => [['audience' => 'edition', 'event_id' => 999], 'event_id'],
+            'event audience without an event' => [['audience' => 'edition', 'event_id' => ''], 'event_id'],
+            'unknown event' => [['audience' => 'edition', 'event_id' => 999], 'event_id'],
             'script link' => [['button_label' => 'Klik', 'button_url' => 'javascript:alert(1)'], 'button_url'],
             'label without link' => [['button_label' => 'Klik'], 'button_url'],
             'link without label' => [['button_url' => 'https://example.com'], 'button_label'],
@@ -169,7 +169,6 @@ class MailingManagementTest extends PanelTestCase
         $this->assertStringNotContainsString('onerror', $preview);
         $this->assertStringNotContainsString('javascript:', $preview);
         $this->assertStringContainsString('Hoi Voornaam', $preview);
-        // In the page itself the whole preview is an escaped attribute value.
         $response->assertDontSee('<script>alert', false)
             ->assertSee('srcdoc="&lt;!doctype html&gt;', false);
     }
@@ -393,7 +392,6 @@ class MailingManagementTest extends PanelTestCase
         Signup::factory()->count($count)->for($this->past)->create(['classroom_id' => null]);
     }
 
-    /** What the confirmation page posts, taken from the page as it is now. */
     private function confirmation(Mailing $mailing, string $typed): array
     {
         $page = $this->get(route('panel.mailings.confirm', $mailing));

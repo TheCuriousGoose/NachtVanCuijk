@@ -15,7 +15,6 @@
     gap: var(--space-5) var(--space-4);
 }
 
-/* Without a reCAPTCHA key the wrapper is empty and would still take a gap. */
 .public-contact__form > .recaptcha:not(:has(*)) {
     display: none;
 }

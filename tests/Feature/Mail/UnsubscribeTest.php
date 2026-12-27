@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Mail;
 
-use App\Enums\BlockPage;
+use App\Enums\StandardPage;
 use App\Mail\MailingMail;
 use App\Models\HiddenEventPage;
 use App\Models\MailingRecipient;
 use App\Models\MailOptOut;
-use App\Services\Participants\Signups;
 use App\Services\Settings\SiteSettings;
+use App\Services\Signups\SignupService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -25,7 +25,7 @@ class UnsubscribeTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        $this->createEditions();
+        $this->createEvents();
         $this->recipient = MailingRecipient::factory()->create(['email' => 'jan@example.com']);
     }
 
@@ -63,7 +63,7 @@ class UnsubscribeTest extends TestCase
     public function test_a_link_of_a_deleted_signup_says_so_and_stores_no_placeholder(): void
     {
         $url = MailingMail::unsubscribeUrl($this->recipient);
-        app(Signups::class)->delete($this->signup($this->current, 'jan@example.com'));
+        app(SignupService::class)->delete($this->signup($this->current, 'jan@example.com'));
 
         $this->post($url)->assertOk();
         $this->assertSame([], MailOptOut::pluck('email')->all());
@@ -83,8 +83,8 @@ class UnsubscribeTest extends TestCase
     public function test_without_a_contact_page_the_mail_address_is_offered(): void
     {
         $url = MailingMail::unsubscribeUrl($this->recipient);
-        app(Signups::class)->delete($this->signup($this->current, 'jan@example.com'));
-        HiddenEventPage::create(['event_id' => $this->current->getKey(), 'page' => BlockPage::Contact->value]);
+        app(SignupService::class)->delete($this->signup($this->current, 'jan@example.com'));
+        HiddenEventPage::create(['event_id' => $this->current->getKey(), 'page' => StandardPage::Contact->value]);
 
         $this->get($url)->assertOk()
             ->assertSee('href="mailto:'.app(SiteSettings::class)->publicEmail().'"', false);
@@ -124,7 +124,6 @@ class UnsubscribeTest extends TestCase
         $this->get('https://www.nachtvancuijk.nl'.$path)->assertOk();
     }
 
-    /** Mail programs POST without a session or token; the other forms stay protected. */
     public function test_one_click_unsubscribe_needs_no_csrf_token(): void
     {
         $url = MailingMail::unsubscribeUrl($this->recipient);

@@ -1,5 +1,3 @@
-/* Talking to the server. Every call answers { ok, status, data }; status 0 means no connection. */
-
 const meta = () => document.querySelector('meta[name="csrf-token"]');
 
 export async function request(method, url, body = null, { keepalive = false } = {}) {

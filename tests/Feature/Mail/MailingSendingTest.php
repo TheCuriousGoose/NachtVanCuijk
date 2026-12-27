@@ -9,7 +9,7 @@ use App\Models\Mailing;
 use App\Models\MailingRecipient;
 use App\Models\MailOptOut;
 use App\Models\Signup;
-use App\Services\Mail\Audience;
+use App\Services\Mail\MailingAudienceQuery;
 use App\Services\Mail\MailingSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Events\MessageSending;
@@ -28,7 +28,7 @@ class MailingSendingTest extends TestCase
     {
         parent::setUp();
 
-        $this->createEditions();
+        $this->createEvents();
     }
 
     public function test_the_database_queue_sends_the_whole_mailing(): void
@@ -127,7 +127,6 @@ class MailingSendingTest extends TestCase
         Queue::fake();
         $mailing = $this->draftFor('a@example.com', 'b@example.com');
         app(MailingSender::class)->start($mailing);
-        // The worker died between claiming and sending.
         $mailing->recipients()->where('email', 'a@example.com')->sole()->claim();
 
         $this->send($mailing);
@@ -173,7 +172,6 @@ class MailingSendingTest extends TestCase
         $this->assertSame(MailingStatus::Paused, $mailing->fresh()->status);
         $this->assertSame(2, $mailing->recipients()->where('status', 'pending')->whereNull('claimed_at')->count());
 
-        // A job that was still waiting does nothing while paused.
         $this->send($mailing);
         $this->assertCount(1, $this->sentTo());
 
@@ -269,7 +267,6 @@ class MailingSendingTest extends TestCase
         $this->assertCount(2, $this->sentTo());
         Queue::assertPushed(SendMailing::class, fn (SendMailing $job) => $job->delay > 0 && $job->delay <= 55);
 
-        // The next run of the scheduler, a minute later.
         $this->travel(60)->seconds();
         $this->send($mailing);
         $this->assertCount(4, $this->sentTo());
@@ -297,7 +294,7 @@ class MailingSendingTest extends TestCase
 
         $mailing = Mailing::factory()->create();
 
-        $this->assertSame(2200, app(Audience::class)->count($mailing));
+        $this->assertSame(2200, app(MailingAudienceQuery::class)->count($mailing));
         $this->assertSame(2200, app(MailingSender::class)->start($mailing));
         $this->assertSame(2200, $mailing->recipients()->count());
 
@@ -305,17 +302,17 @@ class MailingSendingTest extends TestCase
         $this->assertSame(2200, app(MailingSender::class)->retryFailed($mailing));
     }
 
-    public function test_deleting_the_edition_keeps_the_mailing_without_an_audience(): void
+    public function test_deleting_the_event_keeps_the_mailing_without_an_audience(): void
     {
         $empty = $this->previous->replicate();
         $empty->save();
-        $mailing = Mailing::factory()->forEdition($empty)->create();
+        $mailing = Mailing::factory()->forEvent($empty)->create();
         $this->signup($this->current, 'a@example.com');
 
         $empty->delete();
 
         $this->assertNull($mailing->fresh()->event_id);
-        $this->assertSame(0, app(Audience::class)->count($mailing->fresh()));
+        $this->assertSame(0, app(MailingAudienceQuery::class)->count($mailing->fresh()));
     }
 
     public function test_a_duplicate_is_a_new_draft(): void
@@ -338,7 +335,6 @@ class MailingSendingTest extends TestCase
         app()->call([new SendMailing($mailing->id), 'handle']);
     }
 
-    /** What the scheduler runs every minute. */
     private function work(): void
     {
         $this->artisan('queue:work', ['connection' => 'database', '--queue' => 'mailings', '--stop-when-empty' => true])

@@ -4,7 +4,6 @@ namespace App\Http\Requests\Panel\Content;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** The heading of a footer column, which may be empty. */
 class MenuColumnRequest extends FormRequest
 {
     public function authorize(): bool

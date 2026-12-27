@@ -2,27 +2,27 @@
 
 namespace Tests\Feature\Content;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Models\Event;
 use App\Models\EventBlock;
 use App\Rules\SafeLink;
-use App\Support\Content\DefaultBlocks;
-use App\Support\Content\EditionText;
+use App\Support\Content\DefaultBlockBuilder;
+use App\Support\Content\EventPlaceholders;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class DefaultBlocksTest extends ContentTestCase
 {
-    /** @return array<string, array{BlockPage}> */
+    /** @return array<string, array{StandardPage}> */
     public static function pages(): array
     {
-        return ['home' => [BlockPage::Home], 'about' => [BlockPage::About], 'charity' => [BlockPage::Charity], 'contact' => [BlockPage::Contact]];
+        return ['home' => [StandardPage::Home], 'about' => [StandardPage::About], 'charity' => [StandardPage::MakeAWish], 'contact' => [StandardPage::Contact]];
     }
 
     #[DataProvider('pages')]
-    public function test_the_standard_content_keeps_to_the_rules(BlockPage $page): void
+    public function test_the_standard_content_keeps_to_the_rules(StandardPage $page): void
     {
-        $blocks = DefaultBlocks::for($page);
+        $blocks = DefaultBlockBuilder::for($page);
         $this->assertNotEmpty($blocks);
         $this->assertSame(range(1, $blocks->count()), $blocks->pluck('position')->all());
 
@@ -45,8 +45,8 @@ class DefaultBlocksTest extends ContentTestCase
 
     public function test_dates_times_and_prices_are_placeholders(): void
     {
-        $text = collect(BlockPage::cases())
-            ->flatMap(fn (BlockPage $page) => DefaultBlocks::for($page))
+        $text = collect(StandardPage::cases())
+            ->flatMap(fn (StandardPage $page) => DefaultBlockBuilder::for($page))
             ->flatMap(fn (EventBlock $block) => [$block, ...$block->items])
             ->map(fn ($model) => $model->title.' '.$model->body)
             ->implode(' ');
@@ -56,22 +56,20 @@ class DefaultBlocksTest extends ContentTestCase
         }
 
         preg_match_all('/\{[^}]*\}/', $text, $found);
-        // The call to action block fills the number of signups itself.
-        $this->assertSame([], array_diff(array_unique($found[0]), array_keys(EditionText::PLACEHOLDERS), ['{aanmeldingen}']));
+        $this->assertSame([], array_diff(array_unique($found[0]), array_keys(EventPlaceholders::PLACEHOLDERS), ['{aanmeldingen}']));
     }
 
-    public function test_the_migration_gives_existing_editions_the_pages(): void
+    public function test_the_migration_gives_existing_events_the_pages(): void
     {
         $event = Event::factory()->create();
-        $expected = collect(BlockPage::cases())->sum(fn (BlockPage $page) => DefaultBlocks::for($page)->count());
+        $expected = collect(StandardPage::cases())->sum(fn (StandardPage $page) => DefaultBlockBuilder::for($page)->count());
         $migration = require database_path('migrations/2026_12_27_000330_give_editions_default_blocks.php');
 
         $migration->up();
-        // Running it again adds nothing.
         $migration->up();
 
         $this->assertSame($expected, $event->blocks()->count());
-        $facts = $event->blocks()->forPage(BlockPage::Home)->where('type', 'facts')->sole();
+        $facts = $event->blocks()->forPage(StandardPage::Home)->where('type', 'facts')->sole();
         $this->assertSame(['{tijd} t/m {eindtijd}', '100+', '2 keer', '2009'], $facts->items->pluck('title')->all());
     }
 

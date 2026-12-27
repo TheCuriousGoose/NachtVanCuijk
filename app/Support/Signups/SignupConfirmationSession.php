@@ -55,7 +55,7 @@ final class SignupConfirmationSession
             && Signup::query()->whereKey($kept['signup'] ?? 0)->exists();
     }
 
-    /** @param  array<string, mixed>  $kept */
+    /** @param array<string, mixed> $kept */
     private static function age(array $kept): int
     {
         return now()->getTimestamp() - (int) ($kept['at'] ?? 0);

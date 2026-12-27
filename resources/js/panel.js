@@ -1,5 +1,5 @@
 import './nav';
-import './classroom';
+import './signup-classroom-field';
 import './check-in';
 
 const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';

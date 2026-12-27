@@ -1,4 +1,3 @@
-{{-- Pass the items oldest first. Renders nothing when there are none. --}}
 @props(['items'])
 @if (count($items) > 0)
     <ol {{ $attributes->class(['public-timeline']) }}>

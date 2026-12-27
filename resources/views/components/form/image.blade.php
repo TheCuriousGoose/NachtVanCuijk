@@ -20,7 +20,6 @@
             <img class="form-image__preview" src="{{ asset($current) }}" width="320" height="180" alt="{{ $alt }}">
         </span>
     @endif
-    {{-- When there is already an image, choosing a new one is never required. --}}
     <input type="file" name="{{ $name }}" id="{{ $id }}" accept="{{ $accept }}"
         @required($required && blank($current))
         @if ($invalid) aria-invalid="true" @endif

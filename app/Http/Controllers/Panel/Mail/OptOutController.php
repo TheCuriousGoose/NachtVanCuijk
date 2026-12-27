@@ -9,7 +9,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** The addresses that get no mailings. */
 class OptOutController extends Controller
 {
     private const PER_PAGE = 25;

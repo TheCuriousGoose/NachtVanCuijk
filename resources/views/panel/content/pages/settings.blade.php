@@ -14,7 +14,7 @@
         @if ($standard)
             <div class="panel-form__full">
                 <p class="panel-form__legend">Adres</p>
-                <p class="pages__fixed"><x-icon name="lock" /> {{ $path }} hoort vast bij de site.</p>
+                <p class="page-list__fixed"><x-icon name="lock" /> {{ $path }} hoort vast bij de site.</p>
             </div>
         @else
             <x-form.field name="slug" label="Adres" class="panel-form__full" :hint="'Achter '.request()->getHost().'/. Verander je het, dan stuurt het oude adres door naar het nieuwe.'" required>
@@ -28,7 +28,7 @@
         @if ($canHide)
             <div class="panel-form__full">
                 <x-form.checkbox name="visible" label="Zichtbaar op de website" :checked="! $hidden" />
-                <p class="pages__full">Geldt voor {{ $event->select_label }}.</p>
+                <p class="page-list__full">Geldt voor {{ $event->select_label }}.</p>
             </div>
         @endif
         <div class="panel-form__actions">

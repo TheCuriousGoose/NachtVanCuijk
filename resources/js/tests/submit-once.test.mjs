@@ -1,4 +1,3 @@
-// Run with: npm run test:js
 import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
 

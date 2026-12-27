@@ -10,7 +10,6 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-/** Sent from the settings page to check the mail settings. */
 class TestMail extends Mailable
 {
     use Queueable, SerializesModels, UsesSiteSettings;

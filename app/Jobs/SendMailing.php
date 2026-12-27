@@ -16,20 +16,13 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Throwable;
 
-/**
- * Sends the next mails of one mailing, as many as the rate limit and the time allow, and queues
- * itself again while mails are waiting. Always on the database queue, whatever the default is.
- */
 class SendMailing implements ShouldQueue
 {
     use Queueable;
 
     public const RATE_LIMITER = 'mailings';
 
-    /**
-     * A little under a minute: the scheduler starts a worker every minute, and a full window
-     * of 60 seconds would still be closed when the next one looks.
-     */
+    /** Under a minute: a window of 60 seconds would still be closed when the next worker starts. */
     private const RATE_WINDOW = 55;
 
     /** Seconds of sending per job, well within the retry_after of the queue. */
@@ -74,7 +67,6 @@ class SendMailing implements ShouldQueue
         $this->continueOrFinish($sender, $mailing, $perMinute);
     }
 
-    /** @return bool false when the mailing was paused and nothing more may be sent */
     private function deliver(Mailing $mailing, MailingRecipient $recipient): bool
     {
         // Both can have changed since the job started, so look right before sending.

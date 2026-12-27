@@ -21,7 +21,7 @@ class ClosedSignupTest extends PublicTestCase
             ->assertDontSee('name="first_name"', false);
     }
 
-    public function test_an_open_edition_shows_the_form(): void
+    public function test_an_open_event_shows_the_form(): void
     {
         $this->currentEvent();
 
@@ -49,7 +49,6 @@ class ClosedSignupTest extends PublicTestCase
     {
         $event = $this->currentEvent();
         $input = $this->signupInput();
-        // The request is validated by now; the edition closes as the transaction starts.
         Event::listen(TransactionBeginning::class, function () use ($event): void {
             DB::table('events')->where('id', $event->id)->update(['signups_open' => false]);
         });

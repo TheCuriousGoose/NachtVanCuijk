@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Models\Event;
 use App\Models\EventBlock;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -16,7 +16,7 @@ class EventBlockFactory extends Factory
     {
         return [
             'event_id' => Event::factory(),
-            'page' => BlockPage::Home,
+            'page' => StandardPage::Home,
             'type' => BlockType::TextImage,
             'position' => 1,
             'title' => fake()->sentence(3),
@@ -29,7 +29,7 @@ class EventBlockFactory extends Factory
         return $this->state(['type' => $type]);
     }
 
-    public function onPage(BlockPage $page): static
+    public function onPage(StandardPage $page): static
     {
         return $this->state(['page' => $page]);
     }

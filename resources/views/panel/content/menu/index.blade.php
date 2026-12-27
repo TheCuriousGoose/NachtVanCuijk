@@ -39,7 +39,7 @@
         <x-form.field name="label" label="Tekst op de knop" class="panel-form__full" required>
             <x-form.input :value="$button['label']" maxlength="30" />
         </x-form.field>
-        <x-panel.menu-target :link="$button['link']" />
+        <x-panel.menu-link-field :link="$button['link']" />
         @if (\App\Support\Settings\MenuLink::problem($button['link']) !== null)
             <p class="menu-editor__note panel-form__full">De knop is nu niet te zien: {{ lcfirst(\App\Support\Settings\MenuLink::problem($button['link'])) }}.</p>
         @endif

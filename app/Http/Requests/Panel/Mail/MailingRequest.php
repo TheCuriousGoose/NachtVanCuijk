@@ -18,7 +18,7 @@ class MailingRequest extends FormRequest
     /** @return array<string, array<int, mixed>> */
     public function rules(): array
     {
-        $edition = MailingAudience::Edition->value;
+        $event = MailingAudience::Event->value;
 
         return [
             'subject' => ['required', 'string', 'max:200'],
@@ -34,7 +34,7 @@ class MailingRequest extends FormRequest
                 }
             }],
             'audience' => ['required', Rule::enum(MailingAudience::class)],
-            'event_id' => ['nullable', 'required_if:audience,'.$edition, 'integer', 'exists:events,id'],
+            'event_id' => ['nullable', 'required_if:audience,'.$event, 'integer', 'exists:events,id'],
             'exclude_current' => ['nullable', 'boolean'],
         ];
     }
@@ -62,7 +62,7 @@ class MailingRequest extends FormRequest
         ];
     }
 
-    /** @return array<string, mixed> The values for the mailing: an edition only belongs to the audience "edition". */
+    /** @return array<string, mixed> */
     public function mailing(): array
     {
         $data = $this->validated();
@@ -73,7 +73,7 @@ class MailingRequest extends FormRequest
             'button_label' => $data['button_label'] ?? null,
             'button_url' => $this->absolute($data['button_url'] ?? null),
             'audience' => $data['audience'],
-            'event_id' => $data['audience'] === MailingAudience::Edition->value ? (int) $data['event_id'] : null,
+            'event_id' => $data['audience'] === MailingAudience::Event->value ? (int) $data['event_id'] : null,
             'exclude_current' => $this->boolean('exclude_current'),
         ];
     }

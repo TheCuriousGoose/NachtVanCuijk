@@ -87,7 +87,6 @@ class IconTest extends ComponentTestCase
         $this->assertSame($drawings, array_unique($drawings), 'Two menu items share an icon.');
     }
 
-    /** A misspelled name only fails when that part of a page is drawn, so check them all. */
     public function test_every_icon_named_in_a_view_exists(): void
     {
         $names = [];

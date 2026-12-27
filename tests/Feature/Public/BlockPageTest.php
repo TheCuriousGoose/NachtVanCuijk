@@ -2,21 +2,19 @@
 
 namespace Tests\Feature\Public;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Models\Classroom;
 use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\EventBlockItem;
 use App\Models\Signup;
-use App\Services\Content\EventPage;
-use App\Services\Editions\CurrentEdition;
+use App\Services\Content\PageRenderer;
+use App\Services\Events\CurrentEventService;
 use Illuminate\Support\Facades\DB;
 
-/** The pages built from blocks: whatever the organisation makes of them must look right. */
 class BlockPageTest extends PublicTestCase
 {
-    /** An edition without any block. */
     private function blankEvent(array $attributes = []): Event
     {
         return Event::factory()->active()->create($attributes + ['starts_at' => '2027-03-05 17:00:00', 'snack_car_price' => 7.5]);
@@ -26,7 +24,7 @@ class BlockPageTest extends PublicTestCase
      * @param  array<string, mixed>  $attributes
      * @param  list<array<string, mixed>>  $items
      */
-    private function block(Event $event, BlockType $type, array $attributes = [], array $items = [], BlockPage $page = BlockPage::Home): EventBlock
+    private function block(Event $event, BlockType $type, array $attributes = [], array $items = [], StandardPage $page = StandardPage::Home): EventBlock
     {
         $block = EventBlock::create($attributes + [
             'event_id' => $event->id,
@@ -48,7 +46,7 @@ class BlockPageTest extends PublicTestCase
         $this->block($event, BlockType::TextImage, ['title' => 'Als tweede', 'position' => 2]);
         $this->block($event, BlockType::TextImage, ['title' => 'Als eerste', 'position' => 1]);
         $this->block($event, BlockType::TextImage, ['title' => 'Verborgen', 'is_visible' => false]);
-        $this->block($event, BlockType::TextImage, ['title' => 'Andere pagina'], page: BlockPage::About);
+        $this->block($event, BlockType::TextImage, ['title' => 'Andere pagina'], page: StandardPage::About);
 
         $this->get('/')
             ->assertSeeInOrder(['Als eerste', 'Als tweede'])
@@ -81,7 +79,7 @@ class BlockPageTest extends PublicTestCase
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        foreach (['public-facts', 'public-story', 'public-steps', 'public-games', 'public-photos', 'public-rooms', 'public-cta', 'public-columns', 'public-sponsors', 'public-timeline'] as $class) {
+        foreach (['public-facts', 'public-text-image', 'public-steps', 'public-competitions', 'public-photos', 'public-places', 'public-call-to-action', 'public-columns', 'public-sponsors', 'public-timeline'] as $class) {
             $this->assertStringNotContainsString('class="'.$class, $html);
             $this->assertStringNotContainsString(' '.$class.'"', $html);
         }
@@ -133,10 +131,10 @@ class BlockPageTest extends PublicTestCase
         $this->block($event, BlockType::TextImage, ['title' => 'Twee'] + $photo);
         $this->block($event, BlockType::TextImage, ['title' => 'Drie'] + $photo);
 
-        preg_match_all('/<section class="(public-story[^"]*)"/', $this->get('/')->getContent(), $found);
+        preg_match_all('/<section class="(public-text-image[^"]*)"/', $this->get('/')->getContent(), $found);
 
         $this->assertSame([
-            'public-story', 'public-story public-story--plain', 'public-story public-story--reverse', 'public-story',
+            'public-text-image', 'public-text-image public-text-image--plain', 'public-text-image public-text-image--reverse', 'public-text-image',
         ], $found[1]);
     }
 
@@ -156,7 +154,6 @@ class BlockPageTest extends PublicTestCase
         };
 
         $this->assertSame([1, 1], $count(1));
-        // Two photos are a pair, without the wide one.
         $this->assertSame([0, 2], $count(2));
         $this->assertSame([1, 3], $count(3));
         $this->assertSame([1, 12], $count(12));
@@ -176,7 +173,7 @@ class BlockPageTest extends PublicTestCase
 
         $event->update(['signups_open' => false]);
 
-        $this->get('/')->assertDontSee('Het gaat hard')->assertDontSee('public-cta', false);
+        $this->get('/')->assertDontSee('Het gaat hard')->assertDontSee('public-call-to-action', false);
     }
 
     public function test_hero_says_when_signups_are_closed(): void
@@ -194,7 +191,7 @@ class BlockPageTest extends PublicTestCase
         $this->block($event, BlockType::TextImage, ['title' => 'Alleen tekst']);
 
         DB::enableQueryLog();
-        $data = app(EventPage::class)->data(BlockPage::Home, $event);
+        $data = app(PageRenderer::class)->data(StandardPage::Home, $event);
         $queries = implode("\n", array_column(DB::getQueryLog(), 'query'));
 
         foreach (['classrooms', 'signups', 'sponsors', 'competition_games', 'timeline_items'] as $table) {
@@ -207,7 +204,6 @@ class BlockPageTest extends PublicTestCase
     {
         $this->currentEvent();
         $count = function (): int {
-            // As a request of its own: what is read once per request is read again.
             $this->app->forgetScopedInstances();
             DB::flushQueryLog();
             DB::enableQueryLog();
@@ -217,7 +213,7 @@ class BlockPageTest extends PublicTestCase
         };
         $before = $count();
 
-        $event = app(CurrentEdition::class)->active();
+        $event = app(CurrentEventService::class)->active();
         foreach (range(1, 5) as $number) {
             $this->block($event, BlockType::Columns, [], [['title' => 'A'], ['title' => 'B']]);
         }
@@ -225,13 +221,13 @@ class BlockPageTest extends PublicTestCase
         $this->assertSame($before, $count());
     }
 
-    public function test_the_preview_of_another_edition_is_marked_and_not_indexed(): void
+    public function test_the_preview_of_another_event_is_marked_and_not_indexed(): void
     {
         $this->blankEvent();
         $next = Event::factory()->create(['starts_at' => '2027-09-10 17:00:00']);
         $this->block($next, BlockType::TextImage, ['title' => 'Straks', 'body' => 'Op {datum}']);
 
-        $html = app(EventPage::class)->view(BlockPage::Home, $next, preview: true)->render();
+        $html = app(PageRenderer::class)->view(StandardPage::Home, $next, preview: true)->render();
 
         $this->assertStringContainsString('Voorbeeld van', $html);
         $this->assertStringContainsString('content="noindex, nofollow"', $html);

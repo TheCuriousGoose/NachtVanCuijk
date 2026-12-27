@@ -20,7 +20,6 @@ abstract class PanelTestCase extends TestCase
 
         $this->withoutVite();
 
-        // The panel nav and footer link to the public home page; stand in for it until it exists.
         if (! Route::has('home')) {
             Route::get('/_dummy/home', fn () => '')->name('home');
         }

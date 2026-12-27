@@ -10,10 +10,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
-// Reads config('database.legacy_connection'), else the tables renamed to legacy_*. Never writes to them.
 class LegacyImporter
 {
-    // Old table name => a column only the old table has.
     public const array TABLES = [
         'Date' => 'NachtVanCuijkDate',
         'snackcarPrice' => 'price',
@@ -22,7 +20,6 @@ class LegacyImporter
         'Sponsors' => 'SponsorName',
         'CompetitionGames' => 'GameTitle',
         'SignUpCompetition' => 'CompetitionPersonId',
-        // Not imported, only moved aside with the others.
         'f1HotLaps' => 'hotlap_time',
         'Users' => 'UserPassword',
     ];
@@ -36,16 +33,16 @@ class LegacyImporter
 
     private Connection $source;
 
-    /** @var array<string, string> Old table name => the name it has in the source. */
+    /** @var array<string, string> */
     private array $tables = [];
 
-    /** @var array<string, int> Lower-cased classroom number => new id. */
+    /** @var array<string, int> */
     private array $classroomIds = [];
 
     private DateTimeInterface $now;
 
     /**
-     * @return array<string, int> rows per new table
+     * @return array<string, int>
      *
      * @throws RuntimeException
      */
@@ -250,7 +247,7 @@ class LegacyImporter
         return $this->createClassroom($number, 0);
     }
 
-    /** @return array<int|string, int> Old GameId => new id. */
+    /** @return array<int|string, int> */
     private function importGames(): array
     {
         $ids = [];
@@ -268,7 +265,7 @@ class LegacyImporter
         return $ids;
     }
 
-    /** @param  array<string, int>  $gameIds */
+    /** @param array<string, int> $gameIds */
     private function offerGames(int $eventId, array $gameIds): void
     {
         $this->insertMany('competition_game_event', array_map(
@@ -279,14 +276,13 @@ class LegacyImporter
 
     /**
      * @param  Collection<int, array<string, mixed>>  $signups
-     * @return array<string, int> Old PersonId => new id.
+     * @return array<string, int>
      */
     private function importSignups(Collection $signups, int $eventId): array
     {
         $ids = [];
 
-        // One insert per row: each new id is needed for the competition entries.
-        // No wants_updates: the old site never asked for consent.
+        // One insert per row for the new ids. No wants_updates: the old site never asked for consent.
         foreach ($signups as $row) {
             $id = $this->insert('signups', [
                 'event_id' => $eventId,
@@ -337,13 +333,13 @@ class LegacyImporter
         $this->insertMany('competition_game_signup', array_values($entries));
     }
 
-    /** @param  array<string, mixed>  $values */
+    /** @param array<string, mixed> $values */
     private function insert(string $table, array $values): int
     {
         return (int) DB::table($table)->insertGetId($values + ['created_at' => $this->now, 'updated_at' => $this->now]);
     }
 
-    /** @param  list<array<string, mixed>>  $rows */
+    /** @param list<array<string, mixed>> $rows */
     private function insertMany(string $table, array $rows): void
     {
         if ($rows === []) {

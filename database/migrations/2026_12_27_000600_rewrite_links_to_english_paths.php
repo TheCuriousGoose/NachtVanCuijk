@@ -1,8 +1,8 @@
 <?php
 
-use App\Enums\BlockPage;
+use App\Enums\StandardPage;
 use App\Models\Event;
-use App\Services\Content\DraftBlocks;
+use App\Services\Content\DraftBlockValidator;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -129,6 +129,6 @@ return new class extends Migration
     {
         $event = Event::query()->findOrFail($draft->event_id);
 
-        return app(DraftBlocks::class)->fingerprint($event->pageBlocks(BlockPage::from($draft->page))->get());
+        return app(DraftBlockValidator::class)->fingerprint($event->pageBlocks(StandardPage::from($draft->page))->get());
     }
 };

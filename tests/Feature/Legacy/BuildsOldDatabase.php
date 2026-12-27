@@ -7,12 +7,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** Builds the tables of the old site as they are described by the queries in legacy/. */
 trait BuildsOldDatabase
 {
     protected const OLD_PASSWORD = 'old-secret-password';
 
-    /** Points the importer at a second, separate database. */
     protected function useLegacyConnection(): void
     {
         $default = config('database.connections.'.config('database.default'));
@@ -44,7 +42,6 @@ trait BuildsOldDatabase
         $schema->create('snackcarPrice', function (Blueprint $table) {
             $table->decimal('price', 8, 2)->nullable();
         });
-        // Named constraints, as SQL Server Management Studio creates them. They survive a rename.
         $schema->create('Classrooms', function (Blueprint $table) {
             $table->integer('ClassroomId');
             $table->string('ClassroomNumber', 50)->nullable();
@@ -104,7 +101,6 @@ trait BuildsOldDatabase
         $db->table('SignUp')->insert([
             $this->oldSignup(100, ['Visitor' => false, 'SnackCar' => true, 'Classroom' => 'A1.01']),
             $this->oldSignup(101, ['Firstname' => '  Piët ', 'Lastname' => 'de Vries', 'StudentEmail' => ' piet@example.com ', 'Visitor' => true, 'Classroom' => '', 'Present' => true, 'PaidSnackCar' => true]),
-            // The same person again, with the classroom typed in another case.
             $this->oldSignup(105, ['Classroom' => 'a1.01']),
             $this->oldSignup(106, ['Firstname' => 'Klaas', 'StudentEmail' => 'klaas@example.com', 'Classroom' => 'Z9']),
             $this->oldSignup(107, ['Firstname' => 'Kim', 'StudentEmail' => 'kim@example.com']),
@@ -152,11 +148,7 @@ trait BuildsOldDatabase
         ];
     }
 
-    /**
-     * Every row of every old table, to prove that nothing was changed.
-     *
-     * @return array<string, list<string>>
-     */
+    /** @return array<string, list<string>> */
     protected function oldRows(?string $connection = null, string $prefix = ''): array
     {
         $rows = [];

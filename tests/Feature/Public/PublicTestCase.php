@@ -5,7 +5,7 @@ namespace Tests\Feature\Public;
 use App\Models\Classroom;
 use App\Models\CompetitionGame;
 use App\Models\Event;
-use App\Services\Content\PageBlocks;
+use App\Services\Content\BlockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -27,18 +27,14 @@ abstract class PublicTestCase extends TestCase
         config(['services.recaptcha.site_key' => null, 'services.recaptcha.secret_key' => null]);
     }
 
-    /**
-     * The current edition with the standard pages, as the panel creates one.
-     *
-     * @param  array<string, mixed>  $attributes
-     */
+    /** @param array<string, mixed> $attributes */
     protected function currentEvent(array $attributes = []): Event
     {
         $event = Event::factory()->active()->create($attributes + [
             'starts_at' => '2027-03-05 17:00:00',
             'snack_car_price' => 7.5,
         ]);
-        app(PageBlocks::class)->createDefaults($event);
+        app(BlockService::class)->createDefaults($event);
 
         return $event;
     }

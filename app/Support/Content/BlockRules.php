@@ -8,12 +8,6 @@ use App\Enums\ImageFocus;
 use App\Rules\SafeLink;
 use Illuminate\Validation\Rule;
 
-/**
- * The rules for the texts and choices of a block and its items, as the visual editor sends them.
- * Photo files are checked by App\Http\Requests\Panel\Concerns\ValidatesImage.
- *
- * $complete is false for a draft: what is missing may still be typed, what is unsafe is refused.
- */
 final class BlockRules
 {
     /** @return array<string, list<mixed>> */
@@ -34,7 +28,6 @@ final class BlockRules
             $rules['button_label'] = ['nullable', ...($complete ? ['required_with:button_url'] : []), 'string', 'max:100'];
             $rules['button_url'] = ['nullable', ...($complete ? ['required_with:button_label'] : []), 'bail', 'string', 'max:2048', new SafeLink];
         } elseif (in_array('button_label', $fields, true)) {
-            // A form block has a button of its own: a text, no link.
             $rules['button_label'] = ['nullable', 'string', 'max:100'];
         }
 
@@ -45,10 +38,7 @@ final class BlockRules
         return $rules;
     }
 
-    /**
-     * @param  string  $prefix  "items.*." on a form with all items, empty for a single item
-     * @return array<string, list<mixed>>
-     */
+    /** @return array<string, list<mixed>> */
     public static function item(BlockType $type, string $prefix = '', bool $complete = true): array
     {
         $fields = $type->itemFields();
@@ -58,7 +48,6 @@ final class BlockRules
         if (in_array('title', $fields, true)) {
             $required = match (true) {
                 ! $complete => [],
-                // On the form a row with "Verwijderen" ticked needs nothing.
                 $type === BlockType::Facts, $type === BlockType::Steps => [$prefix === '' ? 'required' : "required_without:{$prefix}remove"],
                 $type === BlockType::CallToAction => ["required_with:{$prefix}body"],
                 default => [],
@@ -99,7 +88,7 @@ final class BlockRules
         ];
     }
 
-    /** @return array<string, string> the Dutch names of the fields */
+    /** @return array<string, string> */
     public static function attributes(string $prefix = ''): array
     {
         return [

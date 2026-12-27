@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** One column of links in the footer, with or without a heading. */
 #[Fillable(['heading', 'position'])]
 class MenuColumn extends Model
 {

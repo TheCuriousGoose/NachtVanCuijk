@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Database;
 
-use App\Enums\BlockPage;
 use App\Enums\BlockType;
+use App\Enums\StandardPage;
 use App\Models\Event;
 use App\Models\EventPageDraft;
 use App\Models\MenuItem;
-use App\Services\Content\DraftBlocks;
+use App\Services\Content\DraftBlockValidator;
 use App\Services\Settings\SiteSettings;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,7 +25,7 @@ class EnglishLinksMigrationTest extends TestCase
     {
         $event = Event::factory()->create();
         $block = $event->blocks()->create([
-            'page' => BlockPage::Home, 'type' => BlockType::Steps, 'position' => 1,
+            'page' => StandardPage::Home, 'type' => BlockType::Steps, 'position' => 1,
             'body' => self::OLD_BODY, 'button_label' => 'Doe mee', 'button_url' => '/competities',
         ]);
         $item = $block->items()->create(['position' => 1, 'title' => 'Stap', 'body' => '[x](/over-ons)', 'link_url' => '/inschrijven#tickets']);
@@ -33,12 +33,12 @@ class EnglishLinksMigrationTest extends TestCase
         $menu = MenuItem::query()->create(['menu' => 'header', 'label' => 'Regels', 'link' => '/algemene-voorwaarden', 'position' => 90]);
         app(SiteSettings::class)->save(['header_button_link' => '/inschrijven']);
 
-        $blocks = app(DraftBlocks::class);
-        $draft = EventPageDraft::create(['event_id' => $event->id, 'page' => BlockPage::Home, 'revision' => 3, 'content' => [
-            'blocks' => $blocks->fromModels($event->pageBlocks(BlockPage::Home)->get()),
-            'base' => $blocks->fingerprint($event->pageBlocks(BlockPage::Home)->get()),
+        $blocks = app(DraftBlockValidator::class);
+        $draft = EventPageDraft::create(['event_id' => $event->id, 'page' => StandardPage::Home, 'revision' => 3, 'content' => [
+            'blocks' => $blocks->fromModels($event->pageBlocks(StandardPage::Home)->get()),
+            'base' => $blocks->fingerprint($event->pageBlocks(StandardPage::Home)->get()),
         ]]);
-        $stale = EventPageDraft::create(['event_id' => $event->id, 'page' => BlockPage::About, 'revision' => 1, 'content' => ['base' => 'changed elsewhere']]);
+        $stale = EventPageDraft::create(['event_id' => $event->id, 'page' => StandardPage::About, 'revision' => 1, 'content' => ['base' => 'changed elsewhere']]);
 
         $migration = $this->migration();
         $migration->up();
@@ -54,8 +54,7 @@ class EnglishLinksMigrationTest extends TestCase
         $this->assertSame([self::NEW_BODY, '/competitions', '/signup#tickets'], [
             $draft->blocks()[0]['body'], $draft->blocks()[0]['button_url'], $draft->blocks()[0]['items'][0]['link_url'],
         ]);
-        // The draft was up to date with its page and still is, so publishing it is not a conflict.
-        $this->assertSame($blocks->fingerprint($event->pageBlocks(BlockPage::Home)->get()), $draft->content['base']);
+        $this->assertSame($blocks->fingerprint($event->pageBlocks(StandardPage::Home)->get()), $draft->content['base']);
         $this->assertSame(3, $draft->revision);
         $this->assertSame('changed elsewhere', $stale->fresh()->content['base']);
 
