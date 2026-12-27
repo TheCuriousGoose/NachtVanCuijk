@@ -7,15 +7,16 @@ use App\Http\Requests\Panel\CompetitionFilterRequest;
 use App\Models\CompetitionGame;
 use App\Models\Event;
 use App\Models\Signup;
+use App\Services\CurrentEdition;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class CompetitionController extends Controller
 {
-    public function index(CompetitionFilterRequest $request): View
+    public function index(CompetitionFilterRequest $request, CurrentEdition $editions): View
     {
         $filters = $request->validated();
-        $edition = isset($filters['event']) ? Event::find((int) $filters['event']) : Event::currentOrLatest();
+        $edition = isset($filters['event']) ? Event::find((int) $filters['event']) : $editions->forPanel();
 
         return view('panel.competitions.index', [
             'edition' => $edition,

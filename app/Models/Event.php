@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CurrentEdition;
 use App\Services\SiteSettings;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -35,16 +36,12 @@ class Event extends Model
         'signups_open' => true,
     ];
 
-    /** The active event with the latest start, or null when there is none. */
-    public static function current(): ?self
+    protected static function booted(): void
     {
-        return static::query()->where('is_active', true)->latestFirst()->first();
-    }
+        $forget = fn () => app(CurrentEdition::class)->forget();
 
-    /** The active edition, else the one with the latest start: what the panel shows by default. */
-    public static function currentOrLatest(): ?self
-    {
-        return static::current() ?? static::query()->latestFirst()->first();
+        static::saved($forget);
+        static::deleted($forget);
     }
 
     /**
@@ -79,6 +76,9 @@ class Event extends Model
 
         $this->is_active = true;
         $this->syncOriginalAttribute('is_active');
+
+        // The queries above fire no model events.
+        app(CurrentEdition::class)->forget();
     }
 
     /** Whether the day of this edition is over. */

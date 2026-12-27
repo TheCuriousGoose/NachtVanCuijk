@@ -6,6 +6,7 @@ use App\Enums\MailingAudience;
 use App\Enums\MailingRecipientStatus;
 use App\Enums\MailingStatus;
 use App\Jobs\SendMailing;
+use App\Services\CurrentEdition;
 use Carbon\CarbonInterface;
 use Database\Factories\MailingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -70,7 +71,7 @@ class Mailing extends Model
      */
     public function audienceQuery(): Builder
     {
-        $current = Event::current();
+        $current = app(CurrentEdition::class)->active();
         $candidates = Signup::query();
 
         match ($this->audience) {

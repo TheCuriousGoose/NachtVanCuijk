@@ -9,6 +9,7 @@ use App\Models\Signup;
 use App\Models\Sponsor;
 use App\Models\TimelineItem;
 use App\Models\User;
+use App\Services\CurrentEdition;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -19,36 +20,6 @@ use Tests\TestCase;
 class ModelTest extends TestCase
 {
     use RefreshDatabase;
-
-    public function test_current_event_is_the_latest_active_one(): void
-    {
-        Event::factory()->active()->create(['starts_at' => '2022-12-15 17:00:00']);
-        $current = Event::factory()->active()->create(['starts_at' => '2023-12-21 17:00:00']);
-        Event::factory()->create(['starts_at' => '2024-12-19 17:00:00']);
-
-        $this->assertTrue($current->is(Event::current()));
-    }
-
-    public function test_there_is_no_current_event_without_an_active_one(): void
-    {
-        Event::factory()->create();
-
-        $this->assertNull(Event::current());
-    }
-
-    public function test_the_default_edition_is_the_active_one_else_the_latest(): void
-    {
-        $this->assertNull(Event::currentOrLatest());
-
-        $latest = Event::factory()->create(['starts_at' => '2024-12-19 17:00:00']);
-        $older = Event::factory()->create(['starts_at' => '2023-12-21 17:00:00']);
-
-        $this->assertTrue($latest->is(Event::currentOrLatest()));
-
-        $older->activate();
-
-        $this->assertTrue($older->is(Event::currentOrLatest()));
-    }
 
     public function test_editions_are_listed_newest_first_with_a_label(): void
     {
@@ -82,7 +53,7 @@ class ModelTest extends TestCase
         $this->assertTrue($older->is_active);
         $this->assertFalse($older->isDirty());
         $this->assertSame([$older->id], Event::where('is_active', true)->pluck('id')->all());
-        $this->assertTrue($older->is(Event::current()));
+        $this->assertTrue($older->is(app(CurrentEdition::class)->active()));
     }
 
     public function test_a_stale_instance_can_still_be_activated(): void
@@ -108,7 +79,7 @@ class ModelTest extends TestCase
         } catch (ModelNotFoundException) {
         }
 
-        $this->assertTrue($active->is(Event::current()));
+        $this->assertTrue($active->is(app(CurrentEdition::class)->active()));
     }
 
     public function test_a_new_edition_starts_empty_and_the_old_one_stays_intact(): void

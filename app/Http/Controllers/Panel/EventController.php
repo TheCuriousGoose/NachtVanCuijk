@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\EventRequest;
 use App\Models\CompetitionGame;
 use App\Models\Event;
+use App\Services\CurrentEdition;
 use App\Services\PageBlocks;
 use App\Services\SiteSettings;
 use Illuminate\Database\Eloquent\Builder;
@@ -108,7 +109,7 @@ class EventController extends Controller
         return $redirect;
     }
 
-    public function destroy(Event $event, PageBlocks $pages): RedirectResponse
+    public function destroy(Event $event, PageBlocks $pages, CurrentEdition $editions): RedirectResponse
     {
         if ($event->is_active) {
             return $this->refuse(self::ACTIVE_CANNOT_BE_DELETED);
@@ -133,6 +134,7 @@ class EventController extends Controller
             return $this->refuse(self::ACTIVE_CANNOT_BE_DELETED);
         }
 
+        $editions->forget();
         $pages->release($images);
 
         return to_route('panel.events.index')->with('success', "{$event->select_label} is verwijderd.");

@@ -21,6 +21,17 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
+     * One test sends several requests to one application. Like a real request, each starts with nothing
+     * remembered by the scoped services.
+     */
+    public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
+    {
+        $this->app->forgetScopedInstances();
+
+        return parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
+    }
+
+    /**
      * Tests drop all tables, so only an in-memory or temporary sqlite database, or a database
      * whose name ends in _test on 127.0.0.1, is allowed.
      *

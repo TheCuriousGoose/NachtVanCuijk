@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\EventBlock;
 use App\Models\EventBlockItem;
 use App\Models\Signup;
+use App\Services\CurrentEdition;
 use App\Services\EventPage;
 use Illuminate\Support\Facades\DB;
 
@@ -216,7 +217,7 @@ class BlockPageTest extends PublicTestCase
         };
         $before = $count();
 
-        $event = Event::current();
+        $event = app(CurrentEdition::class)->active();
         foreach (range(1, 5) as $number) {
             $this->block($event, BlockType::Columns, [], [['title' => 'A'], ['title' => 'B']]);
         }

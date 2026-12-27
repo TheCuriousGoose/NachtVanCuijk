@@ -7,6 +7,7 @@ use App\Http\Requests\StoreSignupRequest;
 use App\Models\Classroom;
 use App\Models\Event;
 use App\Models\Signup;
+use App\Services\CurrentEdition;
 use App\Services\EventPage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -24,9 +25,9 @@ class SignupController extends Controller
 
     private const CLOSED = 'Je inschrijving is niet opgeslagen: de inschrijving is gesloten.';
 
-    public function create(EventPage $page): View
+    public function create(EventPage $page, CurrentEdition $editions): View
     {
-        return $page->view(BlockPage::Signup, Event::current());
+        return $page->view(BlockPage::Signup, $editions->active());
     }
 
     public function store(StoreSignupRequest $request): RedirectResponse

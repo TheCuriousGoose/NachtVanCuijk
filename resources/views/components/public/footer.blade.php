@@ -2,8 +2,8 @@
 @inject('menu', 'App\Services\SiteMenu')
 @inject('settings', 'App\Services\SiteSettings')
 @php
-    // The footer shows where the current edition is. It must never take a page down, so a failing database is ignored.
-    $event ??= rescue(fn () => \App\Models\Event::current(), report: false);
+    // The footer shows where the given edition is, else the one on the website.
+    $event ??= $activeEdition;
     $locationName = $event?->location_label ?? $settings->locationName();
     $locationAddress = $event?->address_label ?? $settings->locationAddress();
 @endphp

@@ -3,15 +3,15 @@
 namespace App\Http\Controllers\Panel;
 
 use App\Enums\MailingAudience;
-use App\Models\Event;
 use App\Models\Mailing;
+use App\Services\CurrentEdition;
 
 /** Who a mailing goes to, in a sentence. */
 trait DescribesAudience
 {
     private function describeAudience(Mailing $mailing): string
     {
-        $current = Event::current();
+        $current = app(CurrentEdition::class)->active();
 
         $who = match ($mailing->audience) {
             MailingAudience::Previous => 'Iedereen die zich voor een eerdere editie heeft ingeschreven',

@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Panel;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\SendMailingRequest;
-use App\Models\Event;
 use App\Models\Mailing;
+use App\Services\CurrentEdition;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -16,7 +16,7 @@ class MailingDeliveryController extends Controller
 {
     use DescribesAudience;
 
-    public function confirm(Mailing $mailing): View|RedirectResponse
+    public function confirm(Mailing $mailing, CurrentEdition $editions): View|RedirectResponse
     {
         if (! $mailing->isDraft()) {
             return $this->alreadySent($mailing);
@@ -27,7 +27,7 @@ class MailingDeliveryController extends Controller
             'audience' => $this->describeAudience($mailing),
             'count' => $mailing->audienceCount(),
             'content' => $this->fingerprint($mailing),
-            'edition' => Event::current(),
+            'edition' => $editions->active(),
         ]);
     }
 

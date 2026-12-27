@@ -8,22 +8,23 @@ use App\Models\CompetitionGame;
 use App\Models\ContactMessage;
 use App\Models\Event;
 use App\Models\Mailing;
+use App\Services\CurrentEdition;
 use App\Services\MailSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
-/** The dashboard of the active edition, or of the latest one when none is active. */
+/** The dashboard of the edition the organiser works in. */
 class HomeController extends Controller
 {
     private const DAYS_IN_CHART = 30;
 
     private const LATEST_SIGNUPS = 5;
 
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request, CurrentEdition $editions): View
     {
-        $edition = Event::currentOrLatest();
+        $edition = $editions->forPanel();
         $data = ['username' => $request->user()->username, 'edition' => $edition];
 
         if ($edition === null) {
@@ -44,7 +45,7 @@ class HomeController extends Controller
             'days' => $this->signupsPerDay($edition),
             'games' => $this->entriesPerGame($edition),
             'latest' => $edition->signups()->with('classroom')->latest()->latest('id')->limit(self::LATEST_SIGNUPS)->get(),
-            'attention' => [...$this->attention($edition, $classrooms, $totals['mail_failed']), ...$this->messageAttention(), ...$this->mailAttention()],
+            'attention' => [...$this->attention($edition, $editions->active(), $classrooms, $totals['mail_failed']), ...$this->messageAttention(), ...$this->mailAttention()],
         ]);
     }
 
@@ -160,15 +161,18 @@ class HomeController extends Controller
      * @param  Collection<int, Classroom>  $classrooms
      * @return list<array{text: string, url: string, link: string}>
      */
-    private function attention(Event $edition, Collection $classrooms, int $failedMails): array
+    private function attention(Event $edition, ?Event $active, Collection $classrooms, int $failedMails): array
     {
         $items = [];
         $add = function (string $text, string $route, string $link, array $parameters = []) use (&$items): void {
             $items[] = ['text' => $text, 'url' => route($route, $parameters), 'link' => $link];
         };
 
-        if (! $edition->is_active) {
+        // The checks on dates and signups are about the edition on the website, not one that is being prepared.
+        if ($active === null) {
             $add('Er is geen actieve editie: de website toont geen datum en niemand kan zich inschrijven.', 'panel.events.index', 'Naar edities');
+        } elseif (! $edition->is($active)) {
+            // The switcher says that this one is not on the website.
         } elseif ($edition->hasPassed()) {
             $add(
                 $edition->signups_open ? 'De actieve editie is voorbij en de inschrijving staat nog open.' : 'De actieve editie is voorbij.',

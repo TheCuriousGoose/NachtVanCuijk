@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Event;
 use App\Models\Signup;
 use App\Rules\Recaptcha;
+use App\Services\CurrentEdition;
 use App\Services\SiteSettings;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,7 +32,7 @@ class StoreCompetitionSignupRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         // Without an edition there are no competitions; the page says so.
-        $this->event = Event::current()
+        $this->event = $this->container->make(CurrentEdition::class)->active()
             ?? throw new HttpResponseException(to_route('competitions.create'));
     }
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RequireEdition;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias(['panel.edition' => RequireEdition::class]);
         // Guests go to the panel login; logged in users on the login page go to the panel home.
         $middleware->redirectGuestsTo(fn () => route('panel.login'));
         $middleware->redirectUsersTo(fn () => route('panel.home'));

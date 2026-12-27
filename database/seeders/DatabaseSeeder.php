@@ -7,6 +7,7 @@ use App\Models\CompetitionGame;
 use App\Models\Event;
 use App\Models\Signup;
 use App\Models\Sponsor;
+use App\Services\CurrentEdition;
 use App\Services\PageBlocks;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -20,9 +21,9 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    public function run(): void
+    public function run(CurrentEdition $editions): void
     {
-        $event = Event::current();
+        $event = $editions->active();
 
         if ($event === null) {
             $event = Event::create([

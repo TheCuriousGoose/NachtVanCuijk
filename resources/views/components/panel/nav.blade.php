@@ -25,6 +25,23 @@
         <p class="panel-nav__title">Nacht van Cuijk <span class="panel-nav__subtitle">Control Panel</span></p>
         <button type="button" class="panel-nav__toggle" data-nav-toggle aria-expanded="false" aria-controls="panel-nav-menu"><x-icon name="menu" />Menu</button>
     </div>
+    @if ($workingEdition)
+        <form class="panel-edition" method="POST" action="{{ route('panel.edition.choose') }}">
+            @csrf
+            <input type="hidden" name="from" value="{{ request()->route()?->getName() }}">
+            <input type="hidden" name="page" value="{{ (request()->route('page') ?? request()->route('block')?->page)?->value }}">
+            <label class="panel-edition__label" for="panel-edition">Je werkt in editie</label>
+            <div class="panel-edition__row">
+                <select class="panel-edition__select" id="panel-edition" name="edition">
+                    @foreach ($editionChoices as $choice)
+                        <option value="{{ $choice->id }}" @selected($choice->is($workingEdition))>{{ $choice->select_label }}</option>
+                    @endforeach
+                </select>
+                <button type="submit" class="panel-edition__submit">Wissel</button>
+            </div>
+            <p class="panel-edition__state">{{ $workingEdition->is_active ? 'Deze staat op de website.' : 'Deze staat niet op de website.' }}</p>
+        </form>
+    @endif
     <nav class="panel-nav__menu" id="panel-nav-menu" data-nav-menu data-open-class="panel-nav__menu--open" aria-label="Panelmenu">
         @foreach ($sections as [$heading, $links])
             <div class="panel-nav__section" @if ($heading) role="group" aria-labelledby="panel-nav-section-{{ $loop->index }}" @endif>

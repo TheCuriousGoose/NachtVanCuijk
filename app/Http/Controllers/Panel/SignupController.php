@@ -10,6 +10,7 @@ use App\Models\Classroom;
 use App\Models\Event;
 use App\Models\MailOptOut;
 use App\Models\Signup;
+use App\Services\CurrentEdition;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -26,10 +27,10 @@ class SignupController extends Controller
     /** Escape character for LIKE. "!" works the same on sqlsrv, mysql and sqlite with an explicit ESCAPE clause. */
     private const LIKE_ESCAPE = '!';
 
-    public function index(SignupFilterRequest $request): View
+    public function index(SignupFilterRequest $request, CurrentEdition $editions): View
     {
         $filters = $request->validated();
-        $edition = $this->edition(isset($filters['event']) ? (int) $filters['event'] : null);
+        $edition = isset($filters['event']) ? Event::find((int) $filters['event']) : $editions->forPanel();
 
         // A missing edition gives where event_id IS NULL, which matches nothing.
         $query = Signup::query()
@@ -180,16 +181,6 @@ class SignupController extends Controller
             [self::LIKE_ESCAPE.self::LIKE_ESCAPE, self::LIKE_ESCAPE.'%', self::LIKE_ESCAPE.'_', self::LIKE_ESCAPE.'['],
             $value,
         );
-    }
-
-    /** The chosen edition, else the active one, else the latest one. */
-    private function edition(?int $id): ?Event
-    {
-        if ($id !== null) {
-            return Event::find($id);
-        }
-
-        return Event::currentOrLatest();
     }
 
     /** @return Collection<int, string> */

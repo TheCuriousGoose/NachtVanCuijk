@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\Signup;
 use App\Models\Sponsor;
 use App\Models\User;
+use App\Services\CurrentEdition;
 use App\Support\Legacy\LegacyImporter;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -78,7 +79,7 @@ class ImportRulesTest extends TestCase
         $classroom = Signup::where('email', 'klaas@example.com')->sole()->classroom;
         $this->assertSame('Z9', $classroom->number);
         $this->assertSame(0, $classroom->capacity);
-        $this->assertTrue(Classroom::withOccupancy(Event::current())->findOrFail($classroom->id)->isFull());
+        $this->assertTrue(Classroom::withOccupancy(app(CurrentEdition::class)->active())->findOrFail($classroom->id)->isFull());
     }
 
     public function test_orphaned_competition_rows_are_skipped_and_logged(): void

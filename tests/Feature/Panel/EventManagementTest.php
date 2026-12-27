@@ -6,6 +6,7 @@ use App\Models\Classroom;
 use App\Models\CompetitionGame;
 use App\Models\Event;
 use App\Models\Signup;
+use App\Services\CurrentEdition;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -126,7 +127,7 @@ class EventManagementTest extends PanelTestCase
         $this->assertSame('7.50', $event->snack_car_price);
         $this->assertFalse($event->is_active);
         $this->assertSame([$first->id, $second->id], $event->competitionGames()->orderBy('competition_games.id')->get()->modelKeys());
-        $this->assertTrue($active->is(Event::current()));
+        $this->assertTrue($active->is(app(CurrentEdition::class)->active()));
     }
 
     public function test_an_edition_can_be_stored_without_games(): void
@@ -344,7 +345,7 @@ class EventManagementTest extends PanelTestCase
 
         $this->post(route('panel.events.activate', $past))->assertSessionHas('warning');
 
-        $this->assertTrue($past->is(Event::current()));
+        $this->assertTrue($past->is(app(CurrentEdition::class)->active()));
     }
 
     public function test_an_edition_of_today_is_not_in_the_past(): void

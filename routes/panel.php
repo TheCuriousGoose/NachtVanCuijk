@@ -5,6 +5,7 @@ use App\Http\Controllers\Panel\ClassroomController;
 use App\Http\Controllers\Panel\CompetitionController;
 use App\Http\Controllers\Panel\CompetitionGameController;
 use App\Http\Controllers\Panel\ContactMessageController;
+use App\Http\Controllers\Panel\EditionChoiceController;
 use App\Http\Controllers\Panel\EventController;
 use App\Http\Controllers\Panel\HomeController;
 use App\Http\Controllers\Panel\LoginController;
@@ -33,6 +34,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/', HomeController::class)->name('home');
+    Route::post('edition', EditionChoiceController::class)->name('edition.choose');
 
     Route::get('signups', [SignupController::class, 'index'])->name('signups.index');
     Route::get('signups/create', [SignupController::class, 'create'])->name('signups.create');
@@ -58,7 +60,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         ->except('show');
 
     // The pages of the website, per edition, built from blocks. A block of another edition is a 404.
-    Route::get('paginas', [PageController::class, 'current'])->name('pages.current');
+    Route::get('paginas', [PageController::class, 'current'])->middleware('panel.edition')->name('pages.current');
     Route::prefix('edities/{event}')->scopeBindings()->group(function () {
         Route::get('paginas/{page?}', [PageController::class, 'index'])->name('pages.index');
         Route::post('paginas/{page}/blokken', [PageController::class, 'store'])->name('pages.store');

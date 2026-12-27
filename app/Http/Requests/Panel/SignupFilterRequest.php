@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Panel;
 
 use App\Models\Event;
+use App\Services\CurrentEdition;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -47,12 +48,12 @@ class SignupFilterRequest extends FormRequest
         return array_filter($validated['return'] ?? [], fn ($value) => $value !== null && $value !== '');
     }
 
-    /** The edition the request points at, else the active or latest one. */
+    /** The edition the request points at, else the one the organiser works in. */
     public static function editionOf(Request $request): ?Event
     {
         $id = self::listFilters($request)['event'] ?? null;
 
-        return $id !== null ? Event::query()->find((int) $id) : Event::currentOrLatest();
+        return $id !== null ? Event::query()->find((int) $id) : app(CurrentEdition::class)->forPanel();
     }
 
     public function authorize(): bool

@@ -9,6 +9,7 @@ use App\Models\Signup;
 use App\Models\Sponsor;
 use App\Models\TimelineItem;
 use App\Models\User;
+use App\Services\CurrentEdition;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -20,7 +21,7 @@ class SeederTest extends TestCase
     {
         $this->seed();
 
-        $event = Event::current();
+        $event = app(CurrentEdition::class)->active();
         $this->assertNotNull($event);
         $this->assertTrue($event->starts_at->isFuture());
         $this->assertGreaterThan(0, $event->signups()->count());
@@ -50,7 +51,7 @@ class SeederTest extends TestCase
         $this->assertSame(2, Event::count());
         $this->assertSame(1, Event::where('is_active', true)->count());
         $previous = Event::where('is_active', false)->sole();
-        $this->assertTrue($previous->starts_at->lessThan(Event::current()->starts_at));
+        $this->assertTrue($previous->starts_at->lessThan(app(CurrentEdition::class)->active()->starts_at));
         $this->assertGreaterThan(0, $previous->signups()->count());
 
         // Nobody is entered for a game their edition does not offer.

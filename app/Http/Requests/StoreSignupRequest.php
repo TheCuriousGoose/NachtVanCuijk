@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Classroom;
 use App\Models\Event;
 use App\Rules\Recaptcha;
+use App\Services\CurrentEdition;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -27,7 +28,7 @@ class StoreSignupRequest extends FormRequest
     public function currentEvent(): Event
     {
         // Without an edition there is nothing to sign up for; the form page says so.
-        return $this->event ??= Event::current()
+        return $this->event ??= $this->container->make(CurrentEdition::class)->active()
             ?? throw new HttpResponseException(to_route('signup.create'));
     }
 

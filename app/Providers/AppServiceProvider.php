@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\ContactMessage;
+use App\Services\CurrentEdition;
 use App\Services\SiteMenu;
 use App\Services\SiteSettings;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -22,6 +23,8 @@ class AppServiceProvider extends ServiceProvider
         // Scoped: read once per request, and again for every queued job.
         $this->app->scoped(SiteSettings::class);
         $this->app->scoped(SiteMenu::class);
+        // Lazy: nothing is read before somebody asks, so artisan and a missing database keep working.
+        $this->app->scoped(CurrentEdition::class);
     }
 
     /**
@@ -39,10 +42,17 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('unsubscribe', fn (Request $request) => Limit::perMinute(10)
             ->by($request->path().'|'.$request->query('signature')));
 
-        // The menu of the panel shows how many messages are waiting.
-        View::composer('components.panel.nav', fn (ViewContract $view) => $view->with(
-            'unreadMessages',
-            rescue(fn () => ContactMessage::query()->unread()->count(), 0, report: false),
+        // The menu of the panel shows how many messages are waiting and which edition is being worked on.
+        View::composer('components.panel.nav', fn (ViewContract $view) => $view->with([
+            'unreadMessages' => rescue(fn () => ContactMessage::query()->unread()->count(), 0, report: false),
+            'editionChoices' => rescue(fn () => app(CurrentEdition::class)->all(), collect(), report: false),
+            'workingEdition' => rescue(fn () => app(CurrentEdition::class)->forPanel(), report: false),
+        ]));
+
+        // The footer of the website shows where the edition is. It must never take a page down.
+        View::composer('components.public.footer', fn (ViewContract $view) => $view->with(
+            'activeEdition',
+            rescue(fn () => app(CurrentEdition::class)->active(), report: false),
         ));
     }
 

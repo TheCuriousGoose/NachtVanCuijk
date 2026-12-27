@@ -4,8 +4,8 @@ namespace App\Http\Requests;
 
 use App\Enums\BlockPage;
 use App\Enums\BlockType;
-use App\Models\Event;
 use App\Rules\Recaptcha;
+use App\Services\CurrentEdition;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreContactMessageRequest extends FormRequest
@@ -24,7 +24,7 @@ class StoreContactMessageRequest extends FormRequest
     /** Without the form on the page there is nothing to post to. */
     public function authorize(): bool
     {
-        $event = Event::current();
+        $event = $this->container->make(CurrentEdition::class)->active();
 
         abort_unless($event === null || $event->blocks()
             ->forPage(BlockPage::Contact)

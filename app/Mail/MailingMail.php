@@ -3,9 +3,9 @@
 namespace App\Mail;
 
 use App\Mail\Concerns\UsesSiteSettings;
-use App\Models\Event;
 use App\Models\Mailing;
 use App\Models\MailingRecipient;
+use App\Services\CurrentEdition;
 use App\Support\EditionText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -104,6 +104,6 @@ class MailingMail extends Mailable
     {
         $name = trim((string) preg_replace('/\s+/', ' ', $this->firstName ?? $this->recipient?->first_name ?? 'Voornaam'));
 
-        return ['{voornaam}' => $name === '' ? 'daar' : $name] + EditionText::values(Event::current());
+        return ['{voornaam}' => $name === '' ? 'daar' : $name] + EditionText::values(app(CurrentEdition::class)->active());
     }
 }

@@ -6,7 +6,7 @@ use App\Enums\BlockPage;
 use App\Http\Requests\StoreContactMessageRequest;
 use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
-use App\Models\Event;
+use App\Services\CurrentEdition;
 use App\Services\EventPage;
 use App\Services\SiteSettings;
 use Illuminate\Contracts\View\View;
@@ -19,16 +19,16 @@ class ContactController extends Controller
 {
     private const SENT = 'Bedankt, je bericht is verstuurd.';
 
-    public function show(EventPage $page): View
+    public function show(EventPage $page, CurrentEdition $editions): View
     {
-        return $page->view(BlockPage::Contact, Event::current());
+        return $page->view(BlockPage::Contact, $editions->active());
     }
 
-    public function store(StoreContactMessageRequest $request): RedirectResponse
+    public function store(StoreContactMessageRequest $request, CurrentEdition $editions): RedirectResponse
     {
         // A program that fills in the hidden field gets the same answer as a visitor.
         if (! $request->filledByProgram()) {
-            $message = ContactMessage::create($request->messageAttributes() + ['event_id' => Event::current()?->getKey()]);
+            $message = ContactMessage::create($request->messageAttributes() + ['event_id' => $editions->active()?->getKey()]);
 
             $this->notifyOrganisation($message);
         }

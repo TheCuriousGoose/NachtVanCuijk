@@ -6,6 +6,7 @@ use App\Enums\BlockPage;
 use App\Enums\BlockType;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Services\CurrentEdition;
 use App\Services\EventPage;
 use App\Services\PageBlocks;
 use App\Services\PageDrafts;
@@ -18,14 +19,10 @@ use Illuminate\View\View;
 /** The pages of the website of one edition: their blocks in order, and the preview. */
 class PageController extends Controller
 {
-    /** "Pagina's" in the menu: those of the active edition, else of the latest one. */
-    public function current(): RedirectResponse
+    /** "Pagina's" in the menu: those of the edition the organiser works in. */
+    public function current(CurrentEdition $editions): RedirectResponse
     {
-        $event = Event::currentOrLatest();
-
-        return $event
-            ? to_route('panel.pages.index', $event)
-            : to_route('panel.events.index')->with('error', 'Maak eerst een editie. Daarna kun je de pagina\'s aanpassen.');
+        return to_route('panel.pages.index', $editions->forPanel());
     }
 
     public function index(PageBlocks $pages, PageDrafts $drafts, Event $event, BlockPage $page = BlockPage::Home): View

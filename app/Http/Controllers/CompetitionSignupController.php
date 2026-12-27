@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\BlockPage;
 use App\Http\Requests\StoreCompetitionSignupRequest;
-use App\Models\Event;
+use App\Services\CurrentEdition;
 use App\Services\EventPage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\DB;
 
 class CompetitionSignupController extends Controller
 {
-    public function create(EventPage $page): View
+    public function create(EventPage $page, CurrentEdition $editions): View
     {
-        return $page->view(BlockPage::Competitions, Event::current());
+        return $page->view(BlockPage::Competitions, $editions->active());
     }
 
     public function store(StoreCompetitionSignupRequest $request): RedirectResponse

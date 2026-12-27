@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Panel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\ClassroomRequest;
 use App\Models\Classroom;
-use App\Models\Event;
+use App\Services\CurrentEdition;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -16,9 +16,9 @@ use Illuminate\View\View;
 /** Classrooms are shared by all editions. */
 class ClassroomController extends Controller
 {
-    public function index(): View
+    public function index(CurrentEdition $editions): View
     {
-        $edition = Event::currentOrLatest();
+        $edition = $editions->forPanel();
 
         return view('panel.classrooms.index', [
             'edition' => $edition,
@@ -48,13 +48,13 @@ class ClassroomController extends Controller
         return view('panel.classrooms.form', ['classroom' => $classroom]);
     }
 
-    public function update(ClassroomRequest $request, Classroom $classroom): RedirectResponse
+    public function update(ClassroomRequest $request, CurrentEdition $editions, Classroom $classroom): RedirectResponse
     {
         $this->save($classroom, $request->validated());
 
         $redirect = to_route('panel.classrooms.index')->with('success', "Klaslokaal {$classroom->number} is opgeslagen.");
 
-        $edition = Event::currentOrLatest();
+        $edition = $editions->forPanel();
         $occupancy = $edition ? $classroom->signups()->where('event_id', $edition->getKey())->count() : 0;
 
         if ($occupancy > $classroom->capacity) {
