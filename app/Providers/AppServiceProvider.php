@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Models\ContactMessage;
+use App\Services\Cache\PublicContentCache;
 use App\Services\Events\CurrentEventService;
 use App\Services\Settings\SiteMenu;
 use App\Services\Settings\SiteSettings;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View as ViewContract;
+use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->useOwnAddress();
+
+        // Migrations write around the models.
+        $this->app['events']->listen(MigrationsEnded::class, fn () => $this->app->make(PublicContentCache::class)->flush());
 
         Route::patterns(array_fill_keys(self::ID_PARAMETERS, '[0-9]+'));
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicContent;
 use App\Services\Content\PageService;
 use App\Support\Content\SitePage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['key', 'title', 'slug', 'restore_slug', 'description', 'trashed_at', 'updated_by'])]
 class Page extends Model implements SitePage
 {
+    use FlushesPublicContent;
+
     protected static function booted(): void
     {
         $forget = fn () => app(PageService::class)->forget();

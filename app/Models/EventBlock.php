@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\PageKeyCast;
 use App\Enums\BlockType;
 use App\Enums\ImageFocus;
+use App\Models\Concerns\FlushesPublicContent;
 use App\Support\Content\SitePage;
 use App\Support\Images\PageImage;
 use Database\Factories\EventBlockFactory;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class EventBlock extends Model
 {
+    use FlushesPublicContent;
+
     /** @use HasFactory<EventBlockFactory> */
     use HasFactory;
 

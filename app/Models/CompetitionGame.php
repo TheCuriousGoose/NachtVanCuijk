@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicContent;
 use App\Models\Concerns\HasUploadedImage;
 use Database\Factories\CompetitionGameFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Fillable(['title', 'image_path'])]
 class CompetitionGame extends Model
 {
+    use FlushesPublicContent;
+
     /** @use HasFactory<CompetitionGameFactory> */
     use HasFactory;
 

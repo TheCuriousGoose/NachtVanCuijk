@@ -10,6 +10,7 @@ use App\Models\HiddenEventPage;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\PageRedirect;
+use App\Services\Cache\PublicContentCache;
 use App\Services\Events\CurrentEventService;
 use App\Services\Settings\SiteMenu;
 use App\Services\Settings\SiteSettings;
@@ -50,6 +51,7 @@ class PageService
         private readonly PageLinkRewriter $links,
         private readonly SiteMenu $menu,
         private readonly SiteSettings $settings,
+        private readonly PublicContentCache $content,
     ) {}
 
     public function find(string $key): ?SitePage
@@ -240,6 +242,7 @@ class PageService
         }
 
         $this->forget();
+        $this->content->flush();
     }
 
     public function trash(Page $page, ?int $userId): void
@@ -298,6 +301,7 @@ class PageService
 
             PageRedirect::query()->where('page_id', $page->getKey())->delete();
             $page->delete();
+            $this->content->flush();
             $this->blocks->release($images);
         });
     }
@@ -333,15 +337,18 @@ class PageService
     /** @return Collection<string, Page> */
     private function records(): Collection
     {
-        return $this->records ??= rescue(fn () => Page::query()->get()->toBase()->keyBy(fn (Page $page) => $page->key()), fn () => new Collection);
+        return $this->records ??= rescue(
+            fn () => $this->content->models('pages', Page::query())->toBase()->keyBy(fn (Page $page) => $page->key()),
+            fn () => new Collection,
+        );
     }
 
     /** @return array{hidden: list<string>, filled: list<string>} */
     private function stateFor(Event $event): array
     {
-        return $this->byEvent[$event->getKey()] ??= rescue(fn () => [
+        return $this->byEvent[$event->getKey()] ??= rescue(fn () => $this->content->remember("page-states.{$event->getKey()}", fn () => [
             'hidden' => HiddenEventPage::query()->where('event_id', $event->getKey())->pluck('page')->all(),
             'filled' => EventBlock::query()->where('event_id', $event->getKey())->visible()->distinct()->toBase()->pluck('page')->all(),
-        ], ['hidden' => [], 'filled' => []]);
+        ]), ['hidden' => [], 'filled' => []]);
     }
 }

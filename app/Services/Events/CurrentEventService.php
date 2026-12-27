@@ -3,6 +3,7 @@
 namespace App\Services\Events;
 
 use App\Models\Event;
+use App\Services\Cache\PublicContentCache;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
@@ -15,7 +16,7 @@ class CurrentEventService
     /** @var Collection<int, Event>|null */
     private ?Collection $events = null;
 
-    public function __construct(private readonly Session $session) {}
+    public function __construct(private readonly Session $session, private readonly PublicContentCache $content) {}
 
     public function active(): ?Event
     {
@@ -37,7 +38,7 @@ class CurrentEventService
     /** @return Collection<int, Event> */
     public function all(): Collection
     {
-        return $this->events ??= Event::query()->latestFirst()->get();
+        return $this->events ??= $this->content->models('events', Event::query()->latestFirst());
     }
 
     /** @return SupportCollection<int, string> */

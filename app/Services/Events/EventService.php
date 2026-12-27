@@ -4,6 +4,7 @@ namespace App\Services\Events;
 
 use App\Models\CompetitionGame;
 use App\Models\Event;
+use App\Services\Cache\PublicContentCache;
 use App\Services\Content\BlockService;
 use App\Services\Settings\SiteSettings;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,6 +20,7 @@ class EventService
         private readonly BlockService $pages,
         private readonly CurrentEventService $currentEvent,
         private readonly SiteSettings $settings,
+        private readonly PublicContentCache $content,
     ) {}
 
     public function latest(): ?Event
@@ -52,6 +54,7 @@ class EventService
 
             $event = Event::create($attributes);
             $event->competitionGames()->sync($gameIds);
+            $this->content->flush();
             $source ? $this->pages->copy($source, $event) : $this->pages->createDefaults($event);
 
             return $event;
@@ -76,6 +79,7 @@ class EventService
                 ->get();
 
             $event->competitionGames()->sync([...$gameIds, ...$kept->modelKeys()]);
+            $this->content->flush();
 
             return $kept;
         });
@@ -106,6 +110,7 @@ class EventService
         }
 
         $this->currentEvent->forget();
+        $this->content->flush();
         $this->pages->release($images);
 
         return null;

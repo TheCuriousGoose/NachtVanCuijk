@@ -30,6 +30,7 @@ Dezelfde namen komen terug in de controllers, de form requests, de views van het
 | `Content/BlockService` | de standaardblokken, de kopie voor een nieuwe editie en het opruimen van fotos |
 | `Content/PageDraftService`, `Content/DraftBlockValidator` | het concept van de visuele editor en de controle ervan |
 | `Content/EditorConfigBuilder` | wat de editor in de browser over een pagina moet weten |
+| `Cache/PublicContentCache` | de inhoud van de publieke paginas onthouden, zie hieronder |
 | `Events/CurrentEventService` | welke editie geldt, zie hieronder |
 | `Events/EventService` | een editie aanmaken, wijzigen en verwijderen |
 | `Images/ImageUploadService` | fotos opslaan, verkleinen en verwijderen |
@@ -55,6 +56,10 @@ Dezelfde namen komen terug in de controllers, de form requests, de views van het
 - `active()` is de editie op de website. Zonder actieve editie is dat `null`.
 - `forPanel()` is de editie waarin de organisator werkt: de keuze uit "Je werkt in editie" in het menu van het panel, anders de actieve, anders de nieuwste. De keuze staat in de sessie en geldt dus per persoon.
 - De keuze verandert niets op de website. Alleen **Activeren** bij Edities doet dat.
+
+## Cache
+
+Alleen de publieke paginas (middleware `EnsurePublicContentIsCached`) lezen uit `PublicContentCache`; het panel, de editor en verstuurde formulieren lezen de database. Elke wijziging gooit alles in een keer weg, na de commit. Een model dat op de website staat gebruikt `FlushesPublicContent`. Wijzig je zo'n tabel met de query builder of via een pivot, roep dan zelf `flush()` aan: daar komen geen model events van.
 
 ## Views
 

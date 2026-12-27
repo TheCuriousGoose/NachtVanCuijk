@@ -20,6 +20,37 @@ php artisan storage:link
 Fill in the database settings in `.env`. The main database is SQL Server, which needs the `pdo_sqlsrv` PHP extension.
 For local development you can set `DB_CONNECTION=sqlite`. The document root of the web server must be the `public` folder.
 
+## Deploying
+
+Run on the server, in this order:
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci
+npm run build
+php artisan optimize:clear
+php artisan migrate --force
+php artisan cache:clear
+php artisan optimize
+```
+
+`optimize:clear` throws away the config, routes, views and cached content of the previous version; `optimize` builds
+config, routes and views again. Run `cache:clear` after the migrations: it removes cache files made by the user that
+deploys, which the web server might not be allowed to overwrite.
+
+`public/.htaccess` (Apache) and `public/web.config` (IIS) let browsers keep built files and uploads for a year and other
+images for a week, and compress text. Pages are never cached by the browser. Apache needs `mod_headers`, `mod_setenvif`
+and `mod_deflate` for this; without them the site works, only slower. IIS needs the features "Static Content
+Compression" and "Dynamic Content Compression".
+
+## Caching
+
+The public pages keep the settings, menu, edition, blocks, pages, games, sponsors and timeline in the cache
+(`CACHE_STORE`, `file` is the best choice for one server). Every change made in the panel shows at once. A change made
+straight in the database shows within 10 minutes, or at once after `php artisan cache:clear`. Free places, the number of
+signups and the days left are never cached, and neither are the panel, the editor or the forms being sent. If the cache
+does not work, the pages are read from the database.
+
 ## Uploaded images
 
 The panel stores images for games, sponsors, the timeline and the page blocks in `storage/app/public`. They are served through the

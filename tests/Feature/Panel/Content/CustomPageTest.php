@@ -340,7 +340,7 @@ class CustomPageTest extends PanelTestCase
         $next->activate();
         $this->visit('/huisregels')->assertSee('Regels van straks.');
 
-        EventBlock::query()->where('event_id', $next->id)->where('page', $page->key())->delete();
+        EventBlock::query()->where('event_id', $next->id)->where('page', $page->key())->get()->each->delete();
         $this->visit('/huisregels')->assertNotFound();
     }
 

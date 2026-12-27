@@ -7,8 +7,10 @@ use App\Enums\StandardPage;
 use App\Models\Classroom;
 use App\Models\Event;
 use App\Models\EventBlock;
+use App\Models\EventBlockItem;
 use App\Models\Sponsor;
 use App\Models\TimelineItem;
+use App\Services\Cache\PublicContentCache;
 use App\Support\Content\DefaultBlockBuilder;
 use App\Support\Content\SitePage;
 use Illuminate\Contracts\View\View;
@@ -17,7 +19,7 @@ use Illuminate\Support\Collection;
 
 class PageRenderer
 {
-    public function __construct(private readonly PageService $pages) {}
+    public function __construct(private readonly PageService $pages, private readonly PublicContentCache $content) {}
 
     /**
      * @param  Collection<int, EventBlock>|null  $blocks
@@ -57,13 +59,13 @@ class PageRenderer
             'blocks' => $blocks,
             'daysLeft' => $event ? (int) round(today()->diffInDays($event->starts_at->copy()->startOfDay())) : null,
             'games' => $event && ($has(BlockType::Competitions) || $has(BlockType::CompetitionForm))
-                ? $event->competitionGames()->orderBy('competition_games.id')->get()
+                ? $this->content->models("games.{$event->getKey()}", $event->competitionGames()->orderBy('competition_games.id'))
                 : collect(),
             'classrooms' => $classrooms,
             'signupCount' => $open && $has(BlockType::CallToAction) ? $event->signups()->count() : 0,
-            'sponsors' => $has(BlockType::Sponsors) ? Sponsor::query()->orderBy('id')->get() : collect(),
+            'sponsors' => $has(BlockType::Sponsors) ? $this->content->models('sponsors', Sponsor::query()->orderBy('id')) : collect(),
             'timelineItems' => $has(BlockType::Timeline)
-                ? TimelineItem::query()->orderBy('happened_on')->orderBy('id')->get()
+                ? $this->content->models('timeline', TimelineItem::query()->orderBy('happened_on')->orderBy('id'))
                 : collect(),
             'ticket' => null,
         ];
@@ -77,13 +79,11 @@ class PageRenderer
             return $defaults();
         }
 
-        $query = $event->pageBlocks($page);
+        $blocks = $this->saved($page, $event);
 
         if (! $page->needsContent()) {
-            return $query->visible()->get()->toBase();
+            return $blocks->where('is_visible', true)->values();
         }
-
-        $blocks = $query->get()->toBase();
 
         if ($blocks->isEmpty()) {
             return $defaults();
@@ -93,5 +93,15 @@ class PageRenderer
             && ! $blocks->contains(fn (EventBlock $block) => $block->type === $default->type));
 
         return $blocks->filter(fn (EventBlock $block) => $block->is_visible)->merge($missing)->values();
+    }
+
+    /** @return Collection<int, EventBlock> */
+    private function saved(SitePage $page, Event $event): Collection
+    {
+        $rows = $this->content->remember("blocks.{$event->getKey()}.{$page->key()}", fn () => $event->pageBlocks($page)->get()
+            ->map(fn (EventBlock $block) => [$block->getAttributes(), $block->items->map->getAttributes()->all()])
+            ->all());
+
+        return collect($rows)->map(fn (array $row) => EventBlock::hydrate([$row[0]])[0]->setRelation('items', EventBlockItem::hydrate($row[1])));
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicContent;
+use App\Services\Cache\PublicContentCache;
 use App\Services\Events\CurrentEventService;
 use App\Services\Settings\SiteSettings;
 use App\Support\Content\SitePage;
@@ -21,6 +23,8 @@ use Illuminate\Support\Facades\DB;
 #[Fillable(['name', 'starts_at', 'ends_at', 'location_name', 'location_address', 'snack_car_price', 'is_active', 'signups_open'])]
 class Event extends Model
 {
+    use FlushesPublicContent;
+
     /** @use HasFactory<EventFactory> */
     use HasFactory;
 
@@ -71,6 +75,7 @@ class Event extends Model
 
         // The queries above fire no model events.
         app(CurrentEventService::class)->forget();
+        app(PublicContentCache::class)->flush();
     }
 
     public function endMoment(): CarbonInterface

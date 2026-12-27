@@ -7,6 +7,7 @@ use App\Models\CompetitionGame;
 use App\Models\Event;
 use App\Models\Signup;
 use App\Models\Sponsor;
+use App\Services\Cache\PublicContentCache;
 use App\Services\Content\BlockService;
 use App\Services\Events\CurrentEventService;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -18,7 +19,7 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    public function run(CurrentEventService $currentEvent): void
+    public function run(CurrentEventService $currentEvent, PublicContentCache $content): void
     {
         $event = $currentEvent->active();
 
@@ -60,6 +61,8 @@ class DatabaseSeeder extends Seeder
         $this->seedPages($event);
 
         $this->seedPreviousEvent($event, $classrooms, $games);
+        // Seeding runs without model events.
+        $content->flush();
 
         if ($event->signups()->exists()) {
             return;

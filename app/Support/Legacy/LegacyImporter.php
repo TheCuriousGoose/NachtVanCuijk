@@ -2,6 +2,7 @@
 
 namespace App\Support\Legacy;
 
+use App\Services\Cache\PublicContentCache;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Database\Connection;
@@ -84,6 +85,8 @@ class LegacyImporter
                 ->all();
         });
 
+        // The rows above bypass the models.
+        app(PublicContentCache::class)->flush();
         Log::info('Legacy import finished.', $counts);
 
         return $counts;

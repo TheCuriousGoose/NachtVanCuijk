@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicContent;
 use App\Models\Concerns\HasUploadedImage;
 use Database\Factories\TimelineItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['title', 'happened_on', 'description', 'image_path'])]
 class TimelineItem extends Model
 {
+    use FlushesPublicContent;
+
     /** @use HasFactory<TimelineItemFactory> */
     use HasFactory;
 

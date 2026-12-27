@@ -5,6 +5,7 @@ namespace App\Services\Settings;
 use App\Models\Event;
 use App\Models\Setting;
 use App\Rules\SafeLink;
+use App\Services\Cache\PublicContentCache;
 use Illuminate\Support\Facades\DB;
 
 class SiteSettings
@@ -13,6 +14,8 @@ class SiteSettings
 
     /** @var array<string, string>|null */
     private ?array $saved = null;
+
+    public function __construct(private readonly PublicContentCache $content) {}
 
     /** @return array<string, string> */
     public function defaults(): array
@@ -65,6 +68,7 @@ class SiteSettings
         });
 
         $this->forget();
+        $this->content->flush();
     }
 
     public function forget(): void
@@ -145,7 +149,7 @@ class SiteSettings
     {
         // A page must not fail because this table cannot be read; the built-in values count then.
         return $this->saved ??= rescue(
-            fn () => Setting::query()->pluck('value', 'key')->map(fn ($value) => (string) $value)->all(),
+            fn () => $this->content->remember('settings', fn () => Setting::query()->pluck('value', 'key')->map(fn ($value) => (string) $value)->all()),
             [],
         );
     }

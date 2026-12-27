@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\BlockIcon;
 use App\Enums\ImageFocus;
+use App\Models\Concerns\FlushesPublicContent;
 use App\Support\Images\PageImage;
 use Database\Factories\EventBlockItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class EventBlockItem extends Model
 {
+    use FlushesPublicContent;
+
     /** @use HasFactory<EventBlockItemFactory> */
     use HasFactory;
 

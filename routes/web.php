@@ -11,12 +11,15 @@ use App\Http\Controllers\Public\SignupController;
 use App\Http\Controllers\Public\SitemapController;
 use App\Http\Controllers\Public\UnsubscribeController;
 use App\Http\Middleware\EnsurePageIsVisible;
+use App\Http\Middleware\EnsurePublicContentIsCached;
 use App\Support\Content\PageSlugGenerator;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\ValidateSignature;
 use Illuminate\Support\Facades\Route;
 
-$page = fn (string $uri, StandardPage $page) => Route::get($uri, PageController::class)->defaults('page', $page->value);
+$page = fn (string $uri, StandardPage $page) => Route::get($uri, PageController::class)
+    ->defaults('page', $page->value)
+    ->middleware(EnsurePublicContentIsCached::class);
 
 $page('/', StandardPage::Home)->name('home');
 $page('/about', StandardPage::About)->name('about');
@@ -29,7 +32,7 @@ $page('/terms', StandardPage::Terms)->name('terms');
 Route::controller(SignupController::class)->prefix('signup')->name('signup.')->group(function (): void {
     // block: a double tap must see in the session that the first request succeeded.
     Route::post('/', 'store')->middleware('throttle:signup')->block(30, 30)->name('store');
-    Route::get('/confirmation', 'confirmation')->name('confirmation');
+    Route::get('/confirmation', 'confirmation')->middleware(EnsurePublicContentIsCached::class)->name('confirmation');
 });
 Route::get('/calendar/{event}.ics', EventCalendarController::class)->name('calendar');
 Route::post('/competitions', [CompetitionSignupController::class, 'store'])
@@ -72,9 +75,9 @@ foreach ([
 }
 
 Route::controller(SitemapController::class)->group(function (): void {
-    Route::get('sitemap.xml', 'sitemap')->name('sitemap');
+    Route::get('sitemap.xml', 'sitemap')->middleware(EnsurePublicContentIsCached::class)->name('sitemap');
     Route::get('robots.txt', 'robots')->name('robots');
 });
 
 // A fallback, so custom pages and old slugs never shadow another route, the panel's included.
-Route::get('{slug}', CustomPageController::class)->where('slug', PageSlugGenerator::PATTERN)->fallback()->name('pages.custom');
+Route::get('{slug}', CustomPageController::class)->where('slug', PageSlugGenerator::PATTERN)->middleware(EnsurePublicContentIsCached::class)->fallback()->name('pages.custom');

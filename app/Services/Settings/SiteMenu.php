@@ -4,6 +4,7 @@ namespace App\Services\Settings;
 
 use App\Models\MenuColumn;
 use App\Models\MenuItem;
+use App\Services\Cache\PublicContentCache;
 use App\Support\Settings\DefaultMenuBuilder;
 use App\Support\Settings\MenuLink;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,7 +21,7 @@ class SiteMenu
     /** @var array{header: Collection<int, MenuItem>, columns: Collection<int, MenuColumn>}|null */
     private ?array $rows = null;
 
-    public function __construct(private SiteSettings $settings) {}
+    public function __construct(private SiteSettings $settings, private readonly PublicContentCache $content) {}
 
     /** @return Collection<int, MenuItem> */
     public function headerItems(): Collection
@@ -154,6 +155,7 @@ class SiteMenu
     {
         $result = DB::transaction(fn () => $change());
         $this->forget();
+        $this->content->flush();
 
         return $result;
     }
@@ -187,11 +189,18 @@ class SiteMenu
     {
         // A page must not lose its menu when the database cannot be read.
         return $this->rows ??= rescue(
-            fn () => [
-                'header' => MenuItem::query()->where('menu', MenuItem::HEADER)->orderBy('position')->orderBy('id')->get(),
-                'columns' => MenuColumn::query()->with('items')->orderBy('position')->orderBy('id')->get(),
-            ],
+            fn () => $this->read(),
             fn () => ['header' => DefaultMenuBuilder::header(), 'columns' => DefaultMenuBuilder::columns()],
         );
+    }
+
+    /** @return array{header: Collection<int, MenuItem>, columns: Collection<int, MenuColumn>} */
+    private function read(): array
+    {
+        $items = $this->content->models('menu.items', MenuItem::query()->orderBy('position')->orderBy('id'));
+        $columns = $this->content->models('menu.columns', MenuColumn::query()->orderBy('position')->orderBy('id'));
+        $columns->each(fn (MenuColumn $column) => $column->setRelation('items', $items->where('menu_column_id', $column->getKey())->values()));
+
+        return ['header' => $items->where('menu', MenuItem::HEADER)->values(), 'columns' => $columns];
     }
 }
